@@ -26,10 +26,9 @@ class Historia{
     des(P,t,s,A){P.fundo('vila',22,Math.round(L(Math.max(40,328-H),0,sv(0,5,t))));P.pulso=.9+.1*Math.sin(A.v*7);A.poe(P);for(const g of s.g){const a=(g.y*.8|0)%2;P.ponto(g.x+1,g.y+1,[.1,.06,.1],.5);for(let j=0;j<3;j++)for(let i=0;i<2;i++)if(!(j===2&&i===a))P.ponto(g.x+i,g.y-2+j,j?g.c:[.92,.70,.50]);}P.raios(A.v,1.15);}});
   // ---------- a feira
   C.push({d:19,falas:[
-    [.8,[['berta','Esse pão é do seu Anselmo. Entrega inteiro, ouviu?'],['garoto','Inteiro.'],['berta','Tá faltando um pedaço.'],['garoto','…Rato.'],['berta','Rato de franja, né? Vai, vai logo.']]],
+    [.8,[['berta','Esse pão é do seu Anselmo. Entrega inteiro, ouviu?'],['garoto','Inteiro.'],['berta','Tá faltando um pedaço.'],['garoto','…Rato.']]],
     [8.6,[['guarda','Abre caminho! Abre caminho!'],['garoto','O que ele fez?'],['moca','Acendeu uma vela.'],['garoto','Ué. E daí?'],['moca','Sem fogo, menino. Agora abaixa a cabeça.']]],
-    [12.1,[['preso','Ei. Você, do pão.'],['garoto','Eu?'],['preso','No beco, atrás das caixas. Chega lá antes deles.'],['guarda','Cala a boca e anda!']]],
-    [14.2,[['garoto','…Atrás das caixas.']]]],
+    [12.1,[['preso','Ei. Você, do pão.'],['preso','No beco, atrás das caixas. Chega lá antes deles.'],['guarda','Cala a boca e anda!']]]],
     ini(P,s,A){TARDE(P);A.f=new N.Fluido(91,199);A.f.it=6;Object.assign(s,{x:133,y:368,d:0,vx:.5,vy:-1,gx:217,gd:0,e:0});
       s.v=[['vende1',29,354],['vende2',153,346],['vende3',29,294],['vende1',153,286],['vende2',29,234],['vende3',153,226]];s.l=[[60,358],[122,352],[60,293],[122,287],[60,233],[122,227],[60,121],[122,119]];
       s.g=[['homem1',72,268,0,-12],['mulher1',112,268,0,13],['homem2',98,398,0,-16],['mulher2',74,318,0,11],['velho',118,318,-6,-7],['mulher2',107,216,0,-1,1],['mulher1',60,216,0,-1,1],['homem2',70,232,0,14],['crianca',140,250,-28,-12],['crianca',148,257,-28,-12]].map(([n,x,y,vx,vy,para])=>({n,x,y,vx,vy,d:R()*40,para}));s.cx=-70;},
@@ -45,7 +44,7 @@ class Historia{
       b.push([s.y,()=>A.garoto(P,s,s.vx,s.vy,par||s.par)]);b.sort((a,c)=>a[0]-c[0]);for(const [,f] of b)f();A.poe(P);P.particulas(1/30);P.raios(A.v,.9);}});
   // ---------- o beco
   const beco=P=>{P.clima([1.10,.92,.72],[.30,.28,.48],[-.4,.62,.62]);P.brilho=[.9,.62,1.25];P.escuro=y=>.55+.58*sv(115,216,y);},guardas=(P,A,l,parou)=>{for(const [x,y,o] of l){const q=24+(parou?0:(((A.v*9+o)|0)%6));P.sombra('soldado',q,x,y);P.boneco('soldado',q,x,y);P.luz(x+5,y-20,1.2,.66,.24,5+R());if(R()<.4)P.solta({x:x+5+R()*3,y:y-24,vx:(R()-.5)*8,vy:-10-R()*18,v:.3+R()*.3,r:1,gg:.66,b:.2,f:3});}};
-  C.push({d:11.2,falas:[[6.6,[['garoto','Tá. Caixas. Atrás das caixas…'],['garoto','Uma pedra? Levaram ele por causa de uma pedra?']]],[7.6,[['guarda2','Ele falou com o menino do pão! Eu vi!'],['guarda','Olha no beco!'],['garoto','Droga. Droga, droga, droga.']]]],
+  C.push({d:11.2,falas:[[6.6,[['garoto','Uma pedra? Levaram ele por causa de uma pedra?']]],[7.6,[['guarda2','Ele falou com o menino do pão! Eu vi!'],['guarda','Olha no beco!']]]],
     ini(P,s,A){beco(P);A.f=new N.Fluido(60,123);A.f.it=8;Object.assign(s,{x:59,y:238,d:0,vx:0,vy:-1,g:270});},
     anda(P,t,s,A,par){s.par=par||s.y<=64;if(!s.par){s.y-=27/30;s.d+=27/30;}if(t>7.3&&!par&&s.g>222)s.g-=30/30;if(t>8.4&&!par)s.g-=26/30;if(R()<.5)A.f.sopra(33+R()*2,27,1.4,(R()-.5)*.3,-.28,N.FOGO,.18+.10*Math.sin(A.v*3),.4);},
     des(P,t,s,A,par){const mx=246-H+62;let cy=cl(s.y-H*.52,0,mx);const w=sv(7.2,7.5,t)*(1-sv(7.7,8.4,t));cy=Math.round(L(cy,mx,w));P.fundo('beco',0,cy);const k=.62+.38*Math.sin(A.v*3.1);P.pulso=.6+.8*k;P.luz(68,53,.8,.46,1.55,10+k*9);P.boneco('runa_p',0,68,58);
@@ -58,9 +57,9 @@ class Historia{
   // ---------- o sonho: vultos e cores chapadas, com a conversa por cima
   const PRETO=[18,7,16],CREME=[246,226,184],BRASA=[[.08,112,20,38],[.24,176,40,42],[.52,236,104,56],[.95,252,206,120]],ROXA=[[.08,58,26,104],[.24,104,48,176],[.52,164,104,240],[.95,232,212,255]],FH=(H>>1)+1;
   const rei=(P,x,y,h,c)=>{for(let i=0;i<9;i++)for(let j=0;j<h;j++)P.ponto(x+i,y-j,c);for(const [i,j] of [[2,0],[3,0],[4,0],[5,0],[6,0],[2,1],[3,1],[4,1],[5,1],[6,1],[2,2],[3,2],[4,2],[5,2],[6,2],[2,4],[4,4],[6,4],[2,3],[3,3],[4,3],[5,3],[6,3]])P.ponto(x+i,y-h-j,c);};
-  C.push({d:3,cor0:LUZ,entra:.6,sai:.25,falas:[[1,[['garoto','Quem tá falando?'],['voz','Eu já fui dono de sete reinos.'],['voz','Os reis se ajoelhavam antes de eu pedir.']]]],
+  C.push({d:3,cor0:LUZ,entra:.6,sai:.25,falas:[[1,[['garoto','Quem tá falando?'],['voz','Alguém que já fez sete reis se ajoelharem.']]]],
     ini(P,s,A){A.f=new N.Fluido(60,FH);A.f.it=8;A.f.sobe=.05;A.f.reage=false;s.h=10;for(let i=0;i<50;i++){this.sopro(A);A.f.passo();}},sopro(A){for(let i=0;i<7;i++)A.f.sopra(R()*60,FH-4,3,(R()-.5)*.6,-1.4,N.FOGO,.5,.5);},
-    anda(P,t,s,A){this.sopro(A);if(t>1.2||A.conv?.i>=2)s.h=Math.max(5,s.h-.5);},
+    anda(P,t,s,A){this.sopro(A);if(t>1.2||A.conv?.i>=1)s.h=Math.max(5,s.h-.5);},
     des(P,t,s,A){P.chapado([52,12,30]);P.tinta(A.f,0,BRASA);P.vulto('arquimago',(A.v*5|0)%6,60,O+L(214,150,sv(0,1.2,t)),4,PRETO,{olho:[255,236,150]});for(let i=0;i<5;i++)rei(P,10+i*23,O+118,(s.h|0)+(i%2),[1,.95,.84]);}});
   C.push({d:2.6,entra:.25,sai:.25,falas:[[1.4,[['garoto','E o que aconteceu?'],['voz','Gente com tocha. Sempre tem.']]]],
     ini(P,s,A){A.f=new N.Fluido(60,FH);A.f.it=8;A.f.sobe=.03;A.f.reage=false;s.p=[...Array(84)].map((_,i)=>({a:i*2.399,r:74+(i%7)*9+R()*8,q:20+(i%5)*6}));},

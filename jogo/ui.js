@@ -14,6 +14,8 @@ esquiva:['...........','......22...','..2...212..','...2..2112.','22222221112','
 giro:['...22222...','..2.....2..','.2..222..2.','.2.2...2.2.','2..2.2..2.2','2..2.22.2.2','.2.2....2..','.2..2222..2','..2......2.','...222222..','...........'],
 tremor:['...........','.....2.....','..2..2..2..','..12.1.21..','...1.1.1...','...........','2222222222.','.3.2.3.2.3.','2.3.2.3.2..','...........','...........'],
 alma:['.....2.....','....212....','....212....','...21112...','..2110112..','.211000112.','..2110112..','...21112...','....212....','....212....','.....2.....'],
+eng:['....222....','.22.212.22.','.211111112.','..1122211..','2212...2122','2112...2112','2212...2122','..1122211..','.211111112.','.22.212.22.','....222....'],
+pula:['...........','.2....2....','.12...12...','.112..112..','.1112.1112.','.11112.1111','.1112.1112.','.112..112..','.12...12...','.2....2....','...........'],
 cad:['...........','....222....','...2...2...','...2...2...','..2222222..','..2111112..','..2110112..','..2110112..','..2111112..','..2222222..','...........']};
 class UI{
   constructor(P){this.P=P;this.z=[];this.aperta=null;}
@@ -50,7 +52,7 @@ class Conversa{
 class Controle{
   constructor(){this.zera();}
   zera(){this.d={};this.lan=this.gir=this.esq=0;this.mlan=null;this.troca=null;this.pe=null;}
-  medidas(W,H,alt,can){const y=H-alt,m=x=>can?W-x:x;return{y,pad:{x:m(26),y:y+alt*.56,r:19},atq:{x:m(W-21),y:y+alt*.60,r:15},esq:{x:m(W-49),y:y+alt*.74,r:10},gir:{x:m(W-47),y:y+alt*.36,r:9},can};}
+  medidas(W,H,alt,can){const y=H-alt,m=x=>can?W-x:x;return{y,pad:{x:m(26),y:y+alt*.56,r:19},atq:{x:m(W-21),y:y+alt*.60,r:15},esq:{x:m(W-49),y:y+alt*.74,r:10},gir:{x:m(W-47),y:y+alt*.44,r:9},can};}
   baixa(id,x,y,M,W){const perto=(b,f=1.25)=>(x-b.x)**2+(y-b.y)**2<(b.r*f)**2;let t;if(perto(M.esq,1.3)&&!perto(M.atq,1.0))t='esq';else if(perto(M.gir,1.3)&&!perto(M.atq,1.0))t='gir';else{const esqd=M.can?x>W*.5:x<W*.5;t=esqd?'pad':'atq';}
     if(t==='esq')this.esq=1;if(t==='gir')this.gir=1;const o={t,x0:x,y0:y,x,y,q:performance.now()};if(t==='pad'){const dx=x-M.pad.x,dy=y-M.pad.y;if(dx*dx+dy*dy<(M.pad.r*1.5)**2){o.x0=M.pad.x;o.y0=M.pad.y;}}if(t==='atq'&&perto(M.atq,1.6)){o.x0=M.atq.x;o.y0=M.atq.y;o.bot=1;o.xs=x;o.ys=y;}this.d[id]=o;return t;}
   move(id,x,y){const o=this.d[id];if(!o)return;o.x=x;o.y=y;if(o.t==='pad'){const dx=x-o.x0,dy=y-o.y0,l=Math.hypot(dx,dy);if(l>22){o.x0+=dx/l*(l-22);o.y0+=dy/l*(l-22);}}}

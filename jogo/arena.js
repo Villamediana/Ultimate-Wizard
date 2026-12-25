@@ -17,7 +17,7 @@ function pose(m,t){const el=m.el,dx=N.DX[m.mira],dy=N.DY[m.mira];let q,k,esp,z=0
   else if(m.anda){const r=m.vx*m.vx+m.vy*m.vy;q=4+((t*PASSO[el]*(r<.12?.6:1)|0)&7);vira(m.vx*2+dx*.25,m.vy*2+dy*.25);}
   else{q=(t>>3)&3;vira(dx,dy);}
   return{n:'mago'+m.modelo+'_'+(m.hp<=0?0:m.esq>0?m.eel:el),q:k*23+q,esp,z};}
-function mago(P,m,t,o={}){const x=m.x*E,y=m.y*E,p=pose(m,t);const a=p.z>0?.35:1;P.mancha(x,y,8*(p.z?.7:1),4*(p.z?.7:1),.5+.3*(1-a));if(!p.z)P.sombra(p.n,p.q,x,y,{esp:p.esp,sx:.45,sy:.32});P.boneco(p.n,p.q,x,y,{esp:p.esp,cor:o.cor??m.cor,z:p.z,claro:m.golpe>3?2.4:o.claro,frente:p.z?12:7});}
+function mago(P,m,t,o={}){const x=m.x*E,y=m.y*E,p=pose(m,t);const a=p.z>0?.35:1;P.mancha(x,y,8*(p.z?.7:1),4*(p.z?.7:1),.5+.3*(1-a));if(!p.z)P.sombra(p.n,p.q,x,y,{esp:p.esp,sx:.45,sy:.32});P.boneco(p.n,p.q,x,y,{esp:p.esp,cor:o.cor??m.fixa??(m.esq>0?m.eel:m.el),z:p.z,claro:m.golpe>3?2.4:o.claro,frente:p.z?12:7});}
 // marcas que o corpo deixa no chão
 function rastro(P,fx,m,t){if(m.hp<=0||!m.anda&&m.esq<=0)return;const x=m.x*E,y=m.y*E,c=COR[m.el],f=(t*PASSO[m.el]|0);if(m.esq>0){if(m.eel===2)for(let i=0;i<2;i++)P.solta({x:x+(R()-.5)*8,y:y-m.z*1.8-R()*12,vx:-m.ex*40,vy:-m.ey*40,v:.35,r:.9,gg:1,b:.97,f:4,risco:.08});return;}
   if(m.el===0&&R()<.30)P.solta({x:x+(R()-.5)*6,y:y-1,vx:-m.vx*10,vy:-8-R()*12,v:.3+R()*.3,r:1,gg:.55+R()*.3,b:.18,f:4});
@@ -28,7 +28,7 @@ function rastro(P,fx,m,t){if(m.hp<=0||!m.anda&&m.esq<=0)return;const x=m.x*E,y=m
 class Arena{
   constructor(P,U){this.P=P;this.U=U;this.fx=new Efeitos();this.t=0;this.cx=57;this.cy=90;this.treme=0;this.almas=[];this.C=new Controle();}
   novo(D){this.D=D;this.fx.limpa();this.P.part=[];this.almas=[];this.falas=[];this.freia=0;this.salto=1;climaSala(this.P);}
-  camera(alt,forca=.10){const {W,H}=this.P,V=H-alt,[a,b]=this.D.m,lim=(v,m)=>Math.max(-m,Math.min(m,v)),x=a.x*E+lim((b.x-a.x)*E*.5,W/2-22)-W/2,y=a.y*E-8+lim((b.y-a.y)*E*.5,V/2-34)-V/2,k=this.salto?1:forca;this.salto=0;this.cx+=(Math.max(-3,Math.min(MW+3-W,x))-this.cx)*k;this.cy+=(Math.max(-2,Math.min(MH-V,y))-this.cy)*k;}
+  camera(alt,forca=.10){const {W,H}=this.P,V=H-alt,[a,b]=this.D.m,lim=(v,m)=>Math.max(-m,Math.min(m,v)),x=a.x*E+lim((b.x-a.x)*E*.5,W/2-22)-W/2,y=a.y*E-8+lim((b.y-a.y)*E*.5,V/2-24)-V/2,k=this.salto?1:forca;this.salto=0;this.cx+=(Math.max(-3,Math.min(MW+3-W,x))-this.cx)*k;this.cy+=(Math.max(-2,Math.min(MH-V,y))-this.cy)*k;}
   // o que aconteceu no núcleo vira faísca, tremor e anel
   conta(ev){const {P,fx}=this,D=this.D;for(const v of ev){const X=v.x*E,Y=v.y*E;
     if(v.t==='estoura'){fx.anel(X,Y,[26,24,34,22][v.el],COR[v.el]);if(v.el===3||v.el===0)fx.racha(X,Y+4);this.treme=Math.max(this.treme,v.el===3?4:3);for(let i=0;i<16;i++){const a=R()*6.28,s=30+R()*90,c=COR[v.el];P.solta({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,v:.25+R()*.5,r:c[0],gg:c[1],b:c[2],l:v.el===0?.12:0,arr:.05,s:R()<.3?2:1});}this.vibra?.(12);}
@@ -44,9 +44,10 @@ class Arena{
     o.antes?.(P);const l=[...D.m].sort((a,b)=>a.y-b.y);for(const m of l){if(m.oculto)continue;rastro(P,this.fx,m,t);mago(P,m,t);}
     const [cx,cy]=P.cam;this.fx.passo(P,f,[cx/E|0,cy/E|0,(cx+W)/E|0,(cy+P.Hy)/E|0],260,E);
     P.ilumina(f,1/E);P.pinta(f,1/E);FOGOS.forEach(([x,y],i)=>fogueira(P,x,y,this.t+i*3));
-    if(o.aros&&D.fim<0)for(const m of D.m){const v=Math.max(0,m.hp)/m.max,c=v>.5?[.98,.92,.76]:v>.25?[1,.66,.24]:[1,.28,.18];P.aro(m.x*E,m.y*E,13,8.2,v,c,m.dano>0?1:.86);P.aro(m.x*E,m.y*E,10.4,6.2,m.fol/m.mfol,COR[m.el],.8);m.dano=0;}
+    if(o.aros&&D.fim<0)for(const m of D.m){const v=Math.max(0,m.hp)/m.max,c=m===D.m[1]?[.96,.36,.28]:v>.5?[.98,.92,.76]:v>.25?[1,.66,.24]:[1,.28,.18];P.aro(m.x*E,m.y*E,13,8.2,v,c,m.dano>0?1:.86);P.aro(m.x*E,m.y*E,10.4,6.2,m.fol/m.mfol,COR[m.el],.8);m.dano=0;}
     for(const p of D.proj)if(p.el===2){const a=Math.atan2(p.vy,p.vx);for(const [r,k] of [[9,1],[12,.7],[6,.5]])for(let i=-10;i<=10;i++){const q=a+i*.11;P.ponto(p.x*E+Math.cos(q)*r-Math.cos(a)*4,p.y*E+Math.sin(q)*r-Math.sin(a)*4,[.94,1,.98],k*(1-Math.abs(i)/14));}}
     this.fx.cima(P);P.particulas(1/30,f,1/E);
+    if(alt>0)this.U.ret(0,H-alt,W,alt,[9,6,15]);
     // pedaços de alma voando de quem perdeu para quem ganhou
     this.almas=this.almas.filter(a=>{a.t+=1/30;if(a.t<0)return true;const d=D.m[a.para],u=Math.min(1,a.t/a.d),k=u*u*(3-2*u),x=a.x+(d.x*E-a.x)*k+Math.sin(u*3.14)*a.c,y=a.y+(d.y*E-10-a.y)*k-Math.sin(u*3.14)*16;for(const [i,j,c] of [[0,-2,1],[-1,-1,.8],[0,-1,1.2],[1,-1,.8],[-2,0,.7],[-1,0,1.1],[0,0,1.4],[1,0,1],[2,0,.6],[-1,1,.8],[0,1,1],[1,1,.6],[0,2,.6]])P.ponto(x+i,y+j,[.78*c,.58*c,1*c]);if(R()<.7)P.solta({x,y,vx:(R()-.5)*10,vy:(R()-.5)*10,v:.3,r:.7,gg:.5,b:1,f:3});if(u>=1){this.fx.anel(d.x*E,d.y*E-8,9,[.8,.6,1],.25);this.chegou?.();return false;}return true;});}
   soltaAlmas(n,de){const m=this.D.m[de];for(let i=0;i<n;i++)this.almas.push({x:m.x*E+(R()-.5)*10,y:m.y*E-8,para:1-de,t:-.18*i,d:.8,c:(R()-.5)*40});}

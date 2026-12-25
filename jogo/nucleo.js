@@ -106,7 +106,7 @@ class Duelo{
     const A=this.area={x0:8,x1:136,y0:33,y1:190};
     for(let j=0;j<AH;j++)for(let i=0;i<AW;i++){let s=j<A.y0-4?1:0;for(const [x,y,a,b] of OBST)if((i-x)*(i-x)/(a*a)+(j-y)*(j-y)/(b*b)<1)s=1;this.parede[j*AW+i]=s;this.f.sol[j*AW+i]=s;}
     const mk=(x,y,o)=>{if(o.T)o={...o,t:o.T[0]};const m={x,y,vx:0,vy:0,hp:100+(o.t?.vida||0),max:100+(o.t?.vida||0),fol:100+(o.t?.fol||0),mfol:100+(o.t?.fol||0),T:o.T?o.T.map(t=>({...TAL,...t})):[0,1,2,3].map(()=>({...TAL,...(o.t||{})})),t:null,esq:0,erec:0,ex:0,ey:0,z:0,girou:0,el:o.els[0],els:o.els.slice(),forca:o.forca||1,mira:0,dir:0,anda:0,conj:0,golpe:0,queima:0,frio:0,seco:0,rec:0,raj:0,dano:0,modelo:o.modelo|0,cor:o.cor|0,cai:0};m.t=m.T[m.el];return m;};
-    this.m=[mk(72,146,op.a||{els:[0]}),mk(72,76,op.b||{els:[1],modelo:1,cor:1})];this.m[0].mira=48;this.m[1].mira=16;
+    this.m=[mk(72,140,op.a||{els:[0]}),mk(72,84,op.b||{els:[1],modelo:1,cor:1})];this.m[0].mira=48;this.m[1].mira=16;
     this.bot=[null,op.semBot?null:novoBot(this.semente^99,op.nivel||1,op.b&&op.b.estilo)];if(op.botA)this.bot[0]=novoBot(this.semente^55,op.nivelA||op.nivel||1,op.a&&op.a.estilo);
   }
   ev(t,d){this.eventos.push({t,...d});}
