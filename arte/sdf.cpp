@@ -1,6 +1,7 @@
 #include "sdf.hpp"
 std::vector<Mat> MT;
-static f q3(f x){x=cl(x);return roundf(x*3)/3;}
+bool PIXT=false; // chapado só nos personagens; cenário mantém a textura original
+static f q3(f x){x=cl(x);return PIXT?roundf(x*3)/3:x;}
 static void uvOf(V q,V n,f&u,f&v){f a=fabsf(n.x),b=fabsf(n.y),c=fabsf(n.z);if(b>=a&&b>=c){u=q.x;v=q.z;}else if(a>=c){u=q.z;v=q.y;}else{u=q.x;v=q.y;}}
 static f seg(f x,f y,f ax,f ay,f bx,f by){f dx=bx-ax,dy=by-ay;f t=cl(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy+1e-9f));return hypotf(x-ax-dx*t,y-ay-dy*t);}
 // sinais rúnicos: traços em caixa 0..1

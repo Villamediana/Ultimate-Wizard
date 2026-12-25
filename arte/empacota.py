@@ -5,9 +5,9 @@ from saida import le
 S={}
 for p in sorted(glob.glob('bin/*.bin')): S[os.path.basename(p)[:-4]]=np.rint(le(p)*255).astype(np.uint8)
 ALT={'mercado','vila','beco','campo','arena','capa','chao_perto'}
-PE={'garoto':(.72,.74,27),'garoto_runa':(.72,.74,27),'soldado':(.72,.74,27),'tocha':(.72,.74,27),'arquimago':(1.,.74,33),'irmao':(1.,.74,33),'ficha':(.86,.74,44),'duelistas':(.75,.74,40),'carroca':(1.,.82,27),'blocos':(.34,.80,19),'runa_p':(.10,.85,30),'roupas':(.02,.9,27)}
-for n in ('homem1','homem2','mulher1','mulher2','velho','crianca','vende1','vende2','vende3'): PE[n]=(.72,.74,27)
-for i in range(4): PE[f'mago{i}']=(.70,.74,25)
+import struct
+PE={n:struct.unpack('<4i',open(f'bin/{n}.bin','rb').read(16))[3] for n in S}
+PE['blocos']=20;PE['runa_p']=14;PE['roupas']=19
 # paleta comum
 am=[]
 rng=np.random.default_rng(3)
@@ -34,7 +34,7 @@ for n,a in S.items():
         bk=np.where(mm,(np.clip(np.rint(g[...,5]/255*31),0,31).astype(np.uint8)<<3)|np.clip(np.rint(g[...,6]/255*7),0,7).astype(np.uint8),0).astype(np.uint8)
         fr.append([int(x0),int(y0),int(x1-x0),int(y1-y0),put(al.tobytes()+nn.tobytes()+bk.tobytes()+(np.where(mm,g[...,8],0).astype(np.uint8).tobytes() if n in ALT else b''))])
     meta[n]={'w':W,'h':H,'f':fr}
-    if n in PE: cy,pi,pp=PE[n];meta[n]['pe']=round(H/2+cy*np.cos(pi)*pp)
+    if PE.get(n): meta[n]['pe']=PE[n]
     if n in ALT: meta[n]['alt']=1
 # letras
 CH=''.join(chr(c) for c in range(32,127))+'áàâãéêíóôõúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ–—…“”·×→'
@@ -52,8 +52,8 @@ def titulo(t,s):
 F={'m':fonte('Jersey15.ttf',16),'p':fonte('Tiny5.ttf',8)}
 T={'ultimate':titulo('Ultimate',48),'wizard':titulo('Wizard',48),'ultimate_p':titulo('Ultimate',24),'wizard_p':titulo('Wizard',24)}
 z=zlib.compress(bytes(buf),9);z=z[2:-4]
-js='// gerado por arte/empacota.py\nwindow.ARTE_PACOTE='+json.dumps({'pal':pal.flatten().tolist(),'meta':meta,'fontes':F,'titulos':T,'n':len(buf)},separators=(',',':'),ensure_ascii=False)+';\nwindow.ARTE_PACOTE.z="'+base64.b64encode(z).decode()+'";\n'
-open('../piloto/arte.js','w').write(js);print('bruto',len(buf)//1024,'KB  final',len(js)//1024,'KB',{k:(v['w'],v['h']) for k,v in T.items()},F['m']['h'],F['p']['h'])
+o=json.dumps({'pal':pal.flatten().tolist(),'meta':meta,'fontes':F,'titulos':T,'z':base64.b64encode(z).decode()},separators=(',',':'),ensure_ascii=False)
+open('../piloto/arte.json','w').write(o);print('bruto',len(buf)//1024,'KB  final',len(o.encode()),'bytes')
 if os.environ.get('VER'):
     im=Image.new('L',(420,120),30)
     y=2

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-b="2090227"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultimate Wizard</title>
+<meta name="claude:search" content="Plano e piloto jogável de um jogo de duelo de magos em pixel art, visto de cima, com fogo, água, ar e terra simulados como fluidos. A pessoa assiste à abertura animada, joga um duelo contra rivais, mistura elementos e escolhe as decisões do projeto. Visual medieval escuro, com brilho de brasa.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Alegreya+Sans:wght@400;500;700&family=Jersey+15&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#120c16;--b2:#1b1220;--b3:#281a2c;--ink:#eee3cc;--m:#b3a193;--f:#f2903f;--r:#b98cf0;--l:#43304a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 'Alegreya Sans',Georgia,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Jacquard 24','Old English Text MT',serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}
+h2{font-size:clamp(42px,6vw,60px);color:#f8ecd2}h3{font-size:21px;line-height:1.25;margin:0 0 4px;font-weight:700}
+p{margin:0 0 14px;max-width:64ch}a{color:var(--f)}
+canvas{display:block;image-rendering:pixelated;background:#0a070d}
+.banda{padding:clamp(44px,7vw,92px) max(5vw,16px)}.banda:nth-of-type(even){background:var(--b2)}
+.dentro{max-width:1180px;margin:0 auto}.topo{margin-bottom:clamp(20px,3vw,36px)}.topo p{color:var(--m);margin:10px 0 0;font-size:19px}
+button,.bt{font:500 18px/1 'Alegreya Sans',sans-serif;color:var(--ink);background:var(--b3);border:0;border-radius:3px;min-height:46px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:inset 0 -3px 0 #0006}
+button:hover,.bt:hover{background:#38253d}button:focus-visible,.bt:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--f);outline-offset:2px}
+.pri{background:var(--f);color:#24100a;font-weight:700}.pri:hover{background:#ffab5c}[aria-pressed=true]{background:var(--ink);color:#24121e}[aria-pressed=true]:hover{background:#fff6e0}
+#capa{position:relative}#capa canvas{width:100%;touch-action:pan-y}#capa h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#barra{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0008}#barra i{display:block;height:100%;width:0;background:var(--f)}
+.abre{background:#0a070d;padding:22px max(5vw,16px) 30px}.abre .dentro{display:flex;gap:18px 40px;align-items:center;justify-content:space-between;flex-wrap:wrap}.abre p{margin:0;font-size:20px;max-width:46ch}.acoes{display:flex;gap:10px;flex-wrap:wrap}
+.par{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.tela{position:relative;width:100%}.tela canvas{width:100%}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:0 14px;font-size:17px}
+#filme .linha{height:6px;background:var(--b3);margin:10px 0}#filme .linha i{display:block;height:100%;background:var(--f);width:0}
+.grande{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:#0a070d8c}.grande[hidden]{display:none}.grande button{min-width:210px;min-height:54px;font-size:20px}
+#mesa{max-width:900px;margin:0 auto}#mesa canvas{width:100%}.jogando canvas{touch-action:none;user-select:none;-webkit-user-select:none}
+.cmd{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 28px;margin:22px 0 0}.cmd div{border-top:2px solid var(--l);padding-top:10px}.cmd b{display:block}.cmd span{color:var(--m)}
+.grim{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:26px}.grim div{background:var(--b3);padding:14px 6px;text-align:center;font-family:'Jersey 15',monospace;font-size:21px;line-height:1.1;color:#7d6a80}.grim .ok{background:#4a2413;color:#ffd58a}
+.lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);align-items:center}.lab canvas{width:100%}
+#ct{font-family:'Jersey 15',monospace;font-size:44px;line-height:1;color:var(--f);margin:20px 0 8px;font-weight:400}#cq{color:var(--m);margin-bottom:8px}
+.volta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 44px;padding:0;list-style:none}.volta li{background:var(--b3);padding:18px 18px 20px}.volta b{display:block;font-size:21px;color:#ffd58a}
+.circ{margin:0 0 44px;padding:0;list-style:none}.circ li{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.5fr);gap:4px 18px;align-items:center;padding:11px 0;border-bottom:1px solid var(--l)}.circ i{font:normal 400 34px/1 'Jacquard 24',serif;color:var(--f)}.circ b{font-size:19px}.circ span{color:var(--m)}
+input[type=range]{width:100%;height:44px;accent-color:var(--r)}
+.sombra{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.elenco canvas{width:100%}.elenco .chips{margin-top:14px}
+.fim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,5vw,64px)}
+.etapas{margin:0;padding:0;list-style:none;counter-reset:e}.etapas li{counter-increment:e;display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 14px;padding:14px 0;border-bottom:1px solid var(--l)}.etapas li::before{content:counter(e);font:400 38px/1 'Jacquard 24',serif;color:var(--f);grid-row:span 2}.etapas p{margin:0;color:var(--m)}
+fieldset{border:0;margin:0;padding:0 0 22px}legend{font-weight:700;font-size:20px;padding:0 0 8px}.op{display:flex;flex-wrap:wrap;gap:8px}.op label{position:relative;background:var(--b3);min-height:46px;display:flex;align-items:center;padding:8px 16px;cursor:pointer;border-radius:3px;line-height:1.25}.op input{position:absolute;opacity:0}.op label:has(:checked){background:var(--ink);color:#24121e;font-weight:700}
+input[type=text]{font:400 18px 'Alegreya Sans',sans-serif;background:var(--b3);color:var(--ink);border:0;border-radius:3px;min-height:46px;padding:0 14px;width:min(100%,340px)}input::placeholder{color:#9c8a9c}
+#msg{background:var(--b3);padding:16px 18px;white-space:pre-wrap;margin:6px 0 14px;max-width:none;font-size:17px}
+@media(max-width:820px){.par,.lab,.sombra,.fim{grid-template-columns:minmax(0,1fr)}.volta{grid-template-columns:repeat(2,minmax(0,1fr))}.grim{grid-template-columns:repeat(3,minmax(0,1fr))}.circ li{grid-template-columns:40px minmax(0,1fr)}.circ span{grid-column:2}#mesa{max-width:480px}.sombra canvas{max-width:260px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header id="capa"><h1>Ultimate Wizard</h1><canvas id="cCapa"></canvas><div id="barra"><i></i></div></header>
+<div class="abre"><div class="dentro"><p>Um garoto toca uma runa e fica preso numa sala fora do tempo. Só sai quando for o mago mais forte.</p><div class="acoes"><a class="bt pri" href="#duelo">Jogar o duelo</a><a class="bt" href="#historia">Ver a história</a><a class="bt" href="#ok">Dar o ok</a></div></div></div>
+
+<section class="banda" id="historia"><div class="dentro"><div class="topo"><h2>A história</h2></div><div class="par">
+<div id="filme"><div class="tela"><canvas id="cFilme"></canvas><div class="grande" id="fIni"><button class="pri" id="fPlay">Assistir</button></div></div><div class="linha"><i id="fBar"></i></div><div class="chips" id="fCap"></div></div>
+<div><p>É dia de feira. O garoto atravessa o mercado, espera a carroça de feno passar e entra num beco. Lá no fundo, uma pedra brilha.</p>
+<p>Quando ele toca, vem a visão, aos pedaços: um mago que dobrava reinos, um povo com tochas caçando bruxas, um irmão que o derrota. Por enquanto nada disso faz sentido para ele.</p>
+<p>O garoto some. No beco ficam as roupas e os sapatos.</p>
+<h3>O segredo da runa</h3>
+<p>Antes de morrer, o Arquimago deixou metade do espírito em várias runas. Quem toca numa delas ganha um poder sorteado e cai na sala. A sala é o experimento dele: criar alguém forte e cruel o bastante para terminar o que ele começou.</p>
+<h3>Por que existem rivais</h3>
+<p>Cada runa puxou alguém de uma época diferente. Isso explica o PvP dentro da história: todo jogador tocou numa runa, e todos estão presos no mesmo lugar.</p>
+</div></div></div></section>
+
+<section class="banda" id="duelo"><div class="dentro"><div class="topo"><h2>O duelo</h2><p>Você começa com um elemento sorteado. Vença e roube o do rival. São três rivais, cada um mais esperto.</p></div>
+<div id="mesa"><div class="tela"><canvas id="cDuelo"></canvas><div class="grande" id="dIni"><button class="pri" id="dJoga">Jogar</button><button id="dLivre">Treinar com os quatro</button></div></div>
+<div class="chips" style="margin-top:10px"><button id="dSai" hidden>Sair</button></div>
+<div class="cmd"><div><b>Andar</b><span>polegar esquerdo, ou WASD</span></div><div><b>Segurar</b><span>jato contínuo na direção do dedo</span></div><div><b>Riscar rápido</b><span>lança uma rajada</span></div><div><b>Fazer um círculo</b><span>abre um redemoinho</span></div></div>
+<div class="grim" id="grim"></div></div></div></section>
+
+<section class="banda" id="combinacoes"><div class="dentro"><div class="topo"><h2>Combinações</h2><p>Nenhuma é um botão. Elas acontecem quando dois elementos se encontram, e o jogador descobre sozinho.</p></div>
+<div class="lab"><canvas id="cLab"></canvas><div><div class="chips" id="lab"></div><div id="ct"></div><p id="cq"></p><p id="cd"></p></div></div></div></section>
+
+<section class="banda" id="evolucao"><div class="dentro"><div class="topo"><h2>Ficar mais forte</h2></div>
+<ol class="volta"><li><b>Sorteio</b>A runa dá um dos quatro elementos.</li><li><b>Duelo</b>Ganha quem usa melhor, não quem tem nível maior.</li><li><b>Roubo</b>O vencedor escolhe um poder do rival.</li><li><b>Domínio</b>O poder chega instável. Só firma depois de acertar dez vezes com ele.</li></ol>
+<h3 style="font-size:26px;margin-bottom:8px">Sete círculos</h3><p style="color:var(--m)">Subir de círculo abre possibilidades novas. A força bruta cresce no máximo 10% do primeiro ao sétimo.</p>
+<ol class="circ" id="circ"></ol>
+<div class="sombra"><canvas id="cSom"></canvas><div><h3 style="font-size:26px">A Sombra</h3><p>Depois de vencer, você escolhe: <b>poupar</b> o rival e aprender a técnica dele com calma, ou <b>absorver</b> e tomar o poder na hora. Absorver é mais rápido e mais forte, mas a Sombra cresce, o visual muda e o Arquimago começa a falar com você.</p><label for="som">Arraste para ver</label><input type="range" id="som" min="0" max="100" value="0"><p style="color:var(--m);margin:0">São dois finais: quebrar a maldição ou virar o próximo Arquimago.</p></div></div></div></section>
+
+<section class="banda" id="arte"><div class="dentro"><div class="topo"><h2>Arte e interface</h2><p>Visto de cima, contorno escuro e poucos tons por cor. A luz de cada feitiço ilumina o chão e as paredes de verdade.</p></div>
+<div class="elenco"><canvas id="cElenco"></canvas><div class="chips" id="cores"></div></div>
+<div class="par" style="margin-top:48px"><div class="tela"><canvas id="cMenu" style="cursor:pointer"></canvas></div><div><h3 style="font-size:26px">A interface mora dentro do jogo</h3><p>O menu é a própria sala: a opção escolhida pega fogo, com a mesma física dos feitiços. Toque numa delas.</p><p>No duelo não existem barras no alto da tela. A vida é o aro claro nos pés do mago e o fôlego é o aro de dentro, na cor do elemento. Os poderes são pedras gravadas.</p><p>O grimório começa em branco. Cada combinação descoberta em luta se escreve sozinha.</p></div></div></div></section>
+
+<section class="banda" id="plano"><div class="dentro fim">
+<div><div class="topo"><h2>Etapas</h2></div><ol class="etapas"><li><h3>Duelo no celular</h3><p>Este piloto vira aplicativo, com controle afinado no seu aparelho.</p></li><li><h3>Combinações e grimório</h3><p>As seis combinações com efeito completo e as descobertas salvas.</p></li><li><h3>Círculos, roubo e Sombra</h3><p>A evolução inteira, com rivais de estilos diferentes.</p></li><li><h3>História</h3><p>Abertura final e um capítulo da visão a cada círculo.</p></li><li><h3>Som</h3><p>Fogo, água, passos e trilha. O piloto ainda não tem som.</p></li><li><h3>Online</h3><p>Só quando você pedir.</p></li></ol><p style="margin-top:18px;color:var(--m)">Uma etapa por vez: eu entrego, você joga e aprova, e só então começo a próxima.</p></div>
+<div><div class="topo"><h2>Pronto para o online</h2></div><p>As regras e a física ficam num núcleo separado da tela. Ele recebe só os comandos de cada mago: para onde anda, para onde mira e o que faz.</p><p>Com os mesmos comandos, o resultado é sempre idêntico. Repeti um duelo inteiro duas vezes, e também comparei o navegador com o servidor: o estado final foi o mesmo.</p><p>Por isso, no online, os celulares trocam apenas comandos: <b>3 bytes por instante, cerca de 90 bytes por segundo</b> para cada jogador. O fogo não precisa viajar pela internet.</p><p>O rival do piloto já joga por esse mesmo caminho. Trocar o rival por uma pessoa não muda o jogo.</p><h3 style="margin-top:26px">Proteção contra trapaça</h3><p>O servidor refaz o duelo com os comandos recebidos e confere o resultado antes de valer a vitória.</p></div></div></section>
+
+<section class="banda" id="ok"><div class="dentro"><div class="topo"><h2>Seu ok</h2><p>Já marquei o que eu recomendo. Mude o que quiser, copie e me mande na conversa.</p></div><form id="dec"></form><div id="msg"></div><button class="pri" id="copia">Copiar resposta</button></div></section>
+<script src="nucleo.js"></script><script src="palco.js"></script><script src="duelo.js"></script><script src="abertura.js"></script><script src="pagina.js"></script>
+</body></html>

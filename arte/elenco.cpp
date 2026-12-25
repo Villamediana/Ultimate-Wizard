@@ -1,12 +1,12 @@
 // Elenco visto de cima: cada personagem em 5 direções (as outras 3 são espelhadas).
 #include "gente.hpp"
 int EYE;
-const f PIT=.74f,Z=.70f;static int gPe=0; // câmera do boneco
+const f PIT=.74f;static f Z=.70f;static int gPe=0;extern bool PIXT; // câmera do boneco
 void salva(const std::string&n,const std::vector<Img>&v){FILE*o=fopen(("bin/"+n+".bin").c_str(),"wb");int h[4]={v[0].w,v[0].h,(int)v.size(),gPe};fwrite(h,4,4,o);for(auto&i:v)fwrite(i.d.data(),1,i.d.size(),o);fclose(o);printf("%s %dx%d x%d\n",n.c_str(),h[0],h[1],h[2]);}
 Img boneco(const Pose&P,const Look&L,f yaw,f ppm,int w,int h,f cy=.72f,f pitch=PIT){Scene S;human(S,{0,0,0},yaw,P,L);S.seal();ppm*=Z;w=(int)(w*Z)/2*2+4;h=(int)(h*Z)/2*2+4;gPe=lrintf(h*.5f+cy*cosf(pitch)*ppm);Cam C{{0,cy,0},pitch,ppm,w,h};Opt O;O.pix=true;O.edge=.09f;O.sil=.50f;O.edgeK=.55f;O.aoR=.05f;O.maxd=14;O.ss=5;return render(S,C,O);}
 f dir(int k){return -1.5708f+k*.7854f;}
 Pose olha(Pose p,f a=.24f){p.headP-=a;return p;}
-int main(int ac,char**av){
+int main(int ac,char**av){PIXT=true;
   std::string q=ac>1?av[1]:"all";auto on=[&](const char*s){return q=="all"||q==s;};
   mt(0,0,PLAIN);EYE=mt(0x180e12,0x180e12,PLAIN);
   int skin=mt(0xe8ac84,0xcc8c60,PLAIN),skin2=mt(0xcc8c60,0xa86c44,PLAIN),skin3=mt(0x8c5c40,0x6c4430,PLAIN),pale=mt(0xc0b0a0,0x988878,PLAIN);
@@ -20,6 +20,7 @@ int main(int ac,char**av){
   const int N=8;
   Look boy;boy.brilho=brl;boy.H=1.42f;boy.headS=1.86f;boy.fat=1.34f;boy.skin=skin;boy.hair=hbrown;boy.top=vest;boy.sleeve=linen;boy.legs=trou;boy.shoe=shoe;boy.belt=leather;boy.trim=brass;boy.pouch=leather;
   auto anda=[&](Look l,int k,f A,f ppm,int w,int h,std::vector<Img>&v,std::function<void(Pose&,int)> mod=nullptr){for(int i=0;i<N;i++){Pose p=walk(i/(f)N,A);p.lean=.09f;p.outL=p.outR=.18f;if(mod)mod(p,i);v.push_back(boneco(olha(p),l,dir(k),ppm,w,h));}};
+  Z=.93f; // história: mesma escala dos cenários
   if(on("garoto")){std::vector<Img> v;for(int k=0;k<5;k++){anda(boy,k,.52f,27,44,50,v);for(int i=0;i<2;i++){Pose p;p.outL=p.outR=.2f;p.elL=p.elR=.35f;p.lift=-.008f*i;p.hipL=.05f;p.hipR=-.05f;p.headY=i?.18f:0;v.push_back(boneco(olha(p),boy,dir(k),27,44,50));}}salva("garoto",v);
     v.clear();auto pose=[&](f k,f reach){Pose p;p.lean=.05f+.62f*k;p.hipL=.12f+1.15f*k;p.kneeL=.12f+1.75f*k;p.hipR=-.08f+.45f*k;p.kneeR=.12f+1.95f*k;p.shR=.1f+(.2f+1.05f*reach);p.elR=.3f-.12f*reach;p.shL=.1f+.35f*k;p.elL=.35f+.5f*k;p.outL=p.outR=.18f;p.headP=-.24f+.30f*k-.1f*reach;return p;};
     f ks[6]={0,.3f,.65f,.9f,1,1},rs[6]={0,0,.1f,.4f,.8f,1};for(int i=0;i<6;i++)v.push_back(boneco(pose(ks[i],rs[i]),boy,dir(3)-.35f,27,48,50));
@@ -39,7 +40,7 @@ int main(int ac,char**av){
     for(int d=0;d<5;d++){Pose p;p.lift=.25f;p.lean=-.6f;p.shL=-.4f;p.shR=-.5f;p.outL=p.outR=1.1f;p.hipL=.7f;p.hipR=.3f;p.kneeL=.6f;v.push_back(boneco(p,s,dir(d),27,64,64));}salva("soldado",v);}
   if(on("cavalo")){HorseL h{mt(0x9c6238,0x6c4028,PLAIN),mt(0x3a2420,0x201416,HAIR),mt(0x34282a,0x1c1618,PLAIN),mt(0x543830,0x3a2626,PLAIN),leather};CartL c{mt(0xa07444,0x684628,WOOD,.14f),mt(0x684426,0x442a1a,WOOD,.12f),mt(0x5c5c66,0x3a3a44,METAL),straw};
     Look d;d.headS=1.6f;d.fat=1.3f;d.skin=skin2;d.hair=hbrown;d.top=brown;d.sleeve=linen;d.legs=trou;d.shoe=shoe;d.hatT=2;d.hatM=straw;d.beard=hbrown;d.belt=leather;std::vector<Img> v;
-    for(int i=0;i<N;i++){Scene S;f t=i/(f)N;horse(S,{1.75f,0,0},t,h);cart(S,{-1.35f,0,0},3.14159f*t,c);Pose p;p.sit=1;p.hipL=1.45f;p.hipR=1.3f;p.kneeL=1.3f;p.kneeR=1.25f;p.shL=p.shR=.85f+.05f*sinf(t*12.566f);p.elL=p.elR=.55f;p.lean=.08f+.03f*sinf(t*12.566f);p.headP=-.2f;human(S,{-.35f,1.02f,.05f},0,p,d);S.seal();gPe=36+lrintf(1.0f*cosf(.82f)*18.9f);Cam C{{.32f,1.0f,0},.82f,18.9f,132,72};Opt O;O.pix=true;O.edge=.14f;O.sil=.5f;O.edgeK=.55f;O.aoR=.07f;O.maxd=16;O.ss=5;v.push_back(render(S,C,O));}salva("carroca",v);}
+    for(int i=0;i<N;i++){Scene S;f t=i/(f)N;horse(S,{1.75f,0,0},t,h);cart(S,{-1.35f,0,0},3.14159f*t,c);Pose p;p.sit=1;p.hipL=1.45f;p.hipR=1.3f;p.kneeL=1.3f;p.kneeR=1.25f;p.shL=p.shR=.85f+.05f*sinf(t*12.566f);p.elL=p.elR=.55f;p.lean=.08f+.03f*sinf(t*12.566f);p.headP=-.2f;human(S,{-.35f,1.02f,.05f},0,p,d);S.seal();gPe=48+lrintf(1.0f*cosf(.82f)*25.1f);Cam C{{.32f,1.0f,0},.82f,25.1f,174,96};Opt O;O.pix=true;O.edge=.14f;O.sil=.5f;O.edgeK=.55f;O.aoR=.07f;O.maxd=16;O.ss=5;v.push_back(render(S,C,O));}salva("carroca",v);}
   if(on("grandes")){
     Look a;a.H=2.05f;a.headS=1.52f;a.fat=1.36f;a.skin=pale;a.hair=hgrey;a.hairT=2;a.beard=hgrey;a.top=dark;a.sleeve=dark;a.trim=darkT;a.legs=dark;a.shoe=shoe;a.bottom=2;a.belt=darkT;a.hatT=8;a.hatM=dark;a.cloak=crim;a.staff=wood;a.gem=gemF;a.eye=eyeG;a.mant=dark;a.tab=crim;
     Look b=a;b.H=1.96f;b.hatT=9;b.hatM=brass;b.beard=hblack;b.hair=hblack;b.skin=skin;b.top=mt(0x5470a0,0x34486c);b.sleeve=steel;b.legs=b.top;b.trim=mt(0xe0e4f0,0xa0a8bc,METAL);b.belt=leather;b.cloak=mt(0x4468a0,0x284068);b.staff=-1;b.gem=-1;b.sword=blade;b.bottom=0;b.eye=EYE;b.mant=steel;b.tab=-1;
@@ -63,8 +64,8 @@ int main(int ac,char**av){
         {Pose p;p.lean=-.35f;p.headP=-.3f;p.outL=p.outR=1.05f;p.shL=p.shR=-.3f;p.sway=.9f;P(p);}                                                                         // 16 golpe
         {Pose p;p.lean=.55f;p.hipL=.9f;p.kneeL=1.7f;p.hipR=.2f;p.kneeR=1.7f;p.shL=p.shR=.9f;p.headP=.5f;P(p);p.lean=1.0f;p.shL=p.shR=1.5f;P(p);p.lean=1.5f;p.hipL=-1.45f;p.hipR=-1.35f;p.kneeL=p.kneeR=.1f;p.lift=.04f;p.shL=p.shR=1.9f;p.outL=.6f;p.outR=.4f;p.headP=0;P(p);}} // 17-19 cai
       return v;};
-    int j=0;for(Look*L:{&a,&b,&c,&d})salva("mago"+std::to_string(j++),folha(L,25,60,58));
-    // grandes, para capa e ficha de personagem
-    std::vector<Img> v;for(Look*L:{&a,&b,&c,&d})for(int k=0;k<5;k++){Pose p;p.outL=p.outR=.34f;p.elL=p.elR=.5f;v.push_back(boneco(olha(p),*L,dir(k),44,100,112,.86f));}salva("ficha",v);
-}
+    int j=0;for(Look*L:{&a,&b,&c,&d}){Z=.70f;salva("mago"+std::to_string(j++),folha(L,25,60,58));}
+    // capa e história: mesma figura, na escala dos cenários
+    Z=.93f;for(int i=0;i<3;i++){Look*L=i==0?&a:i==1?&b:&c;salva("magoG"+std::to_string(i),folha(L,27,66,64));}
+    Z=.70f;std::vector<Img> v;for(Look*L:{&a,&b,&c,&d})for(int k=0;k<5;k++){Pose p;p.outL=p.outR=.34f;p.elL=p.elR=.5f;v.push_back(boneco(olha(p),*L,dir(k),44,100,112,.86f));}salva("ficha",v);}
 }
