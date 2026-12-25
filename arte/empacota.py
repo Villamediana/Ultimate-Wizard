@@ -8,6 +8,14 @@ ALT={'mercado','vila','beco','arena','capa','chao_perto'}
 import struct
 PE={n:struct.unpack('<4i',open(f'bin/{n}.bin','rb').read(16))[3] for n in S}
 PE['blocos']=17;PE['runa_p']=9;PE['roupas']=13
+# salas: planta, medidas e nomes saem do mesmo arquivo do escultor
+PL={};_n=None
+for l in open('salas.txt'):
+    l=l.rstrip('\n')
+    if l.startswith('='): _n=l.split()[1];PL[_n]={'t':int(l.split()[2]),'l':[]}
+    elif l.strip(): PL[_n]['l'].append(l)
+ALT|=set(PL)
+for k,v in {'espinho':28,'racha':34,'bau0':16,'bau1':20,'lenha':12,'altar':21}.items(): PE[k]=v
 # paleta comum
 am=[]
 rng=np.random.default_rng(3)
@@ -65,7 +73,7 @@ fm={'h':fp['h']*2,'g':{c:[w*2,[dobra(r) for r in rows for _ in (0,1)]] for c,(w,
 F={'m':fm,'p':fp}
 T={'ultimate':titulo('Ultimate',48),'wizard':titulo('Wizard',48),'ultimate_p':titulo('Ultimate',24),'wizard_p':titulo('Wizard',24)}
 z=zlib.compress(bytes(buf),9);z=z[2:-4]
-o=json.dumps({'pal':pal.flatten().tolist(),'meta':meta,'fontes':F,'titulos':T,'z':base64.b64encode(z).decode()},separators=(',',':'),ensure_ascii=False)
+o=json.dumps({'pal':pal.flatten().tolist(),'meta':meta,'fontes':F,'titulos':T,'salas':PL,'z':base64.b64encode(z).decode()},separators=(',',':'),ensure_ascii=False)
 open('../jogo/arte.json','w').write(o);print('bruto',len(buf)//1024,'KB  final',len(o.encode()),'bytes')
 if os.environ.get('VER'):
     im=Image.new('L',(420,120),30)
