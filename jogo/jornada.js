@@ -66,7 +66,7 @@ class Jornada{
     if(ant&&!L.m.some(q=>q.time===1&&q.hp>0&&!q.fora)){if(this.def.inim)s.limpas[this.uid]=1;this.portas();this.app.salva();this.app.som?.toca('porta');}
     if(this.fila)this.fila=this.fila.filter(f=>{if(--f.t>0)return true;const n=G.ganha(s,f.n);this.hud=90;m.hp=Math.min(m.max,m.hp+1.5*Math.min(6,f.n));if(n){this.sobe=50;const d=m.max-m.hp;m.T=G.talentos(s);m.t=m.T[m.el];m.max=100+m.t.vida;m.hp=Math.min(m.max,m.max-d*.5);m.mfol=100+m.t.fol;V.fx.anel(m.x*E,m.y*E-6,34,[1,.85,.45],.7);this.app.som?.toca('nivel');this.app.vibra(40);this.portas();}return false;});
     if(this.hud>0&&!this.fila?.length)this.hud--;if(this.sobe>0)this.sobe--;
-    if(this.morto){this.morto++;if(this.morto===70)this.cai();return;}
+    if(m.hp<=0&&!this.morto)this.morto=1;if(this.morto){this.morto++;if(this.morto===70)this.cai();return;}
     this.hp=m.hp;if(this.amigos)this.ajuda();
     // cenas
     if(this.fio&&(!this.esp||this.esp())){const r=this.fio.next(this.ret);this.ret=undefined;if(r.done){this.fio=null;this.esp=null;}else this.esp=r.value;}

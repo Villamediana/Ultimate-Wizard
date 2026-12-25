@@ -68,6 +68,16 @@ def til(c,b):
     if top>=3: r[top-3]=0b10100;r[top-2]=0b01010
     fp['g'][c]=[max(w,5),r]
 til('ã','a');til('õ','o')
+def acento(c,b,cima,meio): # dois pixels de altura; maiúscula perde uma linha para caber
+    w,r=fp['g'][b];r=list(r);top=min(y for y,v in enumerate(r) if v)
+    if top<3: r=r[:top]+[0]+[r[top]]+r[top+2:]
+    r[0]=cima;r[1]=meio;fp['g'][c]=[w,r]
+for c,b in zip('áéó','aeo'): acento(c,b,0b1000,0b0100)
+acento('à','a',0b0010,0b0100)
+for c,b in zip('âêô','aeo'): acento(c,b,0b0100,0b1010)
+acento('ú','u',0b1000,0b0100);acento('í','i',0b0100,0b0010)
+for c,b in zip('ÂÊÔ','AEO'): acento(c,b,0b0100,0b1010)
+for c,b in zip('ÃÕ','AO'): acento(c,b,0b10100,0b01010)
 def dobra(r): return sum(3<<(2*i-1) for i in range(1,24) if r>>i&1)
 fm={'h':fp['h']*2,'g':{c:[w*2,[dobra(r) for r in rows for _ in (0,1)]] for c,(w,rows) in fp['g'].items()}}
 F={'m':fm,'p':fp}

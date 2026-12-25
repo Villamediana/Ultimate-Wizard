@@ -189,7 +189,8 @@ class Luta{
     if(seg){m.conj=Math.min(12,m.conj+1);m.segt++;m.fol-=[1.05,.95,.85,1.0][m.el]*t.custo;if(m.el===TERRA)this.muralha(m,i,dx,dy);else this.jato(m,i,px,py,dx,dy);if(m.fol<=1.2)m.seco=24;}
     else{if(m.segt>8&&m.el===TERRA&&!para)this.solta(m,i,dx,dy);m.segt=0;m.jl=0;m.conj=Math.max(0,m.conj-1);}
     if(para)return;
-    if(o.lan&&m.raj<=0&&m.fol>=14*t.custo){const r=RAJ[m.el];m.fol-=14*t.custo;m.raj=13;m.conj=12;m.lanc=8;this.proj.push({x:px,y:py,vx:dx*r.v*t.raj,vy:dy*r.v*t.raj,el:m.el,de:m,vida:r.l});this.ev('lanca',{el:m.el,i,x:px,y:py});}
+    if(o.lan)m.quis=9;else if(m.quis>0)m.quis--; // toque dado um instante antes da hora não se perde
+    if(m.quis>0&&m.raj<=0&&m.fol>=14*t.custo){m.quis=0;const r=RAJ[m.el];m.fol-=14*t.custo;m.raj=11;m.conj=10;m.lanc=8;this.proj.push({x:px,y:py,vx:dx*r.v*t.raj,vy:dy*r.v*t.raj,el:m.el,de:m,vida:r.l});this.ev('lanca',{el:m.el,i,x:px,y:py});}
     if(o.gir&&m.raj<=0&&m.fol>=30*t.custo){m.fol-=30*t.custo;m.raj=24;m.conj=12;m.girou=18;
       if(m.el===TERRA){const X=m.x+dx*28,Y=m.y+dy*26;for(let k=0;k<8;k++)this.pedra(X+DX[k*8]*15,Y+DY[k*8]*12,m);f.sopra(X,Y,9,0,0,TERRA,.8,.1);for(const q of this.m)if(q.time!==m.time&&this.vivo(q)&&(q.x-X)*(q.x-X)+(q.y-Y)*(q.y-Y)<240){this.acerta(q,11,TERRA,{de:m});q.tonto=Math.max(q.tonto,q.chefe?0:34);}this.ev('tremor',{x:X,y:Y,i});}
       else this.vort.push({x:m.x+dx*20,y:m.y-6+dy*20,vx:dx*[.95,.25,1.5][m.el],vy:dy*[.95,.25,1.5][m.el],el:m.el,de:m,vida:[70,96,60][m.el],s:(m.mira&1)?1:-1});this.ev('gira',{el:m.el,i,x:m.x,y:m.y});}}
