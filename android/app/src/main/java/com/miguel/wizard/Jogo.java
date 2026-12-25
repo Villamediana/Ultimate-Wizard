@@ -47,6 +47,7 @@ public class Jogo extends Activity {
         tela.setVerticalScrollBarEnabled(false);
         tela.setHorizontalScrollBarEnabled(false);
         tela.setHapticFeedbackEnabled(false);
+        tela.setLongClickable(false);
         tela.setOnLongClickListener(v -> true);
         WebSettings s = tela.getSettings();
         s.setJavaScriptEnabled(true);

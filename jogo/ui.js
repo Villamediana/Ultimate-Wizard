@@ -14,6 +14,8 @@ esquiva:['...........','......22...','..2...212..','...2..2112.','22222221112','
 giro:['...22222...','..2.....2..','.2..222..2.','.2.2...2.2.','2..2.2..2.2','2..2.22.2.2','.2.2....2..','.2..2222..2','..2......2.','...222222..','...........'],
 tremor:['...........','.....2.....','..2..2..2..','..12.1.21..','...1.1.1...','...........','2222222222.','.3.2.3.2.3.','2.3.2.3.2..','...........','...........'],
 alma:['.....2.....','....212....','....212....','...21112...','..2110112..','.211000112.','..2110112..','...21112...','....212....','....212....','.....2.....'],
+balao:['.222222222.','21111111112','21111111112','21133133112','21133133112','21111111112','21111111112','.2221122222','...2112....','...212.....','...22......'],
+livro:['...........','.2222.2222.','21111211112','21331213312','21111211112','21331213312','21111211112','21331213312','21111211112','.2222222222','...........'],
 eng:['....222....','.22.212.22.','.211111112.','..1122211..','2212...2122','2112...2112','2212...2122','..1122211..','.211111112.','.22.212.22.','....222....'],
 pula:['...........','.2....2....','.12...12...','.112..112..','.1112.1112.','.11112.1111','.1112.1112.','.112..112..','.12...12...','.2....2....','...........'],
 cad:['...........','....222....','...2...2...','...2...2...','..2222222..','..2111112..','..2110112..','..2110112..','..2111112..','..2222222..','...........']};
@@ -35,25 +37,28 @@ class UI{
   barra(x,y,w,v,c,o={}){this.ret(x,y,w,o.h||5,T.esc);this.ret(x+1,y+1,w-2,(o.h||5)-2,[52,36,56]);const n=Math.round((w-2)*cl(v));this.ret(x+1,y+1,n,(o.h||5)-2,c);if(n>0)this.ret(x+1,y+1,n,1,c.map(q=>Math.min(255,q*1.25)));}
 }
 // ---------- quem fala ----------
-const QUEM={garoto:{n:'Garoto',s:'rostos',q:0},berta:{n:'Dona Berta',s:'rostos',q:1},guarda:{n:'Guarda',s:'rostos',q:2},guarda2:{n:'Outro guarda',s:'rostos',q:2,dir:1},preso:{n:'Preso',s:'rostos',q:3,dir:1},moca:{n:'Moça',s:'rostos',q:4,dir:1},voz:{n:'Voz',c:T.alma}};
+const QUEM={nico:{n:'Nico',s:'rostos',q:0},cinza:{n:'Nico',s:'rosto_mago',q:0,cor:4},berta:{n:'Dona Berta',s:'rostos',q:1,dir:1},guarda:{n:'Guarda',s:'rostos',q:2,dir:1},guarda2:{n:'Outro guarda',s:'rostos',q:2,dir:1},clara:{n:'Clara',s:'rostos',q:4,dir:1},elias:{n:'Elias',s:'rostos',q:5,dir:1},mal:{n:'Malaquias',s:'rostos',q:6,dir:1},tome:{n:'Tomé',s:'rosto_mago',q:11,cor:3,dir:1},corvo:{n:'Corvo',s:'rosto_mago',q:8,cor:6,dir:1},bianca:{n:'Bianca',s:'rosto_mago',q:18,cor:2,dir:1,pula:8},ysolda:{n:'Ysolda',s:'rosto_mago',q:21,cor:1,dir:1},menina:{n:'Menina',s:'rostos',q:4,dir:1},rei:{n:'Nico',s:'rosto_mago',q:12,cor:7},voz:{n:'Voz',c:T.alma,voz:1},malv:{n:'Malaquias',c:T.alma,voz:1},narra:{n:'Vila do Moinho',c:[214,190,150]}};
 class Conversa{
-  // falas: [[quem, texto], …] | quem pode ser um objeto {n,s,q,cor,dir}
-  constructor(falas,fim,o={}){this.f=falas;this.i=0;this.t=0;this.fim=fim;this.o=o;}
+  // falas: [[quem, texto], …]; textos longos viram páginas | ops: no fim, o jogador escolhe
+  constructor(falas,fim,o={}){this.f=falas;this.i=0;this.t=0;this.fim=fim;this.o=o;this.pg=null;this.resp=null;}
   get atual(){return this.f[this.i];}
-  passo(){this.t++;const n=this.atual[1].length;if(this.t*1.5<n&&this.t%3===1){const q=this.atual[0];window.J?.som?.letra(typeof q==='string'?q:q.n);}}
-  toque(){const n=this.atual[1].length;if(this.t*1.5<n){this.t=n;return;}if(this.t<6)return;this.i++;this.t=0;if(this.i>=this.f.length){this.acabou=1;this.fim?.();}}
-  desenha(U,base){const [quem,tx]=this.atual,q=typeof quem==='string'?QUEM[quem]:quem,P=U.P,W=P.W,l=U.quebra(tx,W-16),h=Math.max(2,l.length)*10+16,y=(base||P.H)-h-4,d=q.dir;if(this.o.veu)U.ret(0,0,W,P.H,[8,5,12],this.o.veu);
-    if(q.s){const x=d?W-24:24,b=Math.min(1,this.t/4);U.busto(q.s,q.q,x,y+2+(1-b)*6,{cor:q.cor||0,h:33,pula:q.pula||0,esp:d});}
+  paginas(U,W){const [quem,tx]=this.atual;if(this.pg&&this.pg.i===this.i)return this.pg;const l=U.quebra(tx,W-16),p=[];{const n=Math.ceil(l.length/4)||1,q=Math.ceil(l.length/n);for(let k=0;k<l.length;k+=q)p.push(l.slice(k,k+q));}return this.pg={i:this.i,p,k:0,q:quem};}
+  passo(){this.t++;const p=this.pg;if(!p||!p.p.length)return;const n=p.p[p.k].join(' ').length;if(this.t*1.6<n&&this.t%3===1&&this.i===p.i)window.J?.som?.letra(p.q.voz?'voz':p.q.n||p.q);}
+  toque(){if(this.o.ops)return;const p=this.pg;if(!p||p.i!==this.i)return;const n=p.p[p.k].join(' ').length;if(this.t*1.6<n){this.t=n;return;}if(this.t<5)return;this.t=0;if(p.k<p.p.length-1){p.k++;return;}this.i++;if(this.i>=this.f.length){this.i=this.f.length-1;this.acabou=1;const f=this.fim;this.fim=null;f?.();}}
+  desenha(U,base){const P=U.P,W=P.W,H=base||P.H;let q=this.atual[0];if(typeof q==='string')q=QUEM[q];
+    if(this.o.ops){const n=this.o.ops.length,h=n*22+8,y=H-h-4;if(q.s)U.busto(q.s,q.q,24,y+2,{cor:q.cor||0,h:33,pula:q.pula||0});U.painel(3,y,W-6,h);this.o.ops.forEach((t,i)=>U.botao('op:'+i,9,y+5+i*22,W-18,17,t,{pri:i===0}));return;}
+    const g=this.paginas(U,W),l=g.p[g.k]||[],h=Math.max(2,...g.p.map(p=>p.length))*10+16,y=H-h-4,d=q.dir;
+    if(q.s){const x=d?W-24:24,b=Math.min(1,(this.t+(g.k?9:0))/4);U.busto(q.s,q.q,x,y+2+(1-b)*6,{cor:q.cor||0,h:33,pula:q.pula||0,esp:d});}
     U.painel(3,y,W-6,h,{b:q.c||T.borda});const nl=U.larg(q.n)+8,nx=q.s?(d?W-46-nl:46):7;U.painel(nx,y-7,nl,12,{b:q.c||T.ouro,f:[48,28,34]});U.txt(q.n,nx+4,y-5,q.c||T.ouro);
-    let k=Math.floor(this.t*1.5);l.forEach((s,i)=>{if(k<=0)return;U.txt(s.slice(0,k),8,y+8+i*10,q.c?[226,206,255]:T.claro);k-=s.length+1;});
-    if(this.t*1.5>=tx.length&&(this.t>>3)%2){const X=W-12,Y=y+h-8;U.ret(X,Y,5,1,T.ouro);U.ret(X+1,Y+1,3,1,T.ouro);U.ret(X+2,Y+2,1,1,T.ouro);}}
+    let k=Math.floor(this.t*1.6);const tot=l.join(' ').length;l.forEach((s,i)=>{if(k<=0)return;U.txt(s.slice(0,k),8,y+8+i*10,q.voz?[226,206,255]:T.claro);k-=s.length+1;});
+    if(this.t*1.6>=tot&&(this.t>>3)%2){const X=W-12,Y=y+h-7;U.ret(X,Y,5,1,T.ouro);U.ret(X+1,Y+1,3,1,T.ouro);U.ret(X+2,Y+2,1,1,T.ouro);}}
 }
 // ---------- controle: direcional à esquerda, ataque à direita ----------
 class Controle{
   constructor(){this.zera();}
   zera(){this.d={};this.lan=this.gir=this.esq=0;this.mlan=null;this.troca=null;this.pe=null;}
   medidas(W,H,alt,can){const y=H-alt,m=x=>can?W-x:x;return{y,pad:{x:m(26),y:y+alt*.56,r:19},atq:{x:m(W-21),y:y+alt*.60,r:15},esq:{x:m(W-49),y:y+alt*.74,r:10},gir:{x:m(W-47),y:y+alt*.44,r:9},can};}
-  baixa(id,x,y,M,W){const perto=(b,f=1.25)=>(x-b.x)**2+(y-b.y)**2<(b.r*f)**2;let t;if(perto(M.esq,1.3)&&!perto(M.atq,1.0))t='esq';else if(perto(M.gir,1.3)&&!perto(M.atq,1.0))t='gir';else{const esqd=M.can?x>W*.5:x<W*.5;t=esqd?'pad':'atq';}
+  baixa(id,x,y,M,W){for(const k in this.d)if(this.d[k].t==='pad'&&(M.can?x>W*.5:x<W*.5)&&y>M.y-60)delete this.d[k];const perto=(b,f=1.25)=>(x-b.x)**2+(y-b.y)**2<(b.r*f)**2;let t;if(perto(M.esq,1.3)&&!perto(M.atq,1.0))t='esq';else if(perto(M.gir,1.3)&&!perto(M.atq,1.0))t='gir';else{const esqd=M.can?x>W*.5:x<W*.5;t=esqd?'pad':'atq';}
     if(t==='esq')this.esq=1;if(t==='gir')this.gir=1;const o={t,x0:x,y0:y,x,y,q:performance.now()};if(t==='pad'){const dx=x-M.pad.x,dy=y-M.pad.y;if(dx*dx+dy*dy<(M.pad.r*1.5)**2){o.x0=M.pad.x;o.y0=M.pad.y;}}if(t==='atq'&&perto(M.atq,1.6)){o.x0=M.atq.x;o.y0=M.atq.y;o.bot=1;o.xs=x;o.ys=y;}this.d[id]=o;return t;}
   move(id,x,y){const o=this.d[id];if(!o)return;o.x=x;o.y=y;if(o.t==='pad'){const dx=x-o.x0,dy=y-o.y0,l=Math.hypot(dx,dy);if(l>22){o.x0+=dx/l*(l-22);o.y0+=dy/l*(l-22);}}}
   solta(id){const o=this.d[id];if(!o)return;delete this.d[id];if(o.t!=='atq')return;const dt=performance.now()-o.q,[dx,dy]=this.arrasto(o);if(dt<230){this.lan=1;this.mlan=Math.hypot(dx,dy)>7?[dx,dy]:null;}}

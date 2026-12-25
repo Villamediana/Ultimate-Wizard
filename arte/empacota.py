@@ -14,7 +14,7 @@ for l in open('salas.txt'):
     l=l.rstrip('\n')
     if l.startswith('='): _n=l.split()[1];PL[_n]={'t':int(l.split()[2]),'l':[]}
     elif l.strip(): PL[_n]['l'].append(l)
-ALT|=set(PL)
+ALT|=set(PL)|{n for n in S if n.split('_')[0] in ('piso','alta','baixa','meia','coluna','entulho','umbral') or n in ('braseiro','caixote0','caixote1','tonel','palha','ossos','limo','cristal','estante0','estante1','estante2','tumulo')}
 for k,v in {'espinho':28,'racha':34,'bau0':16,'bau1':20,'lenha':12,'altar':21}.items(): PE[k]=v
 # paleta comum
 am=[]

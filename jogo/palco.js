@@ -7,7 +7,7 @@ async function carrega(P){
   const buf=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   const s={};for(const k in P.meta){const m=P.meta[k];s[k]={w:m.w,h:m.h,pe:m.pe||m.h,f:m.f.map(([x,y,w,h,o])=>({x,y,w,h,a:buf.subarray(o,o+w*h),n:buf.subarray(o+w*h,o+2*w*h),k:buf.subarray(o+2*w*h,o+3*w*h),z:m.alt?buf.subarray(o+3*w*h,o+4*w*h):null}))};}
   const t={};for(const k in P.titulos){const q=P.titulos[k];t[k]={w:q.w,h:q.h,m:buf.subarray(q.o,q.o+q.w*q.h)};}
-  return ART={s,t,f:P.fontes,pal:P.pal};}
+  return ART={s,t,f:P.fontes,pal:P.pal,salas:P.salas||{}};}
 // tabela de cores: 0 vazio, 1..223 comum, depois 32 por variação de manto
 const NV=16,NC=256+NV*32+64,CR=new Float32Array(NC),CG=new Float32Array(NC),CB=new Float32Array(NC);
 const hex=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
@@ -28,7 +28,7 @@ const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47);
 
 class Palco{
   constructor(cv,W,H,op={}){
-    this.cv=cv;this.W=W;this.H=H;this.Hy=H;this.op=op;const n=W*H;this.A=new Uint16Array(n);this.Nn=new Uint8Array(n);this.K=new Uint8Array(n);this.D=new Int16Array(n);this.S=new Uint8Array(n);
+    this.cv=cv;this.W=W;this.H=H;this.Hy=H;this.op=op;const n=W*H;this.A=new Uint16Array(n);this.Nn=new Uint8Array(n);this.K=new Uint8Array(n);this.D=new Int16Array(n);this.S=new Uint8Array(n);this.Id=new Uint8Array(n);
     this.low=document.createElement('canvas');this.low.width=W;this.low.height=H;this.lc=this.low.getContext('2d');this.img=this.lc.createImageData(W,H);this.px=new Uint8ClampedArray(this.img.data.buffer);
     const w=this.w=Math.ceil(W/4)+1,h=this.h=Math.ceil(H/4)+1;this.L=[0,1,2].map(()=>new Float32Array(w*h));this.T=new Float32Array(w*h);this.gx=new Float32Array(w*h);this.gy=new Float32Array(w*h);this.I=[0,1,2].map(()=>new Float32Array(w*h));
     this.glow=document.createElement('canvas');this.glow.width=w;this.glow.height=h;this.gc=this.glow.getContext('2d');this.gi=this.gc.createImageData(w,h);
@@ -40,20 +40,20 @@ class Palco{
     this.kt=new Float32Array(256);this.ktm=new Float32Array(256);for(let i=0;i<256;i++){const d=(x)=>.22+.80*Math.max(0,x*this.dir[0]+NY[i]*this.dir[1]+NZ[i]*this.dir[2]);this.kt[i]=d(NX[i]);this.ktm[i]=d(-NX[i]);}}
   fundo(nome,cx,cy){const s=ART.s[nome],f=s.f[0],{W,H,A,Nn:M,K,D}=this;this.cam=[cx=Math.round(cx),cy=Math.round(cy)];if(!f.a16){f.a16=Uint16Array.from(f.a);f.d=new Int16Array(f.w*f.h);for(let j=0,c=0;j<f.h;j++)for(let i=0;i<f.w;i++,c++)f.d[c]=j+f.y+(f.z?f.z[c]:0);}
     for(let y=0;y<H;y++){const r=y*W,j=y+cy-f.y;if(j<0||j>=f.h){A.fill(0,r,r+W);D.fill(-999,r,r+W);continue;}const x0=Math.max(0,f.x-cx),x1=Math.min(W,f.x+f.w-cx);if(x0>0)A.fill(0,r,r+x0);if(x1<W)A.fill(0,r+Math.max(0,x1),r+W);if(x1<=x0)continue;const o=j*f.w+cx-f.x;A.set(f.a16.subarray(o+x0,o+x1),r+x0);M.set(f.n.subarray(o+x0,o+x1),r+x0);K.set(f.k.subarray(o+x0,o+x1),r+x0);D.set(f.d.subarray(o+x0,o+x1),r+x0);}
-    this.S.fill(0);}
+    this.S.fill(0);this.Id.fill(0);}
   sombra(s,q,x,y,o={}){const S=ART.s[s],f=S.f[q],{W,H,S:B,K,D,A}=this,[cx,cy]=this.cam,sx=o.sx??.55,sy=o.sy??.38,X=Math.round(x-cx),Y=Math.round(y-cy),zz=o.z||0;if(!f||!f.w)return;
     for(let j=0;j<f.h;j++){const al=S.pe-(f.y+j);if(al<-2)continue;const yy=Math.round(Y-(al+zz)*sy);if(yy<0||yy>=H)continue;for(let i=0;i<f.w;i++){if(!f.a[j*f.w+i])continue;const lx=o.esp?S.w-1-(f.x+i):f.x+i,xx=Math.round(X+lx-S.w/2+(al+zz)*sx);if(xx<0||xx>=W)continue;const p=yy*W+xx;if(B[p]||!A[p])continue;if(D[p]-yy-cy>3)continue;B[p]=1;K[p]=(Math.max(0,((K[p]>>3)*(o.f??.42))|0)<<3)|(K[p]&7);}}}
   mancha(x,y,rx,ry,f=.5){const {W,H,K,A,D}=this,[cx,cy]=this.cam;x-=cx;y-=cy;for(let j=Math.max(0,Math.ceil(y-ry));j<=Math.min(H-1,y+ry);j++)for(let i=Math.max(0,Math.ceil(x-rx));i<=Math.min(W-1,x+rx);i++){const d=(i-x)**2/(rx*rx)+(j-y)**2/(ry*ry);if(d>1)continue;const p=j*W+i;if(!A[p]||D[p]-j-cy>3)continue;K[p]=(((K[p]>>3)*(f+(1-f)*d*d))|0)<<3|(K[p]&7);}}
   boneco(s,q,x,y,o={}){const S=ART.s[s],f=S.f[q];if(!f||!f.w)return;const {W,H,A,Nn:M,K,D}=this,[cx,cy]=this.cam,esp=o.esp,X=Math.round(x-cx-(S.w>>1)),pe=Math.round(y),Y=Math.round(y-cy)-S.pe-Math.round(o.z||0),V=256+(o.cor||0)*32-224,cd=o.corte||0,df=o.frente??7,cl=o.claro||this.vivo||1.3;
     for(let j=0;j<f.h;j++){const yy=Y+f.y+j;if(yy<0||yy>=H)continue;const r=yy*W;for(let i=0;i<f.w;i++){const c=j*f.w+i,a=f.a[c];if(!a)continue;const xx=X+(esp?S.w-1-f.x-i:f.x+i);if(xx<0||xx>=W)continue;const p=r+xx;if(D[p]>pe+df)continue;if(cd&&RU[(c*7+q*13)&4095]<cd)continue;
-      let n=f.n[c];const kk=f.k[c],b=(kk>>3)*cl;if(esp)n=(15-(n>>4))<<4|(n&15);A[p]=a>=224?a+V:a;M[p]=n;K[p]=(b>31?31:b|0)<<3|(kk&7);D[p]=pe;}}}
+      let n=f.n[c];const kk=f.k[c],b=(kk>>3)*cl;if(esp)n=(15-(n>>4))<<4|(n&15);A[p]=a>=224?a+V:a;M[p]=n;K[p]=(b>31?31:b|0)<<3|(kk&7);D[p]=pe;this.Id[p]=o.id||0;}}}
   // pedra erguida pela terra: sobe do chão, esquenta e racha
   bloco(b,x,y){const S=ART.s.blocos,f=S.f[b.v],sobe=Math.min(1,b.t/7),{W,H,A,Nn:M,K,D}=this,[cx,cy]=this.cam,X=Math.round(x-cx-S.w/2),pe=Math.round(y)+2,Y=pe-cy-S.pe+Math.round((1-sobe)*18);this.mancha(x+3,y+1,10,5,.45);const ra=b.hp<.55?(.55-b.hp)*.5:0;for(let j=0;j<f.h;j++){const yy=Y+f.y+j;if(yy<0||yy>=H||yy+cy>pe+4)continue;for(let i=0;i<f.w;i++){const c=j*f.w+i,a=f.a[c];if(!a)continue;const xx=X+f.x+i;if(xx<0||xx>=W)continue;const p=yy*W+xx;if(D[p]>pe)continue;const r=RU[(c*7+b.v*99)&4095];A[p]=a;M[p]=f.n[c];const e=b.quente>.1&&r<b.quente*1.6?Math.min(6,(b.quente*9)|0):0;K[p]=Math.min(31,(f.k[c]>>3)*this.kt[f.n[c]]*(ra&&r<ra?.4:1.1))<<3|e;D[p]=pe;}}}
   bola(x,y,r,z=0){const {W,H,A,Nn:M,K,D}=this,[cx,cy]=this.cam;const pe=Math.round(y);this.mancha(x,y,r*1.2,r*.7,.4);x-=cx;y-=cy+z;for(let j=Math.ceil(y-r);j<=y+r;j++)for(let i=Math.ceil(x-r);i<=x+r;i++){if(i<0||j<0||i>=W||j>=H)continue;const dx=(i-x)/r,dy=(j-y)/r,d=dx*dx+dy*dy;if(d>1)continue;const p=j*W+i;if(D[p]>pe+4)continue;A[p]=this.pedraCor[(RU[(i*7+j*31)&4095]*6)|0];M[p]=((dx*7.5+7.5)|0)<<4|((-dy*7.5+7.5)|0);K[p]=(12+(-dy-dx)*8|0)<<3;D[p]=pe+4;}}
   cor(a){return[CR[a],CG[a],CB[a]];}
   extra(i,r,g,b){const k=256+NV*32+i;CR[k]=r;CG[k]=g;CB[k]=b;return k;}
   // figura pequena desenhada à mão; h = quanto já saiu do chão
-  figura(g,x,y,h=1){const {W,H,A,Nn:M,K,D}=this,X=Math.round(x-this.cam[0]-g.w/2),pe=Math.round(y),Y=pe-this.cam[1]-Math.round(g.h*h);for(let j=0;j<Math.round(g.h*h);j++){const yy=Y+j;if(yy<0||yy>=H)continue;for(let i=0;i<g.w;i++){const c=g.d[j*g.w+i],xx=X+i;if(!c||xx<0||xx>=W)continue;const p=yy*W+xx;if(D[p]>pe+2)continue;A[p]=c;M[p]=136;K[p]=31<<3|(j<3?1:0);D[p]=pe;}}}
+  figura(g,x,y,h=1,id=0){const {W,H,A,Nn:M,K,D}=this,X=Math.round(x-this.cam[0]-g.w/2),pe=Math.round(y),Y=pe-this.cam[1]-Math.round(g.h*h);for(let j=0;j<Math.round(g.h*h);j++){const yy=Y+j;if(yy<0||yy>=H)continue;for(let i=0;i<g.w;i++){const c=g.d[j*g.w+i],xx=X+i;if(!c||xx<0||xx>=W)continue;const p=yy*W+xx;if(D[p]>pe+2)continue;A[p]=c;M[p]=136;K[p]=(id?26<<3:31<<3|(j<3?1:0));D[p]=pe;this.Id[p]=id;}}}
   risca(x,y,k=1){x=Math.round(x-this.cam[0]);y=Math.round(y-this.cam[1]);if(x<0||y<0||x>=this.W||y>=this.H)return;const p=y*this.W+x;if(!this.A[p]||this.D[p]-y-this.cam[1]>3)return;this.K[p]=((this.K[p]>>3)*(1-.75*k)|0)<<3;}
   // raios de sol atravessando a cena
   raios(t,f=1){const {W,H,px}=this,[cx,cy]=this.cam;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=(x+cx)*.052-(y+cy)*.030,n=ruido(u+t*.05,3.3)*.65+ruido(u*2.7-t*.04,8.1)*.35;if(n<.52)continue;const by=BY[(y&3)<<2|(x&3)],k=(n>.66+by*.05?.17:n>.57+by*.05?.10:.045)*f*(1-y/H*.45),o=(y*W+x)*4;px[o]+=(255-px[o])*k;px[o+1]+=(222-px[o+1])*k*.9;px[o+2]+=(150-px[o+2])*k*.6;}}
@@ -62,6 +62,10 @@ class Palco{
   chapado(c){const p=this.px;for(let i=0;i<p.length;i+=4){p[i]=c[0];p[i+1]=c[1];p[i+2]=c[2];p[i+3]=255;}for(const a of this.L)a.fill(0);this.cam=[0,0];}
   // fluido em tons chapados
   tinta(f,k,tons,fs=.5){const {W,H,px}=this,q=f.q[k],GW=f.W;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const gx=(x+.5)*fs-.5,gy=(y+.5)*fs-.5,a=gx|0,b=gy|0,u=gx-a,v=gy-b;if(a<0||b<0||a>=GW-1||b>=f.H-1)continue;const d=b*GW+a,z=(q[d]*(1-u)+q[d+1]*u)*(1-v)+(q[d+GW]*(1-u)+q[d+GW+1]*u)*v;if(z<tons[0][0])continue;let i=0;while(i<tons.length-1&&z>=tons[i+1][0])i++;const c=tons[i],p=(y*W+x)*4;px[p]=c[1];px[p+1]=c[2];px[p+2]=c[3];}}
+  // tinge cada corpo conforme o estado dele: molhado, congelado, atingido…
+  tingir(T){const {Id,px,W}=this,n=W*this.Hy;for(let p=0;p<n;p++){const t=T[Id[p]];if(!t||!Id[p])continue;const o=p*4,k=t[3];px[o]+=(t[0]-px[o])*k;px[o+1]+=(t[1]-px[o+1])*k;px[o+2]+=(t[2]-px[o+2])*k;}}
+  // bloco de gelo em volta de um corpo (coordenadas do mundo)
+  gelo(x,y,w,h){const x0=Math.round(x-this.cam[0]-w/2),y0=Math.round(y-this.cam[1]-h),q=this.px;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const c=Math.min(i,w-1-i)+Math.min(j,h-1-j);if(c<2)continue;const X=x0+i,Y=y0+j;if(X<0||Y<0||X>=this.W||Y>=this.Hy)continue;const b=c===2||i===0||j===0||i===w-1||j===h-1,br=(i+j*2)%11===3||(i===3&&j>3&&j<h*.6),k=b?.95:br?.75:.42,cor=b?[70,128,196]:br?[240,250,255]:[150,208,248],p=(Y*this.W+X)*4;q[p]+=(cor[0]-q[p])*k;q[p+1]+=(cor[1]-q[p+1])*k;q[p+2]+=(cor[2]-q[p+2])*k;}}
   // sombra de nuvem passando pelo chão
   nuvem(t){const {W,H,K}=this,[cx,cy]=this.cam;for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const n=ruido((x+cx)*.013+t*.10,(y+cy)*.020+t*.03)*.7+ruido((x+cx)*.05+t*.2,(y+cy)*.06)*.3;if(n<.62)continue;const f=n>.66?.66:.82;for(let j=0;j<2;j++)for(let i=0;i<2;i++){const p=(y+j)*W+x+i;K[p]=((K[p]>>3)*f|0)<<3|(K[p]&7);}}}
   // título gravado em letras de brasa
