@@ -11,40 +11,41 @@ class Fluido{
     this.W=W;this.H=H;const n=this.n=W*H,F=()=>new Float32Array(n);
     this.u=F();this.v=F();this.u0=F();this.v0=F();this.p=F();this.div=F();this.rot=F();this.exp=F();
     this.q=[];this.q0=[];for(let i=0;i<NQ;i++){this.q.push(F());this.q0.push(F());}
-    this.sol=new Uint8Array(n);this.aberto=aberto;this.it=14;this.giro=.22;
+    this.sol=new Uint8Array(n);this.tem=new Uint8Array(n);this.tem0=new Uint8Array(n);this.aberto=aberto;this.it=14;this.giro=.22;
     this.lava=F();this.lama=F();this.gelo=F();this.poca=F();this.cinza=F();
     this.perda=[.019,.013,.040,.019,.009,.020];this.atrito=.992;this.sobe=0;this.reage=true;
     this.conta=new Float64Array(6);
     this.x0=W;this.y0=H;this.x1=0;this.y1=0;
   }
-  zera(){for(const k of ['u','v','p','lava','lama','gelo','poca','cinza'])this[k].fill(0);for(const q of this.q)q.fill(0);this.conta.fill(0);this.x0=this.W;this.y0=this.H;this.x1=0;this.y1=0;}
+  zera(){for(const k of ['u','v','p','lava','lama','gelo','poca','cinza'])this[k].fill(0);for(const q of this.q)q.fill(0);this.tem.fill(0);this.conta.fill(0);this.x0=this.W;this.y0=this.H;this.x1=0;this.y1=0;}
   acorda(x,y,r){this.x0=Math.max(1,Math.min(this.x0,(x-r)|0));this.y0=Math.max(1,Math.min(this.y0,(y-r)|0));this.x1=Math.max(this.x1,Math.min(this.W-1,(x+r+2)|0));this.y1=Math.max(this.y1,Math.min(this.H-1,(y+r+2)|0));}
   // despeja substância e/ou velocidade num ponto
   sopra(x,y,r,vx,vy,k=-1,qt=0,mix=1){
     const W=this.W,H=this.H,ir=1/(r*r);this.acorda(x,y,r+2);
     const X0=Math.max(1,Math.ceil(x-r)),X1=Math.min(W-2,Math.floor(x+r)),Y0=Math.max(1,Math.ceil(y-r)),Y1=Math.min(H-2,Math.floor(y+r));
-    for(let j=Y0;j<=Y1;j++)for(let i=X0;i<=X1;i++){const d=((i-x)*(i-x)+(j-y)*(j-y))*ir;if(d>1)continue;const c=j*W+i;if(this.sol[c])continue;const w=(1-d)*(1-d)*mix;
+    for(let j=Y0;j<=Y1;j++)for(let i=X0;i<=X1;i++){const d=((i-x)*(i-x)+(j-y)*(j-y))*ir;if(d>1)continue;const c=j*W+i;if(this.sol[c])continue;const w=(1-d)*(1-d)*mix;if(k>=0)this.tem[c]=1;
       this.u[c]+=(vx-this.u[c])*w;this.v[c]+=(vy-this.v[c])*w;if(k>=0){const q=this.q[k];q[c]=Math.min(k===0?Math.max(q[c],1.02):1.5,q[c]+qt*(1-d));}}
   }
   empurra(x,y,r,f){const W=this.W,H=this.H;this.acorda(x,y,r+2);for(let j=Math.max(1,Math.ceil(y-r));j<=Math.min(H-2,y+r);j++)for(let i=Math.max(1,Math.ceil(x-r));i<=Math.min(W-2,x+r);i++){const dx=i-x,dy=j-y,d=Math.sqrt(dx*dx+dy*dy);if(d>r||d<.5)continue;const c=j*W+i;if(this.sol[c])continue;const w=(1-d/r)*f/d;this.u[c]+=dx*w;this.v[c]+=dy*w;}}
   gira(x,y,r,f,puxa=0){const W=this.W,H=this.H;this.acorda(x,y,r+2);for(let j=Math.max(1,Math.ceil(y-r));j<=Math.min(H-2,y+r);j++)for(let i=Math.max(1,Math.ceil(x-r));i<=Math.min(W-2,x+r);i++){const dx=i-x,dy=j-y,d=Math.sqrt(dx*dx+dy*dy);if(d>r||d<.5)continue;const c=j*W+i;if(this.sol[c])continue;const w=(d<r*.5?d/(r*.5):2-2*d/r);const tx=-dy/d*f*w-dx/d*puxa*w,ty=dx/d*f*w-dy/d*puxa*w;this.u[c]+=(tx-this.u[c])*.35*w;this.v[c]+=(ty-this.v[c])*.35*w;}}
   passo(){
-    const W=this.W,H=this.H,{u,v,u0,v0,p,div,rot,sol,q,q0}=this;
+    const W=this.W,H=this.H,{u,v,u0,v0,p,div,rot,sol,q,q0,tem,tem0}=this;
     // só a região viva é calculada
     let X0=Math.max(1,this.x0-4),Y0=Math.max(1,this.y0-4),X1=Math.min(W-1,this.x1+4),Y1=Math.min(H-1,this.y1+4);if(X1<=X0||Y1<=Y0)return;
     // 1. mover: cada quadrado pergunta de onde veio o seu ar e copia o que havia lá
-    for(let j=Y0-1;j<=Y1&&j<H;j++){const a=j*W+X0-1,b=j*W+Math.min(W,X1+1);u0.set(u.subarray(a,b),a);v0.set(v.subarray(a,b),a);for(let k=0;k<NQ;k++)q0[k].set(q[k].subarray(a,b),a);}
+    for(let j=Y0-1;j<=Y1&&j<H;j++){const a=j*W+X0-1,b=j*W+Math.min(W,X1+1);u0.set(u.subarray(a,b),a);v0.set(v.subarray(a,b),a);for(let k=0;k<NQ;k++)q0[k].set(q[k].subarray(a,b),a);tem0.set(tem.subarray(a,b),a);}
     const ld=this.perda,at=this.atrito,Mx=W-1.001,My=H-1.001;let nx0=W,ny0=H,nx1=0,ny1=0;
     const [a0,a1,a2,a3,a4,a5]=q0,[b0,b1,b2,b3,b4,b5]=q;const k0=1-ld[0],k1=1-ld[1],k2=1-ld[2],k3=1-ld[3],k4=1-ld[4],k5=1-ld[5];
     for(let j=Y0;j<Y1;j++)for(let i=X0,c=j*W+X0;i<X1;i++,c++){
-      if(sol[c]){u[c]=v[c]=0;b0[c]=b1[c]=b2[c]=b3[c]=b4[c]=b5[c]=0;continue;}
+      if(sol[c]){u[c]=v[c]=0;b0[c]=b1[c]=b2[c]=b3[c]=b4[c]=b5[c]=0;tem[c]=0;continue;}
       let x=i-u0[c],y=j-v0[c];x=x<0?0:x>Mx?Mx:x;y=y<0?0:y>My?My:y;const xi=x|0,yi=y|0,fx=x-xi,fy=y-yi,d=yi*W+xi;
       const w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy,d1=d+1,d2=d+W,d3=d2+1;
       const nu=(u0[d]*w00+u0[d1]*w10+u0[d2]*w01+u0[d3]*w11)*at,nv=(v0[d]*w00+v0[d1]*w10+v0[d2]*w01+v0[d3]*w11)*at;
       u[c]=nu;v[c]=nv;
+      if(!(tem0[d]|tem0[d1]|tem0[d2]|tem0[d3])){if(tem0[c]){b0[c]=b1[c]=b2[c]=b3[c]=b4[c]=b5[c]=0;}tem[c]=0;if(nu>.03||nu<-.03||nv>.03||nv<-.03){if(i<nx0)nx0=i;if(i>nx1)nx1=i;if(j<ny0)ny0=j;if(j>ny1)ny1=j;}continue;}
       const f=(a0[d]*w00+a0[d1]*w10+a0[d2]*w01+a0[d3]*w11)*k0-.004,g=(a1[d]*w00+a1[d1]*w10+a1[d2]*w01+a1[d3]*w11)*k1-.003,h=(a2[d]*w00+a2[d1]*w10+a2[d2]*w01+a2[d3]*w11)*k2-.003,t=(a3[d]*w00+a3[d1]*w10+a3[d2]*w01+a3[d3]*w11)*k3-.003,s=(a4[d]*w00+a4[d1]*w10+a4[d2]*w01+a4[d3]*w11)*k4-.002,m=(a5[d]*w00+a5[d1]*w10+a5[d2]*w01+a5[d3]*w11)*k5-.002;
       b0[c]=f>0?f:0;b1[c]=g>0?g:0;b2[c]=h>0?h:0;b3[c]=t>0?t:0;b4[c]=s>0?s:0;b5[c]=m>0?m:0;
-      if(f>0||g>0||h>0||t>0||s>0||m>0||nu>.03||nu<-.03||nv>.03||nv<-.03){if(i<nx0)nx0=i;if(i>nx1)nx1=i;if(j<ny0)ny0=j;if(j>ny1)ny1=j;}
+      const vv=f>0||g>0||h>0||t>0||s>0||m>0;tem[c]=vv?1:0;if(vv||nu>.03||nu<-.03||nv>.03||nv<-.03){if(i<nx0)nx0=i;if(i>nx1)nx1=i;if(j<ny0)ny0=j;if(j>ny1)ny1=j;}
     }
     this.x0=nx0;this.y0=ny0;this.x1=nx1+1;this.y1=ny1+1;if(nx1<nx0)return;
     if(this.reage)this.reacoes(X0,Y0,X1,Y1);
@@ -59,8 +60,8 @@ class Fluido{
     for(let j=Y0;j<Y1;j++)for(let i=X0,c=j*W+X0;i<X1;i++,c++){if(sol[c])continue;const pc=p[c];u[c]-=((sol[c+1]?pc:p[c+1])-(sol[c-1]?pc:p[c-1]))*.5;v[c]-=((sol[c+W]?pc:p[c+W])-(sol[c-W]?pc:p[c-W]))*.5;}
   }
   reacoes(X0,Y0,X1,Y1){
-    const W=this.W,[f,a,r,t,s]=this.q,{exp,lava,lama,gelo,poca,cinza,u,v,sol,conta}=this;
-    for(let j=Y0;j<Y1;j++)for(let i=X0,c=j*W+X0;i<X1;i++,c++){if(sol[c])continue;
+    const W=this.W,[f,a,r,t,s]=this.q,tem=this.tem,{exp,lava,lama,gelo,poca,cinza,u,v,sol,conta}=this;
+    for(let j=Y0;j<Y1;j++)for(let i=X0,c=j*W+X0;i<X1;i++,c++){if(sol[c]||!(tem[c]||lava[c]>0))continue;
       let F=f[c],A=a[c],R=r[c],T=t[c];
       if(F>.03&&A>.03){const m=(F<A?F:A)*.55;F-=m;A-=m*.55;s[c]=Math.min(1.8,s[c]+m*2.4);exp[c]+=m*.62;conta[0]+=m;}
       if(F>.05&&R>.05){const m=(F<R?F:R)*.5;F=Math.min(1.75,F+m*1.35);R-=m*.30;exp[c]+=m*.20;conta[1]+=m;}
@@ -72,7 +73,7 @@ class Fluido{
       if(A>.2){poca[c]=Math.min(1,poca[c]+A*.06);}
       if(lava[c]>0){if(A>.05){const m=Math.min(lava[c],A*.4);lava[c]-=m;A-=m*.6;s[c]=Math.min(1.6,s[c]+m);exp[c]+=m*.3;}else if(lava[c]>.25&&F<.16)F=.16;}
       if(gelo[c]>0&&F>.06){const m=Math.min(gelo[c],F*.25);gelo[c]-=m;F-=m*.4;poca[c]=Math.min(1,poca[c]+m);}
-      f[c]=F>0?F:0;a[c]=A>0?A:0;r[c]=R>0?R:0;t[c]=T>0?T:0;}
+      f[c]=F>0?F:0;a[c]=A>0?A:0;r[c]=R>0?R:0;t[c]=T>0?T:0;if(F>0||s[c]>0)tem[c]=1;}
   }
   chao(){const n=this.n,{lava,lama,gelo,poca,cinza}=this;for(let c=0;c<n;c++){if(lava[c]>0){lava[c]-=.0042;if(lava[c]<=0){lava[c]=0;cinza[c]=1;}else if(lava[c]>.1)this.acorda(c%W0(this),(c/this.W)|0,1);}if(lama[c]>0)lama[c]=Math.max(0,lama[c]-.0026);if(gelo[c]>0)gelo[c]=Math.max(0,gelo[c]-.0030);if(poca[c]>0)poca[c]=Math.max(0,poca[c]-.0035);if(cinza[c]>0)cinza[c]=Math.max(0,cinza[c]-.0012);}}
 }
@@ -100,11 +101,11 @@ const CORPO=[{v:1.02,i:.46,p:1,en:8,ef:4.5,ec:20,rv:3.3,rn:1,rl:46},{v:.92,i:.74
 const TAL={vida:0,fol:0,regen:1,vel:1,dano:1,res:1,empurra:1,custo:1,esq:1,queima:1,bloco:1,raj:1};
 class Duelo{
   constructor(op={}){
-    this.f=new Fluido(AW,AH);this.f.it=10;this.t=0;this.semente=op.semente|0||7;this.rnd=sorteio(this.semente);
+    this.f=new Fluido(AW,AH);this.f.it=8;this.t=0;this.semente=op.semente|0||7;this.rnd=sorteio(this.semente);
     this.blocos=[];this.parede=new Uint8Array(AW*AH);this.eventos=[];this.proj=[];this.vort=[];this.fim=-1;this.tfim=0;this.visto=new Uint8Array(6);
     const A=this.area={x0:8,x1:136,y0:33,y1:190};
     for(let j=0;j<AH;j++)for(let i=0;i<AW;i++){let s=j<A.y0-4?1:0;for(const [x,y,a,b] of OBST)if((i-x)*(i-x)/(a*a)+(j-y)*(j-y)/(b*b)<1)s=1;this.parede[j*AW+i]=s;this.f.sol[j*AW+i]=s;}
-    const mk=(x,y,o)=>({x,y,vx:0,vy:0,hp:100+(o.t?.vida||0),max:100+(o.t?.vida||0),fol:100+(o.t?.fol||0),mfol:100+(o.t?.fol||0),t:{...TAL,...(o.t||{})},esq:0,erec:0,ex:0,ey:0,z:0,girou:0,el:o.els[0],els:o.els.slice(),forca:o.forca||1,mira:0,dir:0,anda:0,conj:0,golpe:0,queima:0,frio:0,seco:0,rec:0,raj:0,dano:0,modelo:o.modelo|0,cor:o.cor|0,cai:0});
+    const mk=(x,y,o)=>{if(o.T)o={...o,t:o.T[0]};const m={x,y,vx:0,vy:0,hp:100+(o.t?.vida||0),max:100+(o.t?.vida||0),fol:100+(o.t?.fol||0),mfol:100+(o.t?.fol||0),T:o.T?o.T.map(t=>({...TAL,...t})):[0,1,2,3].map(()=>({...TAL,...(o.t||{})})),t:null,esq:0,erec:0,ex:0,ey:0,z:0,girou:0,el:o.els[0],els:o.els.slice(),forca:o.forca||1,mira:0,dir:0,anda:0,conj:0,golpe:0,queima:0,frio:0,seco:0,rec:0,raj:0,dano:0,modelo:o.modelo|0,cor:o.cor|0,cai:0};m.t=m.T[m.el];return m;};
     this.m=[mk(72,146,op.a||{els:[0]}),mk(72,76,op.b||{els:[1],modelo:1,cor:1})];this.m[0].mira=48;this.m[1].mira=16;
     this.bot=[null,op.semBot?null:novoBot(this.semente^99,op.nivel||1,op.b&&op.b.estilo)];if(op.botA)this.bot[0]=novoBot(this.semente^55,op.nivelA||op.nivel||1,op.a&&op.a.estilo);
   }
@@ -114,7 +115,7 @@ class Duelo{
     const e=[this.bot[0]?pensa(this.bot[0],this,0):e0||nada(),this.bot[1]?pensa(this.bot[1],this,1):e1||nada()];
     for(let i=0;i<2;i++){const m=this.m[i],o=e[i];
       if(m.hp<=0||this.fim>=0){m.conj=0;m.cai++;m.vx*=.8;m.vy*=.8;continue;}
-      if(m.els.includes(o.el))m.el=o.el;m.mira=o.mira&63;
+      if(m.els.includes(o.el)&&m.esq<=0&&m.el!==o.el){m.el=o.el;m.t=m.T[o.el];}m.mira=o.mira&63;
       const c=((m.y|0)*AW+(m.x|0)),lama=f.lama[c],gelo=f.gelo[c],lav=f.lava[c];
       const C=CORPO[m.el],T_=m.t;
       // esquiva: cada elemento foge do seu jeito

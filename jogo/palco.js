@@ -28,7 +28,7 @@ const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47);
 
 class Palco{
   constructor(cv,W,H,op={}){
-    this.cv=cv;this.W=W;this.H=H;this.op=op;const n=W*H;this.A=new Uint16Array(n);this.Nn=new Uint8Array(n);this.K=new Uint8Array(n);this.D=new Int16Array(n);this.S=new Uint8Array(n);
+    this.cv=cv;this.W=W;this.H=H;this.Hy=H;this.op=op;const n=W*H;this.A=new Uint16Array(n);this.Nn=new Uint8Array(n);this.K=new Uint8Array(n);this.D=new Int16Array(n);this.S=new Uint8Array(n);
     this.low=document.createElement('canvas');this.low.width=W;this.low.height=H;this.lc=this.low.getContext('2d');this.img=this.lc.createImageData(W,H);this.px=new Uint8ClampedArray(this.img.data.buffer);
     const w=this.w=Math.ceil(W/4)+1,h=this.h=Math.ceil(H/4)+1;this.L=[0,1,2].map(()=>new Float32Array(w*h));this.T=new Float32Array(w*h);this.gx=new Float32Array(w*h);this.gy=new Float32Array(w*h);this.I=[0,1,2].map(()=>new Float32Array(w*h));
     this.glow=document.createElement('canvas');this.glow.width=w;this.glow.height=h;this.gc=this.glow.getContext('2d');this.gi=this.gc.createImageData(w,h);
@@ -50,6 +50,7 @@ class Palco{
   // pedra erguida pela terra: sobe do chão, esquenta e racha
   bloco(b,x,y){const S=ART.s.blocos,f=S.f[b.v],sobe=Math.min(1,b.t/7),{W,H,A,Nn:M,K,D}=this,[cx,cy]=this.cam,X=Math.round(x-cx-S.w/2),pe=Math.round(y)+2,Y=pe-cy-S.pe+Math.round((1-sobe)*18);this.mancha(x+3,y+1,10,5,.45);const ra=b.hp<.55?(.55-b.hp)*.5:0;for(let j=0;j<f.h;j++){const yy=Y+f.y+j;if(yy<0||yy>=H||yy+cy>pe+4)continue;for(let i=0;i<f.w;i++){const c=j*f.w+i,a=f.a[c];if(!a)continue;const xx=X+f.x+i;if(xx<0||xx>=W)continue;const p=yy*W+xx;if(D[p]>pe)continue;const r=RU[(c*7+b.v*99)&4095];A[p]=a;M[p]=f.n[c];const e=b.quente>.1&&r<b.quente*1.6?Math.min(6,(b.quente*9)|0):0;K[p]=Math.min(31,(f.k[c]>>3)*this.kt[f.n[c]]*(ra&&r<ra?.4:1.1))<<3|e;D[p]=pe;}}}
   bola(x,y,r,z=0){const {W,H,A,Nn:M,K,D}=this,[cx,cy]=this.cam;const pe=Math.round(y);this.mancha(x,y,r*1.2,r*.7,.4);x-=cx;y-=cy+z;for(let j=Math.ceil(y-r);j<=y+r;j++)for(let i=Math.ceil(x-r);i<=x+r;i++){if(i<0||j<0||i>=W||j>=H)continue;const dx=(i-x)/r,dy=(j-y)/r,d=dx*dx+dy*dy;if(d>1)continue;const p=j*W+i;if(D[p]>pe+4)continue;A[p]=this.pedraCor[(RU[(i*7+j*31)&4095]*6)|0];M[p]=((dx*7.5+7.5)|0)<<4|((-dy*7.5+7.5)|0);K[p]=(12+(-dy-dx)*8|0)<<3;D[p]=pe+4;}}
+  cor(a){return[CR[a],CG[a],CB[a]];}
   extra(i,r,g,b){const k=256+NV*32+i;CR[k]=r;CG[k]=g;CB[k]=b;return k;}
   // figura pequena desenhada à mão; h = quanto já saiu do chão
   figura(g,x,y,h=1){const {W,H,A,Nn:M,K,D}=this,X=Math.round(x-this.cam[0]-g.w/2),pe=Math.round(y),Y=pe-this.cam[1]-Math.round(g.h*h);for(let j=0;j<Math.round(g.h*h);j++){const yy=Y+j;if(yy<0||yy>=H)continue;for(let i=0;i<g.w;i++){const c=g.d[j*g.w+i],xx=X+i;if(!c||xx<0||xx>=W)continue;const p=yy*W+xx;if(D[p]>pe+2)continue;A[p]=c;M[p]=136;K[p]=31<<3|(j<3?1:0);D[p]=pe;}}}
@@ -89,7 +90,7 @@ class Palco{
     this.ativa(fl,fs);const at=this.at;
     const {W,H,w,A,Nn:M,K,D,px,L,gx,gy,bl}=this,[cx,cy]=this.cam,t=this.t,R=RAMPAS[rampa],eb=this.brilho,pu=this.pulso,vz=this.vazio,es=this.escuro,[L0,L1,L2]=L,B0=bl[0],B1=bl[1],B2=bl[2];
     const q=fl&&fl.q,GW=fl?fl.W:0,GH=fl?fl.H:0;
-    for(let y=0;y<H;y++){const ly=(y+.5)/4,y0=ly|0,fy=ly-y0,o0=y0*w,sm=es?es(y+cy):1;const gyy=(y+cy+.5)*fs-.5,Y0=Math.floor(gyy),v=gyy-Y0,okY=fl&&Y0>=0&&Y0<GH-1;
+    for(let y=0;y<this.Hy;y++){const ly=(y+.5)/4,y0=ly|0,fy=ly-y0,o0=y0*w,sm=es?es(y+cy):1;const gyy=(y+cy+.5)*fs-.5,Y0=Math.floor(gyy),v=gyy-Y0,okY=fl&&Y0>=0&&Y0<GH-1;
       const gy0=1-fy;let lr=0,lg=0,lb=0,dx=0,dy=0,sr=0,sg=0,sb=0,sx=0,sy=0,ac=0;
       for(let x=0;x<W;x++){const p=y*W+x,a=A[p];let r,g,b;
         if((x&3)===0){const c=o0+(x>>2),d=c+w;ac=at[c];const r0=L0[c]*gy0+L0[d]*fy,r1=L0[c+1]*gy0+L0[d+1]*fy,g0=L1[c]*gy0+L1[d]*fy,g1=L1[c+1]*gy0+L1[d+1]*fy,b0=L2[c]*gy0+L2[d]*fy,b1=L2[c+1]*gy0+L2[d+1]*fy,x0=gx[c]*gy0+gx[d]*fy,x1=gx[c+1]*gy0+gx[d+1]*fy,z0=gy[c]*gy0+gy[d]*fy,z1=gy[c+1]*gy0+gy[d+1]*fy;sr=(r1-r0)*.25;sg=(g1-g0)*.25;sb=(b1-b0)*.25;sx=(x1-x0)*.25;sy=(z1-z0)*.25;lr=r0+sr*.5;lg=g0+sg*.5;lb=b0+sb*.5;dx=x0+sx*.5;dy=z0+sy*.5;}else{lr+=sr;lg+=sg;lb+=sb;dx+=sx;dy+=sy;}
