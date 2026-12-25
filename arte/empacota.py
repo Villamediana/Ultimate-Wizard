@@ -49,7 +49,20 @@ def fonte(p,s,th=.5):
 def titulo(t,s):
     F=ImageFont.truetype('fontes/Jacquard24.ttf',s);im=Image.new('L',(600,90),0);ImageDraw.Draw(im).text((10,10),t,font=F,fill=255);b=np.array(im)>127;ys=np.where(b.any(1))[0];xs=np.where(b.any(0))[0];b=b[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1]
     return {'w':int(b.shape[1]),'h':int(b.shape[0]),'o':put(b.astype(np.uint8).tobytes())}
-F={'m':fonte('Jersey15.ttf',16),'p':fonte('Tiny5.ttf',8)}
+fp=fonte('Tiny5.ttf',8)
+def bitmap(c,linhas): # letra redesenhada à mão, alinhada pela base das maiúsculas
+    base=max(y for y,r in enumerate(fp['g']['E'][1]) if r);r=[0]*fp['h']
+    for i,l in enumerate(linhas): r[base-len(linhas)+1+i]=sum(1<<(x+1) for x,q in enumerate(l) if q=='#')
+    fp['g'][c]=[len(linhas[0])+1,r]
+bitmap('V',['#...#','#...#','#...#','.#.#.','..#..'])
+def til(c,b):
+    w,r=fp['g'][b];r=list(r);top=min(y for y,v in enumerate(r) if v)
+    if top>=3: r[top-3]=0b10100;r[top-2]=0b01010
+    fp['g'][c]=[max(w,5),r]
+til('ã','a');til('õ','o')
+def dobra(r): return sum(3<<(2*i-1) for i in range(1,24) if r>>i&1)
+fm={'h':fp['h']*2,'g':{c:[w*2,[dobra(r) for r in rows for _ in (0,1)]] for c,(w,rows) in fp['g'].items()}}
+F={'m':fm,'p':fp}
 T={'ultimate':titulo('Ultimate',48),'wizard':titulo('Wizard',48),'ultimate_p':titulo('Ultimate',24),'wizard_p':titulo('Wizard',24)}
 z=zlib.compress(bytes(buf),9);z=z[2:-4]
 o=json.dumps({'pal':pal.flatten().tolist(),'meta':meta,'fontes':F,'titulos':T,'z':base64.b64encode(z).decode()},separators=(',',':'),ensure_ascii=False)
