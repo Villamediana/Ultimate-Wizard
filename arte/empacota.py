@@ -66,7 +66,7 @@ F={'m':fm,'p':fp}
 T={'ultimate':titulo('Ultimate',48),'wizard':titulo('Wizard',48),'ultimate_p':titulo('Ultimate',24),'wizard_p':titulo('Wizard',24)}
 z=zlib.compress(bytes(buf),9);z=z[2:-4]
 o=json.dumps({'pal':pal.flatten().tolist(),'meta':meta,'fontes':F,'titulos':T,'z':base64.b64encode(z).decode()},separators=(',',':'),ensure_ascii=False)
-open('../piloto/arte.json','w').write(o);print('bruto',len(buf)//1024,'KB  final',len(o.encode()),'bytes')
+open('../jogo/arte.json','w').write(o);print('bruto',len(buf)//1024,'KB  final',len(o.encode()),'bytes')
 if os.environ.get('VER'):
     im=Image.new('L',(420,120),30)
     y=2

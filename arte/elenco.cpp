@@ -59,14 +59,54 @@ int main(int ac,char**av){PIXT=true;
   if(on("duelo")||on("capa")){
     Look m;m.brilho=brl;m.H=1.60f;m.headS=2.02f;m.skin=skin;m.top=m.sleeve=robe;m.trim=robeT;m.legs=robeD;m.shoe=shoe;m.bottom=2;m.belt=leather;m.fat=1.56f;m.cloak=robeD;m.mant=robe;m.tab=robeT;m.pouch=leather;
     Look a=m;a.hair=hbrown;a.hairT=1;Look b=m;b.hatT=1;b.hatM=robe;b.beard=hgrey;b.hair=hgrey;b.hairT=4;Look c=m;c.hatT=5;c.hatM=robe;c.hairT=0;c.eye=eyeG;c.skin=shade;c.mant=-1;c.brilho=-1;Look d=m;d.hatT=8;d.hatM=robe;d.hairT=0;d.beard=hgrey;d.eye=eyeG;d.skin=pale;d.mant=-1;d.brilho=-1;
-    auto folha=[&](Look*L,f ppm,int w,int h){std::vector<Img> v;for(int k=0;k<5;k++){f y=dir(k);auto P=[&](Pose p){v.push_back(boneco(olha(p),*L,y,ppm,w,h,.70f));};
-        for(int i=0;i<4;i++){Pose p;f s=sinf(i*1.5708f);p.elL=p.elR=.5f+.08f*s;p.outL=p.outR=.34f+.04f*s;p.sway=.3f*s;p.lift=-.010f*(1+cosf(i*1.5708f));P(p);}            // 0-3 parado
-        for(int i=0;i<8;i++){Pose p=walk(i/8.f,.52f);p.outL=p.outR=.32f;p.lean=.13f;P(p);}                                                                              // 4-11 andando
-        {Pose p;p.shR=2.4f;p.elR=.5f;p.outR=.35f;p.shL=2.1f;p.elL=.6f;p.outL=.5f;p.lean=-.10f;p.sway=.5f;P(p);}                                                          // 12 arma
-        for(int i=0;i<3;i++){Pose p;f s=sinf(i*2.094f);p.shR=1.5f+.05f*s;p.shL=1.42f-.05f*s;p.elR=p.elL=.1f;p.outR=p.outL=.14f;p.lean=.20f;p.sway=-.7f+.3f*s;p.hipL=-.3f;p.hipR=.35f;P(p);} // 13-15 conjura
-        {Pose p;p.lean=-.35f;p.headP=-.3f;p.outL=p.outR=1.05f;p.shL=p.shR=-.3f;p.sway=.9f;P(p);}                                                                         // 16 golpe
-        {Pose p;p.lean=.55f;p.hipL=.9f;p.kneeL=1.7f;p.hipR=.2f;p.kneeR=1.7f;p.shL=p.shR=.9f;p.headP=.5f;P(p);p.lean=1.0f;p.shL=p.shR=1.5f;P(p);p.lean=1.5f;p.hipL=-1.45f;p.hipR=-1.35f;p.kneeL=p.kneeR=.1f;p.lift=.04f;p.shL=p.shR=1.9f;p.outL=.6f;p.outR=.4f;p.headP=0;P(p);}} // 17-19 cai
+    // quadros por direção: 0-3 parado, 4-11 andando, 12 arma, 13-15 conjura, 16 golpe, 17-19 cai, 20-22 esquiva
+    int pedra=mt(0xa89888,0x7c6c64,PLAIN),pano=mt(0xe8f4ec,0xb0ccc4,PLAIN),couro=mt(0x5c3a28,0x3c241a,PLAIN);
+    auto veste=[&](Look L,int e){
+      if(e==0){L.mant=-1;L.cloak=robeT;L.bracel=brass;L.mangaW=.62f;L.barra=.92f;L.fat*=.94f;}                 // fogo: capa curta e bracelete
+      if(e==1){L.mangaW=1.75f;L.barra=1.14f;L.cloak=-1;}                                                        // água: mangas e barra largas
+      if(e==2){L.mant=-1;L.cloak=-1;L.echarpe=pano;L.barra=.78f;L.fat*=.88f;L.mangaW=.8f;}                     // ar: fino, com cachecol
+      if(e==3){L.mant=-1;L.cloak=-1;L.bottom=0;L.legs=couro;L.pad=pedra;L.bota=pedra;L.bracel=pedra;L.fat*=1.10f;L.tab=-1;L.mangaW=1.3f;} // terra: ombreira e bota
+      return L;};
+    auto folha=[&](Look L,int e,f ppm,int w,int h){std::vector<Img> v;for(int k=0;k<5;k++){f y=dir(k);auto P=[&](Pose p,f yy=0){v.push_back(boneco(olha(p),L,y+yy,ppm,w,h,.70f));};
+        f voa=e==2?.13f:0;
+        for(int i=0;i<4;i++){Pose p;f s=sinf(i*1.5708f),c=cosf(i*1.5708f);
+          if(e==0){p.lean=.12f;p.hipL=.28f;p.hipR=-.26f;p.shL=.95f+.06f*s;p.elL=1.35f;p.shR=.55f-.06f*s;p.elR=1.55f;p.outL=p.outR=.25f;p.twist=.22f;p.sway=-.3f+.4f*s;p.lift=-.012f*(1+c);}
+          if(e==1){p.shL=.55f+.22f*s;p.shR=.55f-.22f*s;p.elL=p.elR=.45f;p.outL=p.outR=.60f;p.sway=.45f*s;p.lift=-.012f*(1+c);}
+          if(e==2){p.lift=voa+.035f*s;p.shL=p.shR=-.15f;p.outL=p.outR=.85f+.12f*c;p.elL=p.elR=.35f;p.sway=.8f*s;p.hipL=.22f;p.kneeL=.65f;p.hipR=-.08f;p.kneeR=.35f;}
+          if(e==3){p.abre=.115f;p.hipL=.16f;p.hipR=-.12f;p.kneeL=.35f;p.kneeR=.30f;p.shL=.35f;p.shR=.35f;p.elL=p.elR=1.05f+.08f*s;p.outL=p.outR=.55f;p.lean=.08f;p.lift=-.010f*(1+c);}
+          P(p);}
+        for(int i=0;i<8;i++){f u=i/8.f,s=sinf(u*6.283f),c=cosf(u*6.283f);Pose p=walk(u,e==0?.72f:e==1?.34f:e==3?.50f:.1f);p.outL=p.outR=.32f;p.lean=.13f;
+          if(e==0){p.lean=.34f;p.elL=p.elR=1.25f;p.twist=.24f*s;p.lift=.02f*fabsf(s);}
+          if(e==1){p.lean=.04f;p.shL=.50f+.45f*s;p.shR=.50f-.45f*s;p.elL=p.elR=.40f;p.outL=p.outR=.72f;p.sway=-.55f+.35f*c;p.twist=.20f*s;}
+          if(e==2){p=Pose{};p.lift=voa+.04f+.03f*s;p.lean=.42f;p.hipL=-.55f+.06f*s;p.hipR=-.70f-.06f*s;p.kneeL=.35f;p.kneeR=.55f;p.shL=p.shR=-.75f;p.outL=p.outR=.55f+.08f*c;p.elL=p.elR=.15f;p.sway=-1.1f+.35f*s;}
+          if(e==3){p.abre=.075f;p.lean=.16f;p.outL=p.outR=.62f;p.elL=p.elR=.95f;p.twist=.34f*s;p.lift=-.035f*fabsf(c);p.kneeL+=.12f;p.kneeR+=.12f;}
+          P(p);}
+        {Pose p; // arma o golpe
+          if(e==0){p.shR=-.9f;p.elR=1.7f;p.outR=.35f;p.shL=1.2f;p.elL=.5f;p.twist=-.6f;p.lean=.02f;p.hipL=.4f;p.hipR=-.3f;}
+          if(e==1){p.shL=2.5f;p.shR=2.1f;p.elL=.5f;p.elR=.7f;p.outL=.55f;p.outR=.2f;p.twist=.45f;p.lean=-.12f;p.sway=.6f;}
+          if(e==2){p.lift=voa+.08f;p.shL=p.shR=2.6f;p.outL=p.outR=.7f;p.elL=p.elR=.2f;p.lean=-.22f;p.hipL=-.3f;p.hipR=-.45f;p.kneeL=.8f;p.kneeR=.6f;p.sway=1.0f;}
+          if(e==3){p.abre=.09f;p.hipL=1.05f;p.kneeL=1.25f;p.hipR=-.12f;p.shL=p.shR=2.7f;p.elL=p.elR=.35f;p.outL=p.outR=.35f;p.lean=-.10f;}
+          P(p);}
+        for(int i=0;i<3;i++){Pose p;f s=sinf(i*2.094f); // conjura
+          if(e==0){bool d=i%2==0;p.lean=.36f;p.twist=d?.40f:-.30f;p.shR=d?1.55f:.7f;p.elR=d?.05f:1.7f;p.shL=d?.7f:1.55f;p.elL=d?1.7f:.05f;p.outL=p.outR=.12f;p.hipL=.62f;p.hipR=-.55f;p.kneeL=.55f;p.sway=-.9f+.3f*s;}
+          if(e==1){p.lean=.14f;p.shR=1.45f+.22f*s;p.shL=1.05f-.35f*s;p.elR=.15f;p.elL=.35f;p.outR=.10f;p.outL=.55f+.2f*s;p.twist=.25f+.12f*s;p.hipL=-.25f;p.hipR=.32f;p.sway=-.6f+.5f*s;}
+          if(e==2){p.lift=voa+.06f+.02f*s;p.lean=.20f;p.shL=p.shR=1.45f;p.outL=p.outR=.62f+.18f*s;p.elL=p.elR=.05f;p.hipL=-.5f;p.hipR=-.65f;p.kneeL=.5f;p.kneeR=.7f;p.sway=-1.2f+.4f*s;}
+          if(e==3){p.abre=.13f;p.lift=-.03f;p.lean=.20f;p.hipL=.45f;p.kneeL=.75f;p.hipR=-.25f;p.kneeR=.25f;p.shL=p.shR=1.25f+.20f*s;p.elL=p.elR=.75f-.35f*s;p.outL=p.outR=.40f;}
+          P(p);}
+        {Pose p;p.lean=-.35f;p.headP=-.3f;p.outL=p.outR=1.05f;p.shL=p.shR=-.3f;p.sway=.9f;p.lift=voa;P(p);}
+        {Pose p;p.lean=.55f;p.hipL=.9f;p.kneeL=1.7f;p.hipR=.2f;p.kneeR=1.7f;p.shL=p.shR=.9f;p.headP=.5f;P(p);p.lean=1.0f;p.shL=p.shR=1.5f;P(p);p.lean=1.5f;p.hipL=-1.45f;p.hipR=-1.35f;p.kneeL=p.kneeR=.1f;p.lift=.04f;p.shL=p.shR=1.9f;p.outL=.6f;p.outR=.4f;p.headP=0;P(p);}
+        for(int i=0;i<3;i++){Pose p;f s=sinf(i*2.094f),yy=0; // esquiva
+          if(e==0){p.lean=.70f;p.hipL=.95f-.5f*i;p.hipR=-.95f+.3f*i;p.kneeL=.5f;p.kneeR=.35f;p.shL=p.shR=-1.15f;p.outL=p.outR=.35f;p.elL=p.elR=.15f;p.sway=-1.4f+.2f*s;}
+          if(e==1){p.lean=-.22f;p.hipL=.62f;p.hipR=.30f;p.kneeL=.25f;p.kneeR=.55f;p.lift=-.03f;p.shL=1.2f+.2f*s;p.shR=-.7f;p.outL=p.outR=.95f;p.elL=p.elR=.3f;p.twist=.5f;p.sway=1.1f;}
+          if(e==2){p.lift=voa+.30f;yy=i*2.094f;p.hipL=.85f;p.hipR=.55f;p.kneeL=1.5f;p.kneeR=1.3f;p.shL=p.shR=.4f;p.outL=p.outR=1.35f;p.elL=p.elR=.1f;p.sway=-1.0f;}
+          if(e==3){p.lean=.66f;p.twist=.95f;p.hipL=.85f-.3f*i;p.hipR=-.75f;p.kneeL=.8f;p.kneeR=.3f;p.shL=.9f;p.elL=1.7f;p.shR=.5f;p.elR=1.5f;p.outL=.7f;p.outR=.3f;p.lift=-.04f;}
+          P(p,yy);}
+      }
       return v;};
-    int j=0;for(Look*L:{&a,&b,&c,&d}){salva("mago"+std::to_string(j++),folha(L,25,60,58));}
+    int j=0;for(Look*L:{&a,&b,&c,&d}){for(int e=0;e<4;e++)salva("mago"+std::to_string(j)+"_"+std::to_string(e),folha(veste(*L,e),e,25,66,64));j++;}
+    // manto cinza de quem ainda não tem elemento (história)
+    {std::vector<Img> v;for(int k=0;k<5;k++){auto P=[&](Pose p){v.push_back(boneco(olha(p),a,dir(k),25,60,58,.70f));};for(int i=0;i<4;i++){Pose p;f s=sinf(i*1.5708f);p.elL=p.elR=.5f+.08f*s;p.outL=p.outR=.34f;p.sway=.3f*s;p.lift=-.010f*(1+cosf(i*1.5708f));P(p);}for(int i=0;i<8;i++){Pose p=walk(i/8.f,.52f);p.outL=p.outR=.32f;p.lean=.13f;P(p);}{Pose p;p.lean=.55f;p.hipL=.9f;p.kneeL=1.7f;p.hipR=.2f;p.kneeR=1.7f;p.shL=p.shR=.9f;p.headP=.5f;P(p);p.lean=1.0f;p.shL=p.shR=1.5f;P(p);p.lean=1.5f;p.hipL=-1.45f;p.hipR=-1.35f;p.kneeL=p.kneeR=.1f;p.lift=.04f;p.shL=p.shR=1.9f;p.outL=.6f;p.outR=.4f;p.headP=0;P(p);}}salva("cinza",v);}
+    // retratos para diálogo e ficha: cada mago com cada elemento
+    {std::vector<Img> v;Look*T[4]={&a,&b,&c,&d};for(int m=0;m<4;m++)for(int e=0;e<4;e++){Look L=veste(*T[m],e);Pose p;p.outL=p.outR=.34f;p.elL=p.elR=.5f;if(e==2){p.lift=.10f;p.outL=p.outR=.8f;p.hipL=.2f;p.kneeL=.6f;}if(e==3){p.abre=.115f;p.hipL=.1f;p.hipR=-.1f;p.elL=p.elR=1.0f;p.outL=p.outR=.5f;}v.push_back(boneco(olha(p),L,dir(0),44,104,116,.86f));}salva("retrato",v);}
     std::vector<Img> v;for(Look*L:{&a,&b,&c,&d})for(int k=0;k<5;k++){Pose p;p.outL=p.outR=.34f;p.elL=p.elR=.5f;v.push_back(boneco(olha(p),*L,dir(k),44,100,112,.86f));}salva("ficha",v);}
 }
