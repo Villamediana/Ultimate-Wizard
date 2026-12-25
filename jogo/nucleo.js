@@ -100,7 +100,7 @@ const TIPOS={
   mago:{r:6,fr:[1,1,1,1]},
   sombra:{r:6,hp:18,v:.66,i:.6,p:1.15,fr:[1.4,1,1,1],al:13,arma:13,bote:7,bv:2.5,d:7,rec:26},
   armadura:{r:7,hp:36,v:.50,i:.4,p:.6,fr:[.7,1,1,1.4],al:30,arma:20,bote:11,bv:3.2,d:13,rec:40,escudo:1},
-  lodo:{r:7,hp:28,v:.42,i:.5,p:.5,fr:[1.6,0,1,.8],al:15,arma:16,bote:9,bv:1.9,d:9,rec:34,rastro:1},
+  lodo:{r:7,hp:28,v:.42,i:.5,p:.5,fr:[1.6,0,1,.8],al:15,arma:16,bote:9,bv:1.9,d:9,rec:34,rastro:1,nada:1},
   brasa:{r:5,hp:14,v:.86,i:.86,p:1.4,fr:[0,3,.7,1],al:12,arma:9,bote:8,bv:2.6,d:7,rec:22,voa:1}};
 const PAR=[[-1,0,1,2],[0,-1,3,4],[1,3,-1,5],[2,4,5,-1]],COMBOS=['vapor','fornalha','lava','gelo','lama','areia'];
 
@@ -119,7 +119,9 @@ class Luta{
     for(let i=0;i<this.m.length;i++)for(let j=i+1;j<this.m.length;j++){const a=this.m[i],b=this.m[j];if(!this.vivo(a)||!this.vivo(b))continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy);if(d<10&&d>.1){const k=(10-d)*.1/d;this.anda(a,-dx*k,-dy*k);this.anda(b,dx*k,dy*k);}}
     for(const p of this.proj)this.voa(p);this.proj=this.proj.filter(p=>p.vida>0);this.giros();this.pedras();this.objetos();
     f.passo();if(this.t%2===0)f.chao();return this.eventos;}
-  livre(x,y,m){for(let k=-3;k<=3;k+=3){const c=(y|0)*this.W+((x+k)|0);if(m.z>1?this.parede[c]:this.f.sol[c])return false;if(this.agua&&this.agua[c]&&m.z<=1&&!m.voa&&this.f.gelo[c]<.12)return false;}return true;}
+  livre(x,y,m){if(x<3||y<2||x>=this.W-3||y>=this.H-2)return false;for(let k=-3;k<=3;k+=3){const c=(y|0)*this.W+((x+k)|0);if(m.z>1?this.duro[c]:this.f.sol[c])return false;if(this.agua&&this.agua[c]&&m.z<=1&&!m.voa&&!TIPOS[m.tipo].nada&&this.f.gelo[c]<.12)return false;}return true;}
+  // quem acabou dentro de pedra ou de porta fechada volta para o chão livre mais perto
+  desprende(m){if(m.z>1||m.esq>0||this.livre(m.x,m.y,m))return;const a=this.agua&&this.agua[(m.y|0)*this.W+(m.x|0)];if(a&&!m.voa&&!TIPOS[m.tipo].nada)return;for(let r=1;r<40;r++){let b=1e9,X=0,Y=0;for(let k=0;k<64;k+=r<4?8:2){const x=m.x+DX[k]*r,y=m.y+DY[k]*r;if(this.livre(x,y,m)){const p=(x-this.W/2)*(x-this.W/2)+(y-this.H/2)*(y-this.H/2);if(p<b){b=p;X=x;Y=y;}}}if(b<1e9){m.x=m.sx=X;m.y=m.sy=Y;m.vx=m.vy=m.kx=m.ky=0;return;}}}
   anda(m,dx,dy){let b=false;if(this.livre(m.x+dx,m.y,m))m.x+=dx;else b=true;if(this.livre(m.x,m.y+dy,m))m.y+=dy;else b=true;return b;}
   corpo(m,o,i){const f=this.f,W=this.W;
     if(m.hp<=0){m.cai++;m.conj=0;m.kx*=.8;m.ky*=.8;this.anda(m,m.kx,m.ky);return;}
@@ -142,8 +144,8 @@ class Luta{
     else{const vel=C.v*t.vel*(m.vel||1)*(o.dev?.52:1)*(o.seg?.62:1)*(m.lento>0?.5:1)*(1-.22*m.molhado)*(m.preso>0?0:1)*(f.lama[c]>.2&&m.el!==TERRA&&!T.voa?.6:1),des=gelado&&!T.voa?.93:C.i;m.vx=m.vx*des+ax*vel*(1-des);m.vy=m.vy*des+ay*vel*(1-des);}
     if(!mago&&!para&&o.lan&&m.arma<=0&&m.bote<=0&&m.rec<=0&&m.preso<=0){m.arma=T.arma;m.gx=DX[m.mira];m.gy=DY[m.mira];this.ev('arma',{i,x:m.x,y:m.y});}
     // empurrão tem vida própria: se for forte e houver parede, machuca
-    const forte=m.kx*m.kx+m.ky*m.ky;if(m.gelo<=0){this.anda(m,m.vx,m.vy);}if(forte>.01&&this.anda(m,m.kx,m.ky)&&forte>5.5&&m.reac<=0){m.kx=m.ky=0;m.reac=10;m.tonto=Math.max(m.tonto,m.time===0?8:20);this.fere(m,8,-1);this.ev('parede',{i,x:m.x,y:m.y});}m.kx*=.84;m.ky*=.84;
-    if(this.agua){const q=(m.y|0)*W+(m.x|0);if(this.agua[q]&&!T.voa){if(f.gelo[q]<.10&&m.z<=1){m.x=m.sx;m.y=m.sy;m.vx=m.vy=m.kx=m.ky=0;m.molhado=1;this.fere(m,8,AGUA);this.ev('afunda',{i,x:m.x,y:m.y});}}else if(m.esq<=0){m.sx=m.x;m.sy=m.y;}}
+    const forte=m.kx*m.kx+m.ky*m.ky;if(m.gelo<=0){this.anda(m,m.vx,m.vy);}if(forte>.01&&this.anda(m,m.kx,m.ky)&&forte>5.5&&m.reac<=0){m.kx=m.ky=0;m.reac=10;m.tonto=Math.max(m.tonto,m.time===0?8:20);this.fere(m,8,-1);this.ev('parede',{i,x:m.x,y:m.y});}m.kx*=.84;m.ky*=.84;this.desprende(m);
+    if(this.agua){const q=(m.y|0)*W+(m.x|0);if(this.agua[q]&&!T.voa&&!T.nada){if(f.gelo[q]<.10&&m.z<=1){m.x=m.sx;m.y=m.sy;m.vx=m.vy=m.kx=m.ky=0;m.molhado=1;this.fere(m,8,AGUA);this.ev('afunda',{i,x:m.x,y:m.y});}}else if(m.esq<=0){m.sx=m.x;m.sy=m.y;}}
     if(T.rastro&&this.t%5===0&&m.anda)for(let y=-2;y<=2;y++)for(let x=-3;x<=3;x++){const q=c+y*W+x;if(!f.sol[q])f.lama[q]=Math.max(f.lama[q],.6);}
     if(m.tipo==='brasa')f.sopra(m.x,m.y-6,3.6,m.vx*.4,m.vy*.4-.2,FOGO,.30,.3);
     if(mago)this.conjura(m,o,i,para);}
@@ -202,7 +204,7 @@ class Luta{
   muralha(m,i,dx,dy){if(m.segt%5!==1)return;const l=[0,1,-1,2,-2][(m.muro++)%5]*7;this.pedra(m.x+dx*18-dy*l,m.y-1+dy*16+dx*l,m);if(m.segt%10===1)this.f.sopra(m.x+dx*16,m.y+dy*14,4,dx,dy,TERRA,.4,.4);}
   solta(m,i,dx,dy){let n=0;for(const b of this.blocos)if(b.de===m&&!b.vx&&!b.vy&&(b.x-m.x)*(b.x-m.x)+(b.y-m.y)*(b.y-m.y)<1000&&(b.x-m.x)*dx+(b.y-m.y)*dy>4){b.vx=dx*3.7;b.vy=dy*3.7;b.hp=Math.max(b.hp,.8);b.voo=0;n++;}if(n){m.lanc=8;this.marca();this.ev('solta_pedra',{i,x:m.x,y:m.y,n});}}
   pedra(x,y,m){if(this.f.sol[(y|0)*this.W+(x|0)]||this.agua&&this.agua[(y|0)*this.W+(x|0)])return;for(const b of this.blocos)if((b.x-x)*(b.x-x)+(b.y-y)*(b.y-y)<30)return;for(const q of this.m)if(this.vivo(q)&&(q.x-x)*(q.x-x)+(q.y-y)*(q.y-y)<80)return;this.blocos.push({x,y,hp:m.t.bloco,t:0,quente:0,v:(this.rnd()*4)|0,de:m,vx:0,vy:0});if(this.blocos.length>26)this.blocos.shift();this.marca();}
-  marca(){const s=this.f.sol,W=this.W;s.set(this.parede);for(const b of this.blocos)if(!b.vx&&!b.vy)for(let j=-3;j<=3;j++)for(let i=-4;i<=4;i++)if(i*i/17+j*j/10<1)s[((b.y|0)+j)*W+(b.x|0)+i]=1;for(const k of this.coisas)if(k.solida&&k.vale>0)for(let j=-k.h;j<=k.h;j++)for(let i=-k.w;i<=k.w;i++)s[((k.y|0)+j)*W+(k.x|0)+i]=1;}
+  marca(){const s=this.f.sol,W=this.W,D=this.duro=this.duro||new Uint8Array(s.length);D.set(this.parede);s.set(this.parede);for(const b of this.blocos)if(!b.vx&&!b.vy)for(let j=-3;j<=3;j++)for(let i=-4;i<=4;i++)if(i*i/17+j*j/10<1)s[((b.y|0)+j)*W+(b.x|0)+i]=1;for(const k of this.coisas)if(k.solida&&k.vale>0)for(let j=-k.h;j<=k.h;j++)for(let i=-k.w;i<=k.w;i++){const c=((k.y|0)+j)*W+(k.x|0)+i;s[c]=D[c]=1;}}
   pedras(){const f=this.f,fo=f.q[0],W=this.W;let caiu=false;for(const b of this.blocos){b.t++;
       if(b.vx||b.vy){b.voo++;for(let s=0;s<2&&b.hp>0;s++){b.x+=b.vx*.5;b.y+=b.vy*.5;if(f.sol[(b.y|0)*W+(b.x|0)]||b.voo>26){b.hp=0;break;}for(const q of this.m)if(q.time!==b.de.time&&this.vivo(q)&&(q.x-b.x)*(q.x-b.x)+(q.y-3-b.y)*(q.y-3-b.y)<72){if(this.acerta(q,8,TERRA,{kx:b.vx*.5,ky:b.vy*.5,de:b.de,marca:.3}))b.hp=0;break;}}if(b.hp<=0){for(const k of this.coisas)if(k.vale>0&&(k.x-b.x)*(k.x-b.x)+(k.y-b.y)*(k.y-b.y)<(k.r+9)*(k.r+9))this.mexe(k,TERRA,.3);this.ev('estoura',{el:3,x:b.x,y:b.y,leve:1});f.sopra(b.x,b.y,5,0,0,TERRA,.6,.2);caiu=true;}continue;}
       const c=(b.y|0)*W+(b.x|0);let q=0;for(const [i,j] of [[-5,0],[5,0],[0,-5],[0,5],[4,4],[-4,4],[4,-4],[-4,-4]])q+=fo[c+j*W+i]||0;b.hp-=.0050+(q>.8?.010*q:0);b.quente=Math.min(1,b.quente*.96+q*.02);if(b.hp<=0){caiu=true;f.sopra(b.x,b.y,5,0,0,TERRA,.7,.1);if(b.quente>.12){for(let j=-4;j<=4;j++)for(let i=-5;i<=5;i++){const d=i*i/25+j*j/16;if(d<.5+this.rnd()*.9)f.lava[c+j*W+i]=1.1-d*.5;}f.acorda(b.x,b.y,6);}this.ev('desaba',{x:b.x,y:b.y,q:b.quente});}}
@@ -221,14 +223,14 @@ class Luta{
   mexe(k,el,q){if(k.vale<=0)return;if(k.quer===el){k.vale-=q;k.treme=6;if(k.vale<=0){k.vale=0;if(k.solida)this.marca();this.ev('abre',{id:k.id,tipo:k.tipo,x:k.x,y:k.y});}}else if(k.treme<=0){k.treme=20;this.ev('resiste',{id:k.id,tipo:k.tipo,el,x:k.x,y:k.y});}}
   objetos(){for(const k of this.coisas){if(k.treme>0)k.treme--;if(k.tipo==='fogo'&&k.vale>0)for(let x=-k.w;x<=k.w;x+=6)this.f.sopra(k.x+x,k.y-k.h-3,3.4,0,-.5,FOGO,.24*k.vale+.08,.4);if(k.tipo==='nevoa'&&k.vale>0&&this.t%2===0)this.f.sopra(k.x+(this.rnd()-.5)*k.w*2,k.y-2,4.5,0,0,FUMACA,.3*k.vale+.1,.2);}}
   // caminho até um ponto, em blocos de 4 células, só por onde o corpo cabe
-  rota(x,y){const Q=4,w=Math.ceil(this.W/Q),h=Math.ceil(this.H/Q),d=new Int16Array(w*h).fill(-1),W=this.W,H=this.H,sol=this.f.sol,ag=this.agua,ge=this.f.gelo;const pode=c=>{const X=(c%w)*Q+2,Y=(c/w|0)*Q+2;if(Y>=H-1||X<4||X>=W-4)return false;for(let j=-1;j<=1;j++)for(let k=-3;k<=3;k+=3){const i=(Y+j)*W+X+k;if(i<0||sol[i]||ag&&ag[i]&&ge[i]<.12)return false;}return true;};
+  rota(x,y,nada){const Q=4,w=Math.ceil(this.W/Q),h=Math.ceil(this.H/Q),d=new Int16Array(w*h).fill(-1),W=this.W,H=this.H,sol=this.f.sol,ag=this.agua,ge=this.f.gelo;const pode=c=>{const X=(c%w)*Q+2,Y=(c/w|0)*Q+2;if(Y>=H-1||X<4||X>=W-4)return false;for(let j=-1;j<=1;j++)for(let k=-3;k<=3;k+=3){const i=(Y+j)*W+X+k;if(i<0||sol[i]||!nada&&ag&&ag[i]&&ge[i]<.12)return false;}return true;};
     let o=(y/Q|0)*w+(x/Q|0);if(!pode(o)){let b=99;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const c=((y/Q|0)+j)*w+(x/Q|0)+i;if(c>=0&&c<w*h&&i*i+j*j<b&&pode(c)){b=i*i+j*j;o=c;}}}const q=[o];d[o]=0;for(let i=0;i<q.length;i++){const c=q[i],X=c%w;for(const [n,ok] of [[c-1,X>0],[c+1,X<w-1],[c-w,c>=w],[c+w,c<w*(h-1)]])if(ok&&d[n]<0&&pode(n)){d[n]=d[c]+1;q.push(n);}}return{d,w,h};}
   // dá para ir em linha reta? com folga f, sobra espaço para o desvio das 16 direções
   reto(m,dx,dy,f=0){const n=Math.max(1,Math.ceil(Math.sqrt(dx*dx+dy*dy)/1.5));for(let k=1;k<=n;k++){const x=m.x+dx*k/n,y=m.y+dy*k/n;if(!this.livre(x,y,m)||f&&k<n&&!(this.livre(x-f,y,m)&&this.livre(x+f,y,m)&&this.livre(x,y-f,m)&&this.livre(x,y+f,m)))return false;}return true;}
   ve(a,b){const dx=b.x-a.x,dy=b.y-a.y,n=Math.max(1,Math.ceil(Math.sqrt(dx*dx+dy*dy)/2.5));for(let k=1;k<n;k++)if(this.parede[((a.y+dy*k/n)|0)*this.W+((a.x+dx*k/n)|0)])return false;return true;}
   // para onde ir agora: o ponto mais adiante do caminho que dá para alcançar em linha reta
-  rumo(m,x,y){const Q=4,C=2.5;if(this.reto(m,x-m.x,y-m.y,1.2))return[x-m.x,y-m.y];const cx=x/Q|0,cy=y/Q|0;if(!this.rt||this.rt.t+12<this.t||this.rt.x!==cx||this.rt.y!==cy)this.rt={...this.rota(x,y),t:this.t,x:cx,y:cy};
-    const {d,w,h}=this.rt,X=m.x/Q|0,Y=m.y/Q|0;let c=Y*w+X;
+  rumo(m,x,y){const Q=4,C=2.5;if(this.reto(m,x-m.x,y-m.y,1.2))return[x-m.x,y-m.y];const cx=x/Q|0,cy=y/Q|0,na=m.voa||TIPOS[m.tipo].nada?1:0,rs=this.rt||(this.rt=[null,null]);if(!rs[na]||rs[na].t+12<this.t||rs[na].x!==cx||rs[na].y!==cy)rs[na]={...this.rota(x,y,na),t:this.t,x:cx,y:cy};
+    const {d,w,h}=rs[na],X=m.x/Q|0,Y=m.y/Q|0;let c=Y*w+X;
     if(!(d[c]>=0)){let b=1e9;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const A=X+i,B=Y+j;if(A<0||B<0||A>=w||B>=h||d[B*w+A]<0)continue;const X2=A*Q+C-m.x,Y2=B*Q+C-m.y,p=Math.sqrt(X2*X2+Y2*Y2)*1.1+d[B*w+A]*Q+(this.reto(m,X2,Y2)?0:1e4);if(p<b){b=p;c=B*w+A;}}return b===1e9?[x-m.x,y-m.y]:[(c%w)*Q+C-m.x,(c/w|0)*Q+C-m.y];}
     if(d[c]===0)return[x-m.x,y-m.y];
     const l=[];for(let k=0,n=c;k<16&&d[n]>0;k++){for(const v of [n-1,n+1,n-w,n+w])if(v>=0&&v<w*h&&d[v]===d[n]-1){n=v;break;}l.push(n);}
