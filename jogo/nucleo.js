@@ -221,9 +221,20 @@ class Luta{
   mexe(k,el,q){if(k.vale<=0)return;if(k.quer===el){k.vale-=q;k.treme=6;if(k.vale<=0){k.vale=0;if(k.solida)this.marca();this.ev('abre',{id:k.id,tipo:k.tipo,x:k.x,y:k.y});}}else if(k.treme<=0){k.treme=20;this.ev('resiste',{id:k.id,tipo:k.tipo,el,x:k.x,y:k.y});}}
   objetos(){for(const k of this.coisas){if(k.treme>0)k.treme--;if(k.tipo==='fogo'&&k.vale>0)for(let x=-k.w;x<=k.w;x+=6)this.f.sopra(k.x+x,k.y-k.h-3,3.4,0,-.5,FOGO,.24*k.vale+.08,.4);if(k.tipo==='nevoa'&&k.vale>0&&this.t%2===0)this.f.sopra(k.x+(this.rnd()-.5)*k.w*2,k.y-2,4.5,0,0,FUMACA,.3*k.vale+.1,.2);}}
   // caminho até um ponto, em blocos de 4 células, só por onde o corpo cabe
-  rota(x,y){const Q=4,w=Math.ceil(this.W/Q),h=Math.ceil(this.H/Q),d=new Int16Array(w*h).fill(-1),W=this.W,H=this.H,sol=this.f.sol,ag=this.agua,ge=this.f.gelo;const pode=c=>{const X=(c%w)*Q+2,Y=(c/w|0)*Q+2;if(Y>=H||X<4||X>=W-4)return false;for(let k=-3;k<=3;k+=3){const i=Y*W+X+k;if(sol[i]||ag&&ag[i]&&ge[i]<.12)return false;}return true;};
+  rota(x,y){const Q=4,w=Math.ceil(this.W/Q),h=Math.ceil(this.H/Q),d=new Int16Array(w*h).fill(-1),W=this.W,H=this.H,sol=this.f.sol,ag=this.agua,ge=this.f.gelo;const pode=c=>{const X=(c%w)*Q+2,Y=(c/w|0)*Q+2;if(Y>=H-1||X<4||X>=W-4)return false;for(let j=-1;j<=1;j++)for(let k=-3;k<=3;k+=3){const i=(Y+j)*W+X+k;if(i<0||sol[i]||ag&&ag[i]&&ge[i]<.12)return false;}return true;};
     let o=(y/Q|0)*w+(x/Q|0);if(!pode(o)){let b=99;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const c=((y/Q|0)+j)*w+(x/Q|0)+i;if(c>=0&&c<w*h&&i*i+j*j<b&&pode(c)){b=i*i+j*j;o=c;}}}const q=[o];d[o]=0;for(let i=0;i<q.length;i++){const c=q[i],X=c%w;for(const [n,ok] of [[c-1,X>0],[c+1,X<w-1],[c-w,c>=w],[c+w,c<w*(h-1)]])if(ok&&d[n]<0&&pode(n)){d[n]=d[c]+1;q.push(n);}}return{d,w,h};}
-  rumo(m,x,y){const Q=4;if(!this.rt||this.rt.t+12<this.t||this.rt.x!==(x/Q|0)||this.rt.y!==(y/Q|0))this.rt={...this.rota(x,y),t:this.t,x:x/Q|0,y:y/Q|0};const {d,w,h}=this.rt,X=m.x/Q|0,Y=m.y/Q|0,aqui=d[Y*w+X];let b=aqui<0?1e4:aqui,dx=x-m.x,dy=y-m.y;if(aqui>=0&&aqui<=1)return[dx,dy];const r=aqui<0?2:1;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(!i&&!j)continue;const A=X+i,B=Y+j;if(A<0||B<0||A>=w||B>=h)continue;const v=d[B*w+A];if(v<0||r===1&&i&&j&&(d[Y*w+A]<0||d[B*w+X]<0))continue;const p=v+(r>1?Math.abs(i)+Math.abs(j):0);if(p<b){b=p;dx=A*Q+2-m.x;dy=B*Q+2-m.y;}}return[dx,dy];}
+  // dá para ir em linha reta? com folga f, sobra espaço para o desvio das 16 direções
+  reto(m,dx,dy,f=0){const n=Math.max(1,Math.ceil(Math.sqrt(dx*dx+dy*dy)/1.5));for(let k=1;k<=n;k++){const x=m.x+dx*k/n,y=m.y+dy*k/n;if(!this.livre(x,y,m)||f&&k<n&&!(this.livre(x-f,y,m)&&this.livre(x+f,y,m)&&this.livre(x,y-f,m)&&this.livre(x,y+f,m)))return false;}return true;}
+  ve(a,b){const dx=b.x-a.x,dy=b.y-a.y,n=Math.max(1,Math.ceil(Math.sqrt(dx*dx+dy*dy)/2.5));for(let k=1;k<n;k++)if(this.parede[((a.y+dy*k/n)|0)*this.W+((a.x+dx*k/n)|0)])return false;return true;}
+  // para onde ir agora: o ponto mais adiante do caminho que dá para alcançar em linha reta
+  rumo(m,x,y){const Q=4,C=2.5;if(this.reto(m,x-m.x,y-m.y,1.2))return[x-m.x,y-m.y];const cx=x/Q|0,cy=y/Q|0;if(!this.rt||this.rt.t+12<this.t||this.rt.x!==cx||this.rt.y!==cy)this.rt={...this.rota(x,y),t:this.t,x:cx,y:cy};
+    const {d,w,h}=this.rt,X=m.x/Q|0,Y=m.y/Q|0;let c=Y*w+X;
+    if(!(d[c]>=0)){let b=1e9;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const A=X+i,B=Y+j;if(A<0||B<0||A>=w||B>=h||d[B*w+A]<0)continue;const X2=A*Q+C-m.x,Y2=B*Q+C-m.y,p=Math.sqrt(X2*X2+Y2*Y2)*1.1+d[B*w+A]*Q+(this.reto(m,X2,Y2)?0:1e4);if(p<b){b=p;c=B*w+A;}}return b===1e9?[x-m.x,y-m.y]:[(c%w)*Q+C-m.x,(c/w|0)*Q+C-m.y];}
+    if(d[c]===0)return[x-m.x,y-m.y];
+    const l=[];for(let k=0,n=c;k<16&&d[n]>0;k++){for(const v of [n-1,n+1,n-w,n+w])if(v>=0&&v<w*h&&d[v]===d[n]-1){n=v;break;}l.push(n);}
+    for(let k=l.length-1;k>0;k--){const X2=(l[k]%w)*Q+C-m.x,Y2=(l[k]/w|0)*Q+C-m.y;if(this.reto(m,X2,Y2,1.2))return[X2,Y2];}
+    // passagem justa: primeiro centraliza no quadrado, depois anda para o vizinho
+    const n=l[0],ox=X*Q+C-m.x,oy=Y*Q+C-m.y,vert=Math.abs(n-c)===w;if(vert&&Math.abs(ox)>.6)return[ox,0];if(!vert&&Math.abs(oy)>.6)return[0,oy];return[(n%w)*Q+C-m.x,(n/w|0)*Q+C-m.y];}
   soma(){let h=2166136261;const m=a=>{const b=new Int32Array(a.buffer);for(let i=0;i<b.length;i++){h^=b[i];h=Math.imul(h,16777619);}};m(this.f.u);m(this.f.v);for(const q of this.f.q)m(q);m(new Float32Array(this.blocos.flatMap(b=>[b.x,b.y,b.hp])));m(new Float32Array(this.m.flatMap(a=>[a.x,a.y,a.hp,a.fol,a.queima,a.molhado,a.gelo])));return(h>>>0).toString(16).padStart(8,'0');}
 }
 // ---------- cabeças: devolvem o mesmo comando de 3 bytes que um jogador ----------
@@ -231,7 +242,7 @@ class Luta{
 const ESTILOS={equilibrado:{d:46,j:.6,r:.7,g:.4,e:.5},feroz:{d:30,j:.85,r:.55,g:.3,e:.7},atirador:{d:68,j:.15,r:1,g:.25,e:.5},cauteloso:{d:58,j:.4,r:.7,g:.7,e:.9},muralha:{d:44,j:.8,r:.6,g:.7,e:.2}};
 function cabeca(s,n,estilo){const b={r:sorteio(s),n,s:ESTILOS[estilo]||ESTILOS.equilibrado,t:20,mov:0,seg:0,lado:1,el:0};
   return(L,i)=>{const m=L.m[i],o=L.alvo(i),r=b.r,e=nada(),S=b.s,k0=Math.min(1,n/4),f=L.f,W=L.W;e.el=m.el;if(!o)return e;b.t--;const dx=o.x-m.x,dy=o.y-m.y,d=Math.sqrt(dx*dx+dy*dy)+.01;
-    if(b.t<=0){b.t=(9+r()*(26-n*5))|0;if(b.t<4)b.t=4;const longe=d>S.d+10?1:d<S.d-12?-1:0;if(r()<.3)b.lado*=-1;let [vx,vy]=longe>0?L.rumo(m,o.x,o.y):[dx*longe,dy*longe];const l=Math.sqrt(vx*vx+vy*vy)+.01;vx=vx/l*(longe?1:0)-dy/d*b.lado*.7;vy=vy/l*(longe?1:0)+dx/d*b.lado*.7;
+    if(b.t<=0){b.t=(9+r()*(26-n*5))|0;if(b.t<4)b.t=4;const longe=d>S.d+10||!L.ve(m,o)?1:d<S.d-12?-1:0;if(r()<.3)b.lado*=-1;let [vx,vy]=longe>0?L.rumo(m,o.x,o.y):[dx*longe,dy*longe];const l=Math.sqrt(vx*vx+vy*vy)+.01;vx=vx/l*(longe?1:0)-dy/d*b.lado*.7;vy=vy/l*(longe?1:0)+dx/d*b.lado*.7;
       for(let k=0;k<16;k++){const c=((m.y+DY[k*4]*11)|0)*W+((m.x+DX[k*4]*11)|0),R=(m.el===FOGO?0:f.q[0][c]||0)+(f.lava[c]||0)*1.4+(L.parede[c]?1.3:0)+(L.agua&&L.agua[c]?1:0);vx-=DX[k*4]*R*(.25+n*.2);vy-=DY[k*4]*R*(.25+n*.2);}b.mov=r()<.14-.03*n?0:((angulo(vx,vy)+2)>>2)%16+1;
       // procura fechar uma combinação com a marca que o alvo já tem
       b.el=m.els[(r()*m.els.length)|0];if(r()<.25+k0*.7){const a=o.molhado>.38?[2,3]:o.queima>8?[2,3]:o.poeira>.38?[2,1]:o.gelo>0?[3,0]:[1,0];const x=a.find(x=>m.els.includes(x));if(x!=null)b.el=x;}
