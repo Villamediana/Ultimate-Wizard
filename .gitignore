@@ -2,3 +2,4 @@ arte/bin/
 arte/elenco
 arte/cenarios
 __pycache__/
+dist/
