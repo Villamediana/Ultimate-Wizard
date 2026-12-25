@@ -13,7 +13,7 @@ class Fluido{
     this.q=[];this.q0=[];for(let i=0;i<NQ;i++){this.q.push(F());this.q0.push(F());}
     this.sol=new Uint8Array(n);this.aberto=aberto;this.it=14;this.giro=.22;
     this.lava=F();this.lama=F();this.gelo=F();this.poca=F();this.cinza=F();
-    this.perda=[.019,.013,.040,.022,.013,.020];this.atrito=.992;this.sobe=0;this.reage=true;
+    this.perda=[.019,.013,.040,.019,.009,.020];this.atrito=.992;this.sobe=0;this.reage=true;
     this.conta=new Float64Array(6);
     this.x0=W;this.y0=H;this.x1=0;this.y1=0;
   }
@@ -24,7 +24,7 @@ class Fluido{
     const W=this.W,H=this.H,ir=1/(r*r);this.acorda(x,y,r+2);
     const X0=Math.max(1,Math.ceil(x-r)),X1=Math.min(W-2,Math.floor(x+r)),Y0=Math.max(1,Math.ceil(y-r)),Y1=Math.min(H-2,Math.floor(y+r));
     for(let j=Y0;j<=Y1;j++)for(let i=X0;i<=X1;i++){const d=((i-x)*(i-x)+(j-y)*(j-y))*ir;if(d>1)continue;const c=j*W+i;if(this.sol[c])continue;const w=(1-d)*(1-d)*mix;
-      this.u[c]+=(vx-this.u[c])*w;this.v[c]+=(vy-this.v[c])*w;if(k>=0){const q=this.q[k];q[c]=Math.min(1.5,q[c]+qt*(1-d));}}
+      this.u[c]+=(vx-this.u[c])*w;this.v[c]+=(vy-this.v[c])*w;if(k>=0){const q=this.q[k];q[c]=Math.min(k===0?Math.max(q[c],1.02):1.5,q[c]+qt*(1-d));}}
   }
   empurra(x,y,r,f){const W=this.W,H=this.H;this.acorda(x,y,r+2);for(let j=Math.max(1,Math.ceil(y-r));j<=Math.min(H-2,y+r);j++)for(let i=Math.max(1,Math.ceil(x-r));i<=Math.min(W-2,x+r);i++){const dx=i-x,dy=j-y,d=Math.sqrt(dx*dx+dy*dy);if(d>r||d<.5)continue;const c=j*W+i;if(this.sol[c])continue;const w=(1-d/r)*f/d;this.u[c]+=dx*w;this.v[c]+=dy*w;}}
   gira(x,y,r,f,puxa=0){const W=this.W,H=this.H;this.acorda(x,y,r+2);for(let j=Math.max(1,Math.ceil(y-r));j<=Math.min(H-2,y+r);j++)for(let i=Math.max(1,Math.ceil(x-r));i<=Math.min(W-2,x+r);i++){const dx=i-x,dy=j-y,d=Math.sqrt(dx*dx+dy*dy);if(d>r||d<.5)continue;const c=j*W+i;if(this.sol[c])continue;const w=(d<r*.5?d/(r*.5):2-2*d/r);const tx=-dy/d*f*w-dx/d*puxa*w,ty=dx/d*f*w-dy/d*puxa*w;this.u[c]+=(tx-this.u[c])*.35*w;this.v[c]+=(ty-this.v[c])*.35*w;}}
@@ -62,12 +62,12 @@ class Fluido{
     const W=this.W,[f,a,r,t,s]=this.q,{exp,lava,lama,gelo,poca,cinza,u,v,sol,conta}=this;
     for(let j=Y0;j<Y1;j++)for(let i=X0,c=j*W+X0;i<X1;i++,c++){if(sol[c])continue;
       let F=f[c],A=a[c],R=r[c],T=t[c];
-      if(F>.03&&A>.03){const m=(F<A?F:A)*.55;F-=m;A-=m*.8;s[c]=Math.min(1.6,s[c]+m*1.5);exp[c]+=m*.55;conta[0]+=m;}
-      if(F>.05&&R>.05){const m=(F<R?F:R)*.5;F=Math.min(1.5,F+m*.75);R-=m*.35;exp[c]+=m*.16;conta[1]+=m;}
+      if(F>.03&&A>.03){const m=(F<A?F:A)*.55;F-=m;A-=m*.8;s[c]=Math.min(1.8,s[c]+m*2.4);exp[c]+=m*.62;conta[0]+=m;}
+      if(F>.05&&R>.05){const m=(F<R?F:R)*.5;F=Math.min(1.75,F+m*1.35);R-=m*.30;exp[c]+=m*.20;conta[1]+=m;}
       if(F>.08&&T>.08){const m=(F<T?F:T)*.5;F-=m*.35;T-=m;lava[c]=Math.min(1,lava[c]+m*.9);conta[2]+=m;}
-      if(A>.05&&R>.05){const m=(A<R?A:R)*.5;A-=m*.9;R-=m*.5;gelo[c]=Math.min(1,gelo[c]+m*1.3);conta[3]+=m;}
-      if(A>.05&&T>.05){const m=(A<T?A:T)*.5;A-=m;T-=m;lama[c]=Math.min(1,lama[c]+m*1.2);conta[4]+=m;}
-      if(R>.05&&T>.05){const m=(R<T?R:T)*.5;T=Math.min(1.4,T+m*.8);R-=m*.3;u[c]*=1+m*.10;v[c]*=1+m*.10;conta[5]+=m;}
+      if(A>.05&&R>.05){const m=(A<R?A:R)*.5;A-=m*.9;R-=m*.5;gelo[c]=Math.min(1,gelo[c]+m*1.9);conta[3]+=m;}
+      if(A>.05&&T>.05){const m=(A<T?A:T)*.5;A-=m;T-=m;lama[c]=Math.min(1,lama[c]+m*1.8);conta[4]+=m;}
+      if(R>.05&&T>.05){const m=(R<T?R:T)*.5;T=Math.min(1.5,T+m*1.2);R-=m*.25;u[c]*=1+m*.16;v[c]*=1+m*.16;conta[5]+=m;}
       if(F>.25&&cinza[c]<1)cinza[c]=Math.min(1,cinza[c]+F*.05);
       if(A>.2){poca[c]=Math.min(1,poca[c]+A*.06);}
       if(lava[c]>0){if(A>.05){const m=Math.min(lava[c],A*.4);lava[c]-=m;A-=m*.6;s[c]=Math.min(1.6,s[c]+m);exp[c]+=m*.3;}else if(lava[c]>.25&&F<.16)F=.16;}

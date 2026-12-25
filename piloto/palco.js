@@ -9,7 +9,7 @@ async function carrega(P){
   const t={};for(const k in P.titulos){const q=P.titulos[k];t[k]={w:q.w,h:q.h,m:buf.subarray(q.o,q.o+q.w*q.h)};}
   return ART={s,t,f:P.fontes,pal:P.pal};}
 // tabela de cores: 0 vazio, 1..223 comum, depois 32 por variação de manto
-const NV=16,CR=new Float32Array(256+NV*32),CG=new Float32Array(256+NV*32),CB=new Float32Array(256+NV*32);
+const NV=16,NC=256+NV*32+64,CR=new Float32Array(NC),CG=new Float32Array(NC),CB=new Float32Array(NC);
 const hex=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
 // cada manto: 5 tons do tecido e 5 tons da barra, do contorno ao brilho
 function manto(v,tec,bar){for(let i=0;i<16;i++){const n=i<4?0:i<6?1:i<9?2:i<12?3:4;[[tec,0],[bar,16]].forEach(([r,o])=>{const c=hex(parseInt(r.split(' ')[n],16)),k=256+v*32+o+i;CR[k]=c[0];CG[k]=c[1];CB[k]=c[2];});}}
@@ -20,7 +20,7 @@ const NX=new Float32Array(256),NY=new Float32Array(256),NZ=new Float32Array(256)
 const RU=new Float32Array(4096);{const r=N.sorteio(9);for(let i=0;i<4096;i++)RU[i]=r();}
 const ruido=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y,a=u*u*(3-2*u),b=v*v*(3-2*v),h=(i,j)=>RU[((i*73+j*151)&4095)];return(h(X,Y)*(1-a)+h(X+1,Y)*a)*(1-b)+(h(X,Y+1)*(1-a)+h(X+1,Y+1)*a)*b;};
 // rampas de chama
-const RAMPAS={fogo:[[.05,.24,.05,.07],[.13,.50,.10,.07],[.24,.74,.20,.08],[.38,.92,.40,.12],[.56,.98,.64,.22],[.76,1,.85,.45],[.98,1,.96,.80],[1.2,.90,.97,1]],
+const RAMPAS={fogo:[[.05,.24,.05,.07],[.13,.50,.10,.07],[.24,.74,.20,.08],[.38,.92,.40,.12],[.56,.98,.64,.22],[.76,1,.85,.45],[.98,1,.96,.80],[1.10,.80,.95,1],[1.30,.50,.80,1]],
   roxo:[[.05,.12,.05,.26],[.13,.26,.10,.48],[.24,.42,.18,.72],[.38,.60,.32,.92],[.56,.76,.52,1],[.76,.88,.74,1],[.98,.97,.92,1],[1.2,1,1,1]],
   azul:[[.05,.05,.12,.28],[.13,.10,.25,.50],[.24,.16,.42,.74],[.38,.30,.62,.92],[.56,.52,.80,1],[.76,.76,.92,1],[.98,.94,.98,1],[1.2,1,1,1]]};
 const CORLUZ={fogo:[1.15,.56,.20],roxo:[.62,.36,1.15],azul:[.36,.68,1.15]};
@@ -50,6 +50,17 @@ class Palco{
   // pedra erguida pela terra: sobe do chão, esquenta e racha
   bloco(b,x,y){const S=ART.s.blocos,f=S.f[b.v],sobe=Math.min(1,b.t/7),{W,H,A,Nn:M,K,D}=this,[cx,cy]=this.cam,X=Math.round(x-cx)-12,pe=Math.round(y)+3,Y=pe-cy-S.pe+Math.round((1-sobe)*18);this.mancha(x+4,y+2,13,7,.45);const ra=b.hp<.55?(.55-b.hp)*.5:0;for(let j=0;j<f.h;j++){const yy=Y+f.y+j;if(yy<0||yy>=H||yy+cy>pe+4)continue;for(let i=0;i<f.w;i++){const c=j*f.w+i,a=f.a[c];if(!a)continue;const xx=X+f.x+i;if(xx<0||xx>=W)continue;const p=yy*W+xx;if(D[p]>pe)continue;const r=RU[(c*7+b.v*99)&4095];A[p]=a;M[p]=f.n[c];const e=b.quente>.1&&r<b.quente*1.6?Math.min(6,(b.quente*9)|0):0;K[p]=Math.min(31,(f.k[c]>>3)*this.kt[f.n[c]]*(ra&&r<ra?.4:1.1))<<3|e;D[p]=pe;}}}
   bola(x,y,r,z=0){const {W,H,A,Nn:M,K,D}=this,[cx,cy]=this.cam;const pe=Math.round(y);this.mancha(x,y,r*1.2,r*.7,.4);x-=cx;y-=cy+z;for(let j=Math.ceil(y-r);j<=y+r;j++)for(let i=Math.ceil(x-r);i<=x+r;i++){if(i<0||j<0||i>=W||j>=H)continue;const dx=(i-x)/r,dy=(j-y)/r,d=dx*dx+dy*dy;if(d>1)continue;const p=j*W+i;if(D[p]>pe+4)continue;A[p]=this.pedraCor[(RU[(i*7+j*31)&4095]*6)|0];M[p]=((dx*7.5+7.5)|0)<<4|((-dy*7.5+7.5)|0);K[p]=(12+(-dy-dx)*8|0)<<3;D[p]=pe+4;}}
+  extra(i,r,g,b){const k=256+NV*32+i;CR[k]=r;CG[k]=g;CB[k]=b;return k;}
+  // figura pequena desenhada à mão; h = quanto já saiu do chão
+  figura(g,x,y,h=1){const {W,H,A,Nn:M,K,D}=this,X=Math.round(x-this.cam[0]-g.w/2),pe=Math.round(y),Y=pe-this.cam[1]-Math.round(g.h*h);for(let j=0;j<Math.round(g.h*h);j++){const yy=Y+j;if(yy<0||yy>=H)continue;for(let i=0;i<g.w;i++){const c=g.d[j*g.w+i],xx=X+i;if(!c||xx<0||xx>=W)continue;const p=yy*W+xx;if(D[p]>pe+2)continue;A[p]=c;M[p]=136;K[p]=31<<3|(j<3?1:0);D[p]=pe;}}}
+  risca(x,y,k=1){x=Math.round(x-this.cam[0]);y=Math.round(y-this.cam[1]);if(x<0||y<0||x>=this.W||y>=this.H)return;const p=y*this.W+x;if(!this.A[p]||this.D[p]-y-this.cam[1]>3)return;this.K[p]=((this.K[p]>>3)*(1-.75*k)|0)<<3;}
+  // raios de sol atravessando a cena
+  raios(t,f=1){const {W,H,px}=this,[cx,cy]=this.cam;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=(x+cx)*.052-(y+cy)*.030,n=ruido(u+t*.05,3.3)*.65+ruido(u*2.7-t*.04,8.1)*.35;if(n<.52)continue;const by=BY[(y&3)<<2|(x&3)],k=(n>.66+by*.05?.17:n>.57+by*.05?.10:.045)*f*(1-y/H*.45),o=(y*W+x)*4;px[o]+=(255-px[o])*k;px[o+1]+=(222-px[o+1])*k*.9;px[o+2]+=(150-px[o+2])*k*.6;}}
+  // vulto chapado e ampliado, para o sonho
+  vulto(n,q,x,y,e,c,o={}){const S=ART.s[n],f=S.f[q],X=Math.round(x-S.w*e/2),Y=Math.round(y-S.pe*e),px=this.px,{W,H}=this;for(let j=0;j<f.h;j++)for(let i=0;i<f.w;i++){const k=j*f.w+i;if(!f.a[k])continue;if(o.corte&&RU[(k*7+q*13)&4095]<o.corte)continue;const em=(f.k[k]&7)>3,cc=em&&o.olho?o.olho:c;if(o.lado&&((i+f.x-S.w/2)*o.lado[0]+(j+f.y-S.pe*.55)*o.lado[1])*o.lado[2]<0)continue;const I=o.esp?S.w-1-(f.x+i):f.x+i;for(let b=0;b<e;b++)for(let a=0;a<e;a++){const xx=X+I*e+a,yy=Y+(f.y+j)*e+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const p=(yy*W+xx)*4;px[p]=cc[0];px[p+1]=cc[1];px[p+2]=cc[2];}}}
+  chapado(c){const p=this.px;for(let i=0;i<p.length;i+=4){p[i]=c[0];p[i+1]=c[1];p[i+2]=c[2];p[i+3]=255;}for(const a of this.L)a.fill(0);this.cam=[0,0];}
+  // fluido em tons chapados
+  tinta(f,k,tons,fs=.5){const {W,H,px}=this,q=f.q[k],GW=f.W;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const gx=(x+.5)*fs-.5,gy=(y+.5)*fs-.5,a=gx|0,b=gy|0,u=gx-a,v=gy-b;if(a<0||b<0||a>=GW-1||b>=f.H-1)continue;const d=b*GW+a,z=(q[d]*(1-u)+q[d+1]*u)*(1-v)+(q[d+GW]*(1-u)+q[d+GW+1]*u)*v;if(z<tons[0][0])continue;let i=0;while(i<tons.length-1&&z>=tons[i+1][0])i++;const c=tons[i],p=(y*W+x)*4;px[p]=c[1];px[p+1]=c[2];px[p+2]=c[3];}}
   // sombra de nuvem passando pelo chão
   nuvem(t){const {W,H,K}=this,[cx,cy]=this.cam;for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const n=ruido((x+cx)*.013+t*.10,(y+cy)*.020+t*.03)*.7+ruido((x+cx)*.05+t*.2,(y+cy)*.06)*.3;if(n<.62)continue;const f=n>.66?.66:.82;for(let j=0;j<2;j++)for(let i=0;i<2;i++){const p=(y+j)*W+x+i;K[p]=((K[p]>>3)*f|0)<<3|(K[p]&7);}}}
   // título gravado em letras de brasa
@@ -62,7 +73,7 @@ class Palco{
   aro(x,y,rx,ry,v,c,k=1){const n=Math.round(rx*4.6);for(let i=0;i<n;i++){const a=-Math.PI/2+i/n*6.2832,X=x+Math.cos(a)*rx,Y=y+Math.sin(a)*ry;if(!this.livre(X,Y))continue;this.ponto(X,Y,i/n<=v?c:[.10,.07,.12],i/n<=v?k:.55*k);}}
   // desfaz um boneco em pontos de luz
   esfarela(s,q,x,y,a,b,fn,o={}){const S=ART.s[s],f=S.f[q],X=x-(S.w>>1),Y=y-S.pe-(o.z||0);for(let c=0;c<f.a.length;c++){const g=f.a[c];if(!g)continue;const h=RU[(c*7+q*13)&4095];if(h>=a&&h<b){const i=c%f.w,j=(c/f.w)|0,k=g>=224?g+256+(o.cor||0)*32-224:g;fn(X+f.x+i,Y+f.y+j,CR[k],CG[k],CB[k]);}}}
-  solta(p){if(this.part.length<900)this.part.push(p);}
+  solta(p){if(this.part.length<1100)this.part.push(p);}
   luz(x,y,r,g,b,i=1){this.luzes.push([x,y,r*i,g*i,b*i]);}
   ilumina(fl,fs=.5,rampa){const {W,H,w,h,A,K,I,L,T}=this,[cx,cy]=this.cam,cl=CORLUZ[rampa||'fogo'],eb=this.brilho,pu=this.pulso;for(const a of I)a.fill(0);
     for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){let e=0;const p=(y*4+1)*W+x*4+1;if(p+W+2<A.length)e=(K[p]&7)+(K[p+2]&7)+(K[p+W+1]&7);const c=y*w+x;if(e&&A[p]){e*=.040*pu;I[0][c]+=e*eb[0];I[1][c]+=e*eb[1];I[2][c]+=e*eb[2];}
@@ -101,16 +112,16 @@ class Palco{
           r=ar*(br+lr*dl)+er;g=ag*(bg+lg*dl)+eg;b=ab*(bb+lb*dl)+ebx;
           if(e){const k=e/7*pu*(.82+.18*Math.sin(t*2.1+(x+y+cy)*.05));r+=eb[0]*k;g+=eb[1]*k;b+=eb[2]*k;}}
         if(AR>.05){const h=AR*2.3+by*.05,k=h<.14?0:h<.30?.13:h<.55?.20:.28;r+=(.80+lr*.2-r)*k;g+=(.94+lg*.2-g)*k;b+=(.94+lb*.2-b)*k;}
-        if(P>.04){const z=ruido((x+cx)*.5,(y+cy)*.5-t*3),h=P+by*.12+z*.12;if(h>.10){const k=h>.55?.88:h>.30?.66:.36,s=(.55+.5*z)*(.55+lr*.25);r+=(.82*s+.06-r)*k;g+=(.60*s+.04-g)*k;b+=(.36*s+.03-b)*k;}}
+        if(P>.04){const X=x+cx,Y=y+cy,uu=fl.u[ch],vv=fl.v[ch],z=ruido(X*.20+Y*.04-t*2.2,Y*.34-t*1.1),h=P*(.74+.5*z)+by*.06;if(h>.09){const k=h>.70?.94:h>.40?.84:h>.20?.62:.32,s=h>.70?(z>.55?1:.84):h>.40?(z>.5?.80:.64):.54;r+=(.90*s+lr*.14-r)*k;g+=(.67*s+lg*.12-g)*k;b+=(.37*s+lb*.08-b)*k;}}
         if(Q>.05){const h=Q+by*.08;if(h>.08){const z=ruido((x+cx)*.33+t*2,(y+cy)*.33-t*3);let c0,c1,c2,k;if(h>.62&&z>.55){c0=.90;c1=.98;c2=1;k=.95;}else if(h>.42){c0=.42;c1=.74;c2=.98;k=.90;}else if(h>.22){c0=.22;c1=.50;c2=.86;k=.84;}else{c0=.12;c1=.30;c2=.62;k=.62;}const s=.72+Math.min(.5,lr*.25);r+=(c0*s-r)*k;g+=(c1*(.72+lg*.25)-g)*k;b+=(c2*(.78+lb*.2)-b)*k;}}
         if(S>.05){const h=Math.min(.72,S*.8+by*.1);if(h>0){const s=.16+lr*.16;r+=(s-r)*h;g+=(s*.92-g)*h;b+=(s*1.02-b)*h;}}
-        if(V>.05){const z=ruido((x+cx)*.13,(y+cy)*.13-t*.9),h=V*(.6+.8*z)+by*.14;if(h>.08){const k=h>.75?.88:h>.48?.70:h>.26?.46:.24;const s=.70;r+=(s+lr*.30-r)*k;g+=(s*1.02+lg*.30-g)*k;b+=(s*1.08+lb*.30-b)*k;}}
-        if(F>.04){const h=F+by*.05;if(h>=.05){let i=0;while(i<7&&h>=R[i+1][0])i++;const e=R[i],k=i==0?.42:i==1?.78:1;r+=(e[1]-r)*k;g+=(e[2]-g)*k;b+=(e[3]-b)*k;}}
+        if(V>.05){const X=x+cx,Y=y+cy,z=ruido(X*.10,Y*.10-t*.8)*.6+ruido(X*.27+t*.5,Y*.27)*.4,h=V*(.62+.76*z)+by*.05;if(h>.10){const cl=ruido(X*.10-.5,Y*.10-t*.8-.6)*.6+ruido(X*.27+t*.5,Y*.27-.5)*.4,lz=z-cl;const k=h>.62?.96:h>.36?.86:h>.20?.62:.34,s=h>.36?(lz>.03?1:lz>-.05?.86:.70):.74;r+=(s*.96+lr*.10-r)*k;g+=(s*.97+lg*.08-g)*k;b+=(s*1.04+lb*.08-b)*k;}}
+        if(F>.04){const h=F+by*.05;if(h>=.05){let i=0;while(i<R.length-1&&h>=R[i+1][0])i++;const e=R[i],k=i==0?.42:i==1?.78:1;r+=(e[1]-r)*k;g+=(e[2]-g)*k;b+=(e[3]-b)*k;}}
         const o=p*4;px[o]=r*255;px[o+1]=g*255;px[o+2]=b*255;px[o+3]=255;}}
   }
   particulas(dt,fl,fs){const [cx,cy]=this.cam,{W,H,px}=this;let n=0;for(const p of this.part){p.v-=dt;if(p.v<=0)continue;this.part[n++]=p;if(p.puxa){const dx=p.puxa[0]-p.x,dy=p.puxa[1]-p.y,d=Math.hypot(dx,dy)+.1;p.vx+=(dx/d*p.fo-dy/d*p.gi)*dt;p.vy+=(dy/d*p.fo+dx/d*p.gi)*dt;p.vx*=.90;p.vy*=.90;if(d<5)p.v=0;}
       if(fl&&p.arr){const c=((p.y*fs)|0)*fl.W+((p.x*fs)|0);if(c>0&&c<fl.n){p.vx+=(fl.u[c]*30/fs-p.vx)*p.arr;p.vy+=(fl.v[c]*30/fs-p.vy)*p.arr;}}
-      p.vy+=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const x=Math.round(p.x-cx),y=Math.round(p.y-cy),s=p.s||1;if(p.l)this.luz(p.x,p.y,p.r,p.gg,p.b,p.l*Math.min(1,p.v*2));for(let j=0;j<s;j++)for(let i=0;i<s;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const o=(Y*W+X)*4,k=Math.min(1,p.v*(p.f||4));px[o]+=(p.r*255-px[o])*k;px[o+1]+=(p.gg*255-px[o+1])*k;px[o+2]+=(p.b*255-px[o+2])*k;}}this.part.length=n;}
+      p.vy+=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const x=Math.round(p.x-cx),y=Math.round(p.y-cy),s=p.s||1;if(p.risco){const n=Math.min(9,Math.hypot(p.vx,p.vy)*p.risco|0);for(let i=1;i<=n;i++)this.ponto(p.x-p.vx*p.risco*i/n,p.y-p.vy*p.risco*i/n,[p.r,p.gg,p.b],Math.min(1,p.v*(p.f||4))*(1-i/(n+1))*.8);}if(p.l)this.luz(p.x,p.y,p.r,p.gg,p.b,p.l*Math.min(1,p.v*2));for(let j=0;j<s;j++)for(let i=0;i<s;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const o=(Y*W+X)*4,k=Math.min(1,p.v*(p.f||4));px[o]+=(p.r*255-px[o])*k;px[o+1]+=(p.gg*255-px[o+1])*k;px[o+2]+=(p.b*255-px[o+2])*k;}}this.part.length=n;}
   larg(t,f='m'){let w=0;for(const c of t)w+=(ART.f[f].g[c]||ART.f[f].g['?'])[0];return w;}
   texto(t,x,y,cor=[245,236,214],o={}){const F=ART.f[o.f||'m'],{W,H,px}=this,al=o.a??1;if(o.meio)x-=this.larg(t,o.f)/2;x=Math.round(x);y=Math.round(y);const P=(X,Y,c,k)=>{if(X<0||Y<0||X>=W||Y>=H)return;const p=(Y*W+X)*4;px[p]+=(c[0]-px[p])*k;px[p+1]+=(c[1]-px[p+1])*k;px[p+2]+=(c[2]-px[p+2])*k;};const so=[10,7,14];
     for(let ps=0;ps<2;ps++){let X=x;for(const c of t){const g=F.g[c]||F.g['?'];g[1].forEach((r,j)=>{for(let i=0;r>>i;i++)if(r>>i&1){if(ps)P(X+i-1,y+j,cor,al);else if(!o.liso)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1]])P(X+i-1+a,y+j+b,so,al*.8);}});X+=g[0];}}}

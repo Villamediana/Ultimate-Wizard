@@ -11,12 +11,12 @@ function fogueira(P,x,y,t,k=1){const px=P.px,[cx,cy]=P.cam;for(let j=0;j<17;j++)
 function mago(P,m,D,o={}){ // escolhe quadro e lado
   const x=m.x*E,y=m.y*E,mir=m.conj>2||D.m[0]===m||true;const dx=N.DX[m.mira],dy=N.DY[m.mira];let [k,esp]=Arte.lado(m.anda&&m.conj<2?m.vx*2+dx*.35:dx,m.anda&&m.conj<2?m.vy*2+dy*.35:dy);let q;
   if(m.hp<=0){q=17+Math.min(2,m.cai>>3);if(m.cai>16){k=2;}}else if(m.golpe>2)q=16;else if(m.conj>3)q=13+((D.t>>2)%3);else if(m.conj>0)q=12;else if(m.anda)q=4+((D.t*.42|0)&7);else q=(D.t>>3)&3;
-  P.sombra('mago'+m.modelo,k*20+q,x,y,{esp,sx:.45,sy:.32});P.boneco('mago'+m.modelo,k*20+q,x,y,{esp,cor:o.cor??m.cor,frente:3,claro:o.claro});}
+  P.sombra('mago'+m.modelo,k*20+q,x,y,{esp,sx:.45,sy:.32});P.boneco('mago'+m.modelo,k*20+q,x,y,{esp,cor:o.cor??m.cor,frente:3,claro:m.golpe>3?2.4:o.claro});}
 class Jogo{
-  constructor(cv,w,h){if(w){W=w;H=h;}this.cv=cv;this.P=new Palco(cv,W,H);this.cx=72;this.cy=100;climaSala(this.P);this.t=0;this.treme=0;this.modo='demo';this.desc=new Set();this.aoDescobrir=()=>{};this.aoMudar=()=>{};this.teclas={};this.dedo={};this.lan=0;this.gir=0;this.el=0;this.meus=[0];this.fase=0;this.falas=[];this.freia=0;this.demo();this.liga();}
-  demo(){this.modo='demo';this.D=new N.Duelo({semente:(Math.random()*1e6)|0,a:{els:[0,2],modelo:0,cor:0},b:{els:[1,3],modelo:1,cor:1},botA:true,nivel:2});this.aoMudar();}
+  constructor(cv,w,h){if(w){W=w;H=h;}this.cv=cv;this.P=new Palco(cv,W,H);this.cx=72;this.cy=100;climaSala(this.P);this.t=0;this.treme=0;this.modo='demo';this.desc=new Set();this.aoDescobrir=()=>{};this.aoMudar=()=>{};this.teclas={};this.dedo={};this.lan=0;this.gir=0;this.el=0;this.meus=[0];this.fase=0;this.falas=[];this.freia=0;this.fx=new Efeitos();this.demo();this.liga();}
+  demo(){this.modo='demode'.slice(0,4);this.fx.limpa();this.D=new N.Duelo({semente:(Math.random()*1e6)|0,a:{els:[0,2],modelo:0,cor:0},b:{els:[1,3],modelo:1,cor:1},botA:true,nivel:2});this.aoMudar();}
   comeca(livre){this.livre=livre;this.fase=0;this.meus=livre?[0,1,2,3]:[(Math.random()*4)|0];this.el=this.meus[0];this.rolagem=livre?0:52;this.monta();}
-  monta(){const f=this.fase,ot=[0,1,2,3].filter(e=>!this.meus.includes(e));let el;if(this.livre)el=[[1,2],[0,3],[0,1,2,3]][f%3];else if(f==0)el=[ot[(Math.random()*ot.length)|0]];else if(f==1)el=ot.slice(0,2);else el=[0,1,2,3];
+  monta(){this.fx.limpa();const f=this.fase,ot=[0,1,2,3].filter(e=>!this.meus.includes(e));let el;if(this.livre)el=[[1,2],[0,3],[0,1,2,3]][f%3];else if(f==0)el=[ot[(Math.random()*ot.length)|0]];else if(f==1)el=ot.slice(0,2);else el=[0,1,2,3];
     this.D=new N.Duelo({semente:(Math.random()*1e6)|0,a:{els:this.meus,modelo:0,cor:this.meus[0]},b:{els:el,modelo:1+f%3,cor:f>=2?5:el[0],forca:1},nivel:1+f});this.modo='entra';this.tm=0;this.aoMudar();}
   liga(){const cv=this.cv,pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];};
     addEventListener('keydown',e=>{if(this.modo==='demo'||e.target.matches?.('input,textarea'))return;const k=e.key.toLowerCase();if('1234'.includes(k)&&this.meus.includes(k-1))this.el=k-1;if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)){this.teclas[k]=1;e.preventDefault();}if(k===' '&&this.modo==='joga')this.lan=1;});addEventListener('keyup',e=>{this.teclas[e.key.toLowerCase()]=0;});
@@ -38,20 +38,18 @@ class Jogo{
     if(this.modo==='entra'){if(this.rolagem>0){this.rolagem--;if(this.rolagem===0)this.tm=30;}else if(this.tm>54){this.modo='joga';}D.t++;return;}
     if(this.modo==='rouba'||this.modo==='fim'){D.passo();return;}
     const ev=D.passo(this.modo==='joga'?this.entrada():undefined);
-    for(const v of ev){if(v.t==='estoura'){this.treme=Math.max(this.treme,v.el===3?4:3);for(let i=0;i<16;i++){const a=Math.random()*6.28,s=30+Math.random()*90,c=COR[v.el];this.P.solta({x:v.x*E,y:v.y*E,vx:Math.cos(a)*s,vy:Math.sin(a)*s,v:.25+Math.random()*.5,r:c[0],gg:c[1],b:c[2],l:v.el===0?.12:0,arr:.05,s:Math.random()<.3?2:1});}}
+    for(const v of ev){if(v.t==='estoura'){this.fx.anel(v.x*E,v.y*E,[26,24,34,22][v.el],COR[v.el]);if(v.el===3||v.el===0)this.fx.racha(v.x*E,v.y*E+4);this.treme=Math.max(this.treme,v.el===3?4:3);for(let i=0;i<16;i++){const a=Math.random()*6.28,s=30+Math.random()*90,c=COR[v.el];this.P.solta({x:v.x*E,y:v.y*E,vx:Math.cos(a)*s,vy:Math.sin(a)*s,v:.25+Math.random()*.5,r:c[0],gg:c[1],b:c[2],l:v.el===0?.12:0,arr:.05,s:Math.random()<.3?2:1});}}
       if(v.t==='desaba')for(let i=0;i<9;i++)this.P.solta({x:v.x*E-6+Math.random()*12,y:v.y*E-Math.random()*9,vx:(Math.random()-.5)*60,vy:-20-Math.random()*40,g:160,v:.5+Math.random()*.3,r:.5,gg:.42,b:.4,s:2});
       if(v.t==='golpe')this.treme=Math.max(this.treme,3);
-      if(v.t==='combo'&&!this.desc.has(v.k)){if(this.modo==='joga'){this.desc.add(v.k);this.freia=26;this.falas=[{t:COMBO[v.k],v:80}];this.aoDescobrir(v.k);}}
+      if(v.t==='gira')this.fx.anel(D.m[v.i].x*E,D.m[v.i].y*E,20,COR[v.el],.35);if(v.t==='combo'&&!this.desc.has(v.k)){if(this.modo==='joga'){this.desc.add(v.k);this.freia=26;this.falas=[{t:COMBO[v.k],v:80}];this.aoDescobrir(v.k);}}
       if(v.t==='fim'){this.freia=50;this.treme=6;}}
     if(D.fim>=0&&D.t-D.tfim>46){if(this.modo==='demo')this.demo();else{this.venceu=D.fim===0;const nov=D.m[1].els.filter(k=>!this.meus.includes(k));this.roubou=null;if(this.venceu&&nov.length&&!this.livre)this.modo='rouba';else this.modo='fim';this.tm=0;this.aoMudar();}}}
   desenha(){const P=this.P,D=this.D,f=D.f;P.t=this.t;const s=this.treme;if(this.treme>0)this.treme-=.6;this.camera();P.fundo('arena',this.cx+(s>0?(Math.random()-.5)*s:0),this.cy+(s>0?(Math.random()-.5)*s:0));braseiros(P,f,this.t);
     for(const b of D.blocos)P.bloco(b,b.x*E,b.y*E);
     for(const m of D.m)if(m.fol!=null)P.mancha(m.x*E,m.y*E,9,5,.5);
-    for(const p of D.proj)if(p.el===3)P.bola(p.x*E,p.y*E+8,6,9);
+    for(const p of D.proj)if(p.el===3)P.bola(p.x*E,p.y*E+8,6,9);const laminas=D.proj.filter(p=>p.el===2);
     const [a,b]=D.m;for(const m of D.m)mago(P,m,D);
-    // fagulhas nascem do próprio fogo
-    const F=f.q[0];for(let i=0;i<40;i++){const x=(Math.random()*N.AW)|0,y=(Math.random()*N.AH)|0,c=y*N.AW+x;if(F[c]>.3)P.solta({x:x*E,y:y*E,vx:f.u[c]*30,vy:f.v[c]*30-14,v:.3+Math.random()*.8,r:1,gg:.62+Math.random()*.3,b:.25,arr:.06,g:-20,l:.05,f:3});if(f.lava[c]>.5&&Math.random()<.3)P.solta({x:x*E,y:y*E,vx:0,vy:-16,v:.5+Math.random()*.6,r:1,gg:.5,b:.1,g:-8});}
-    const V=f.q[2];for(let i=0;i<150;i++){const x=(Math.random()*N.AW)|0,y=(Math.random()*N.AH)|0,c=y*N.AW+x;if(V[c]>.10)P.solta({x:x*E,y:y*E,vx:f.u[c]*30,vy:f.v[c]*30,v:.25+Math.random()*.4,r:.86,gg:.98,b:.96,arr:.35,f:5});}
+    this.fx.chao(P);{const [x,y]=P.cam;this.fx.passo(P,f,[x/E|0,y/E|0,(x+W)/E|0,(y+H)/E|0],260,E);}
     P.ilumina(f,1/E);P.pinta(f,1/E);FOGOS.forEach(([x,y],i)=>fogueira(P,x,y+1,this.t+i*3));
     if(D.fim<0&&this.modo!=='entra')D.m.forEach((m,i)=>{const v=Math.max(0,m.hp)/100,c=v>.5?[.98,.92,.76]:v>.25?[1,.66,.24]:[1,.28,.18],l=m.dano>0?1:.86;P.aro(m.x*E,m.y*E,15,9.5,v,c,l);P.aro(m.x*E,m.y*E,12,7.4,m.fol/100,COR[m.el],.8);m.dano=0;});
     P.particulas(1/30,f,1/E);

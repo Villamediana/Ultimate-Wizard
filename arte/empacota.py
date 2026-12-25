@@ -4,10 +4,10 @@ from PIL import Image,ImageDraw,ImageFont
 from saida import le
 S={}
 for p in sorted(glob.glob('bin/*.bin')): S[os.path.basename(p)[:-4]]=np.rint(le(p)*255).astype(np.uint8)
-ALT={'mercado','vila','beco','campo','arena','capa','chao_perto'}
+ALT={'mercado','vila','beco','arena','capa','chao_perto'}
 import struct
 PE={n:struct.unpack('<4i',open(f'bin/{n}.bin','rb').read(16))[3] for n in S}
-PE['blocos']=20;PE['runa_p']=14;PE['roupas']=19
+PE['blocos']=17;PE['runa_p']=9;PE['roupas']=13
 # paleta comum
 am=[]
 rng=np.random.default_rng(3)

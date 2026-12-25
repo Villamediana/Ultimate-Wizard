@@ -6,6 +6,7 @@ inline int mt(int a,int b,int tex=CLOTH,f sc=1,f bump=0,f emis=0){Mat m;m.c=C3(a
 struct Pose{f lean=0,twist=0,headP=0,headY=0,hipL=0,kneeL=.08f,hipR=0,kneeR=.08f,shL=0,outL=.12f,elL=.25f,shR=0,outR=.12f,elR=.25f,sway=0,lift=0,sit=0,tilt=0;};
 struct Look{f H=1.75f,headS=1.12f,fat=1;int skin=0,hair=0,top=0,sleeve=0,legs=0,shoe=0,hatM=0,belt=0,trim=0;int hairT=1,hatT=0,bottom=0,cloak=-1,apron=-1,beard=-1,staff=-1,gem=-1,carry=0,carryM=0,sword=-1,eye=-1,mant=-1,tab=-1,pouch=-1,spear=-1,shield=-1,torch=-1,brilho=-1;f olho=1;};
 extern int EYE;
+struct Olho{V p,n;int m;};inline std::vector<Olho> OLHOS; // onde ficam os olhos, para carimbar em pixel exato
 // frente do boneco = +x; yaw gira no eixo y
 inline void human(Scene&S,V pos,f yaw,const Pose&P,const Look&L){
   M3 Ry=rotY(yaw),Tl=rotX(P.tilt);f H=L.H;f th=.235f*H,sh=.235f*H;
@@ -53,8 +54,9 @@ inline void human(Scene&S,V pos,f yaw,const Pose&P,const Look&L){
   auto Hd=[&](V p){return U(hc+mul(Rh,p));};M3 Wh=inv(mm(mm(mm(Ry,Tl),mm(Rl,Rt)),Rh));
   S.open();S.cap(U({0,tor*.8f,0}),U(nk+V{0,.03f*H,0}),.036f*H,.034f*H,L.skin,.02f);S.ell(Hd({0,0,0}),{R*.94f,R*1.05f,R*.88f},L.skin,.02f,Wh);S.sph(Hd({R*.22f,-R*.55f,0}),R*.58f,L.skin,.05f);S.sph(Hd({R*.98f,-R*.08f,0}),R*.17f,L.skin,.03f);
   if(L.hatT!=8){S.sph(Hd({0,-R*.05f,R*.9f}),R*.2f,L.skin,.01f);S.sph(Hd({0,-R*.05f,-R*.9f}),R*.2f,L.skin,.01f);}
-  S.open();int ey=L.eye>=0?L.eye:EYE;for(int k=-1;k<=1;k+=2){S.ell(Hd({R*.88f,R*.06f,k*R*.36f}),{R*.10f*L.olho,R*.24f*L.olho,R*.15f*L.olho},ey,0,Wh);}
-  if(L.brilho>=0){S.open();for(int k=-1;k<=1;k+=2)S.sph(Hd({R*.98f,R*.15f,k*R*.36f-R*.05f}),R*.062f,L.brilho);}
+  int ey=L.eye>=0?L.eye:EYE;if(false)for(int k=-1;k<=1;k+=2){S.open();S.ell(Hd({R*.88f,R*.06f,k*R*.36f}),{R*.10f*L.olho,R*.24f*L.olho,R*.15f*L.olho},ey,0,Wh);}
+  for(int k=-1;k<=1;k+=2){V a=Hd({R*.96f,R*.04f,k*R*.40f}),b=Hd({R*1.96f,R*.04f,k*R*.40f});OLHOS.push_back({a,norm(b-a),ey});}
+  if(false&&L.brilho>=0){S.open();for(int k=-1;k<=1;k+=2)S.sph(Hd({R*.98f,R*.15f,k*R*.36f-R*.05f}),R*.062f,L.brilho);}
   if(L.eye>=0&&L.beard>=0){S.open();for(int k=-1;k<=1;k+=2)S.cap(Hd({R*.86f,R*.46f,k*R*.62f}),Hd({R*1.02f,R*.24f,k*R*.13f}),R*.10f,R*.13f,L.beard,.0f);}
   if(L.beard>=0){S.open();S.cap(Hd({R*.45f,-R*.5f,0}),Hd({R*.55f,-R*1.5f,0}),R*.55f,R*.16f,L.beard,.02f).disp=.01f;S.ell(Hd({R*.86f,-R*.32f,0}),{R*.2f,R*.13f,R*.42f},L.beard,.02f,Wh);}
   if(L.hairT){S.open();auto hs=[&](f x,f y,f z,f r){Pr&p=S.sph(Hd({R*x,R*y,R*z}),R*r,L.hair,.02f);p.disp=.007f*H;p.dsc=22/H;};

@@ -27,7 +27,7 @@ void tex(const Mat&M,V p,V q,V n,V&col,f&h,f&em){
     case CLOTH:{f a=vn({p.x*11+p.z*7,p.y*2.2f,p.z*11}),b=fbm(p*6);col=mix(M.c,M.c2,q3((a-.45f)*1.7f+(b-.5f)*.5f));h=a*.35f*M.sc;break;}
     case DIRT:{f a=fbm(p*1.7f),b=fbm(p*8);col=mix(M.c,M.c2,q3((a-.35f)*1.8f+(b-.5f)));h=b*.4f;break;}
     case HAIR:{f a=vn({p.x*26+p.y*6,p.y*9,p.z*26});col=mix(M.c,M.c2,a);h=a*.4f;break;}
-    case GLASS:{f X=M.sc;f a=fr((u+v)/X),b=fr((u-v)/X);f e=std::min(std::min(a,1-a),std::min(b,1-b));f l=e<.1f?1:0;f t=h1(floorf((u+v)/X),floorf((u-v)/X),2);col=l?V{.09f,.08f,.08f}:mix(M.c,M.c2,t);h=l*.3f;break;}
+    case GLASS:{f X=M.sc;f a=fr((u+v)/X),b=fr((u-v)/X);f e=std::min(std::min(a,1-a),std::min(b,1-b));f l=e<.1f?1:0;f t=h1(floorf((u+v)/X),floorf((u-v)/X),2);col=l?V{.09f,.08f,.08f}:mix(M.c,M.c2,t);h=l*.3f;if(l)em=0;break;}
     case METAL:{f a=fbm(p*12);col=mix(M.c,M.c2,a);h=a*.15f;break;}
     case LEAF:{f a=vn(p*24),b=fbm(p*6);col=mix(M.c2,M.c,cl(a*.8f+b*.5f-.2f));h=a*.8f;break;}
     case GLOW:col=M.c;break;
@@ -82,22 +82,22 @@ Img render(const Scene&S,const Cam&C,const Opt&O){
     // PIXEL ART: tons chapados, sem degradê, limpos e com contorno
     std::vector<int> tn(W*H,-1);
     for(int i=0;i<W*H;i++){auto&P=px[i];if(P[7]==0)continue;f nz=sqrtf(std::max(0.f,1-P[3]*P[3]-P[4]*P[4]));
-      if(O.sprite){f l=(-.50f*P[3]+.62f*P[4]+.60f*nz);f v=(l*.5f+.5f)*(.50f+.50f*P[5]);tn[i]=v<.44f?0:v<.64f?1:v<.86f?2:3;}
+      if(O.sprite){f l=(-.50f*P[3]+.62f*P[4]+.60f*nz);f v=(l*.5f+.5f)*(.50f+.50f*P[5]);if(MT[mid[i]].pele){f u=l*.5f+.5f;tn[i]=u<.40f?1:u<.90f?2:3;}else tn[i]=v<.40f?0:v<.62f?1:v<.90f?2:3;}
       else{f v=P[5];tn[i]=v<.16f?0:v<.34f?1:v<.56f?2:v<.76f?3:4;}}
     static const int dx[8]={1,-1,0,0,1,-1,1,-1},dy[8]={0,0,1,-1,1,1,-1,-1};
     for(int it=0;it<2;it++){auto t2=tn;for(int y=0;y<H;y++)for(int x=0;x<W;x++){int i=y*W+x;if(tn[i]<0)continue;int same=0,ct[6]={0},tot=0;for(int k=0;k<8;k++){int a=x+dx[k],b=y+dy[k];if(a<0||b<0||a>=W||b>=H)continue;int j=b*W+a;if(tn[j]<0||(O.sprite&&mid[j]!=mid[i]))continue;ct[tn[j]]++;tot++;if(k<4&&tn[j]==tn[i])same++;}
         if(tot>=3&&same<=(O.sprite?0:1)){int m=tn[i];for(int k=0;k<5;k++)if(ct[k]>ct[m])m=k;t2[i]=m;}}tn=t2;}
-    auto tom=[](V c,int t){if(t==0)return mix(c*.40f,V{.17f,.09f,.25f},.38f);if(t==1)return mix(c*.70f,V{.30f,.16f,.32f},.16f);if(t==3)return mix(c*1.16f,V{1,.93f,.72f},.24f);return c;};
+    auto tom=[](V c,int t){if(t==0)return mix(c*.42f,V{.17f,.08f,.27f},.36f);if(t==1)return mix(c*.66f,V{.32f,.14f,.34f},.20f);if(t==3)return mix(c*1.22f,V{1,.95f,.74f},.30f);return c;};
     std::vector<std::array<f,9>> o=px;
     for(int y=0;y<H;y++)for(int x=0;x<W;x++){int i=y*W+x;auto&P=o[i];if(P[7]==0){ // contorno de fora
         if(!O.sprite)continue;int j=-1;for(int k=0;k<4;k++){int a=x+dx[k],b=y+dy[k];if(a<0||b<0||a>=W||b>=H)continue;if(px[b*W+a][7]>0&&px[b*W+a][6]<.5f){j=b*W+a;break;}}if(j<0)continue;auto&Q=px[j];V c=Q[7]>1?V{.12f,.06f,.13f}:mix(V{Q[0],Q[1],Q[2]}*.20f,V{.09f,.05f,.13f},.62f);P=Q;P[0]=c.x;P[1]=c.y;P[2]=c.z;P[5]=.75f;P[6]=0;P[7]=1;continue;}
       int t=tn[i];bool dentro=false;for(int k=0;k<4;k++){int a=x+dx[k],b=y+dy[k];if(a<0||b<0||a>=W||b>=H)continue;int j=b*W+a;if(px[j][7]>0&&dep[j]<dep[i]-O.edge&&(gid[j]!=gid[i]))dentro=true;}
-      if(O.sprite){if(P[6]>.5f)continue;V c{P[0],P[1],P[2]};if(P[7]>1){f nv[5]={4,7,10,13,2};f l=nv[dentro?4:t]/15.f*215/255.f;P[0]=P[1]=P[2]=l;}else{c=tom(c,dentro?0:t);if(dentro)c=c*.72f;P[0]=c.x;P[1]=c.y;P[2]=c.z;}P[5]=.75f;}
+      if(O.sprite){if(P[6]>.5f)continue;if(MT[mid[i]].pele)dentro=false;V c{P[0],P[1],P[2]};if(P[7]>1){f nv[5]={4,7,10,13,2};f l=nv[dentro?4:t]/15.f*215/255.f;P[0]=P[1]=P[2]=l;}else{c=tom(c,dentro?0:t);if(dentro)c=c*.72f;P[0]=c.x;P[1]=c.y;P[2]=c.z;}P[5]=.75f;}
       else{static const f nb[5]={.06f,.26f,.48f,.72f,.97f};P[5]=nb[t];if(dentro){P[0]*=.50f;P[1]*=.46f;P[2]*=.55f;}}
       auto Qn=[](f v){return roundf(v*2.5f)/2.5f;};P[3]=Qn(P[3]);P[4]=Qn(P[4]);f m=P[3]*P[3]+P[4]*P[4];if(m>.98f){m=.98f/sqrtf(m);P[3]*=m;P[4]*=m;}}
     px=o;
   }
-  for(int i=0;i<W*H;i++){auto&P=px[i];if(P[7]==0)continue;unsigned char*q=&I.d[i*9];auto B=[](f v){return(unsigned char)lrintf(cl(v)*255);};
+  I.mid=mid;for(int i=0;i<W*H;i++){auto&P=px[i];if(P[7]==0)continue;unsigned char*q=&I.d[i*9];auto B=[](f v){return(unsigned char)lrintf(cl(v)*255);};
     q[0]=B(P[0]);q[1]=B(P[1]);q[2]=B(P[2]);q[3]=B(P[3]*.5f+.5f);q[4]=B(P[4]*.5f+.5f);q[5]=B(P[5]);q[6]=B(P[6]);q[7]=255-40*(int)lrintf(P[7]-1);q[8]=(unsigned char)lrintf(cl(P[8],0,255));}
   return I;
 }
