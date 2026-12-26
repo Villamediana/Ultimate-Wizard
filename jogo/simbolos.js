@@ -25,7 +25,10 @@ const S=[
  {n:'Escudo de água',f:[[[0,0],...circ(.5,.55,.5,Math.PI,0,14),[1,0]]]},
  {n:'Escudo de vento',f:[[[0,.9],...circ(.5,.38,.34,2.2,7.4,24),[1,.9]]]},
  {n:'Punho de pedra',f:[[...circ(.35,.26,.26,-2.4,1.57,12),...circ(.35,.74,.26,-1.57,2.4,12)]]},
-].map((s,i)=>({...s,i,el:i&3,tipo:i>>2}));
+ // os dois que só existem nas bibliotecas escondidas: não têm elemento, nível nem mistura
+ {n:'Ampulheta',f:[[[0,.5],[1,.5],[.6,.1],[1,.5],[.6,.9]]]},
+ {n:'Reflexo',f:[[[0,0],[1,1],[1,0],[0,1]]]},
+].map((s,i)=>({...s,i,el:i>15?4:i&3,tipo:i>15?5:i>>2}));
 const NP=36,comp=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l;};
 function divide(p,n=NP){const L=comp(p)/(n-1),r=[p[0].slice(0,2)];if(!(L>0))return Array.from({length:n},()=>p[0].slice(0,2));let d=0,a=p[0];for(let i=1;i<p.length;i++){let b=p[i],q=Math.hypot(b[0]-a[0],b[1]-a[1]);while(d+q>=L-1e-9&&r.length<n){const u=(L-d)/q;a=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];r.push(a);q=Math.hypot(b[0]-a[0],b[1]-a[1]);d=0;if(q<1e-9)break;}d+=q;a=b;}while(r.length<n)r.push(p[p.length-1].slice(0,2));return r;}
 const caixa=p=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [x,y] of p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}return[a,b,c-a,d-b];};

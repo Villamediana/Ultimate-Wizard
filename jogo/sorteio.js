@@ -9,11 +9,11 @@ const VIZ=[['N',0,-1],['S',0,1],['O',-1,0],['L',1,0]],OP={N:'S',S:'N',L:'O',O:'L
 // quem entra por onde e para onde o trecho leva. aberto = um mapa só, sem paredes
 const TRECHOS={
   f1a:{and:0,n:5,ent:'S',sai:'N',de:'f1_corredor',para:'f1_guarda'},f1b:{and:0,n:7,ent:'O',sai:'L',de:'f1_fogo',para:'f1_deposito'},
-  f2a:{and:1,n:8,ent:'S',sai:'N',de:'f2_canal',para:'f2_ponte'},f2b:{and:1,n:7,ent:'O',sai:'L',de:'f2_fogo',para:'f2_poco'},
+  f2a:{and:1,bib:1,n:9,ent:'S',sai:'N',de:'f2_canal',para:'f2_ponte'},f2b:{and:1,n:7,ent:'O',sai:'L',de:'f2_fogo',para:'f2_poco'},
   f3c:{and:2,aberto:1,tema:5,ent:'S',sai:'N',de:'f3_ceu',para:'f3_fornos'},
-  f3a:{and:2,n:8,ent:'S',sai:'N',de:'f3_fornos',para:'f3_muro'},f3b:{and:2,n:7,ent:'O',sai:'L',de:'f3_fogo',para:'f3_arsenal'},
+  f3a:{and:2,bib:1,n:9,ent:'S',sai:'N',de:'f3_fornos',para:'f3_muro'},f3b:{and:2,bib:1,n:8,ent:'O',sai:'L',de:'f3_fogo',para:'f3_arsenal'},
   v4a:{and:3,aberto:1,tema:6,ent:'L',sai:'O',de:'v4_vila',para:'v4_colina'},v4b:{and:3,aberto:1,tema:7,ent:'O',sai:'L',de:'v4_vila',para:'v4_lago'},v4c:{and:3,aberto:1,tema:8,ent:'S',sai:'N',de:'v4_vila',para:'f4_estantes'},
-  f4a:{and:4,tema:3,n:8,ent:'S',sai:'N',de:'f4_estantes',para:'f4_leitura'},f4b:{and:4,tema:3,n:8,ent:'L',sai:'O',de:'f4_fogo',para:'f4_tumbas'},
+  f4a:{and:4,bib:1,tema:3,n:9,ent:'S',sai:'N',de:'f4_estantes',para:'f4_leitura'},f4b:{and:4,bib:1,tema:3,n:9,ent:'L',sai:'O',de:'f4_fogo',para:'f4_tumbas'},
   f5a:{and:5,aberto:1,tema:9,ent:'S',sai:'N',de:'f5_ilhas',para:'f5_escada'}};
 // [tipo, elemento de que é feito (-1 nenhum)]
 const BANDO=[
@@ -38,19 +38,21 @@ function trecho(id,sem){const T=TRECHOS[id],r=semente(sem),tema=T.tema??T.and,ch
     const cam=new Set();for(let c=sai;c>=0;c=vem[c])cam.add(c);S.forEach((s,i)=>{s.id='t:'+id+':'+i;s.prof=dist[i];s.papel=i===0?'entrada':i===sai?'elite':!cam.has(i)&&Object.keys(s.portas).length===1?'ponta':'luta';});
     const mistura=l=>{for(let i=l.length;i-->1;){const j=(r()*(i+1))|0;[l[i],l[j]]=[l[j],l[i]];}return l;};
     const m1=r()<.42;mistura(S.filter(s=>s.papel==='ponta')).forEach((s,i)=>{s.papel=['tesouro','santuario',!m1&&r()<.6?'enigma':'tesouro','tesouro'][i%4];if(!T.and&&s.papel==='enigma')s.papel='tesouro';});
+    // a biblioteca é sempre um beco sem saída fora do caminho, o mais longe que der
+    if(T.bib){const c=S.filter((s,i)=>!cam.has(i)&&Object.keys(s.portas).length===1).sort((a,b)=>b.prof-a.prof);if(c.length<2)continue;c[0].papel='biblioteca';}
     const meio=mistura(S.filter(s=>s.papel==='luta')),PAP=['bilhete',r()<.5?'armadilha':'enigma','emboscada','luta','armadilha'];meio.forEach((s,i)=>{if(i<PAP.length&&(i||meio.length>1))s.papel=PAP[i];if(!T.and&&s.papel==='enigma')s.papel='luta';}); // enigma pede dois elementos: com um só, as três pedras seriam iguais
     if(!S.some(s=>s.papel==='bilhete')&&meio[0])meio[0].papel='bilhete';
     const seg=mistura(S.filter(s=>['luta','emboscada','bilhete','elite'].includes(s.papel)))[0];if(seg)seg.segredo=1;
     let falha=0;S.forEach((s,i)=>{s.lig={};for(const d in s.portas)s.lig[d]='t:'+id+':'+s.portas[d];if(i===0)s.lig[T.ent]=T.de;if(i===sai)s.lig[T.sai]=T.para;const p=planta(semente((r()*1e9)|0),tema,Object.keys(s.lig),s.papel,s.segredo);if(!p){falha=1;return;}s.plano=p;
-      const B=BANDO[T.and],n={entrada:1+(r()*2|0),luta:3+(r()*2|0),elite:5,tesouro:3,armadilha:2,emboscada:4,enigma:0,bilhete:0,santuario:0}[s.papel]+((p.length>14?1:0)-(T.and===2?1:0))*(['luta','elite','emboscada'].includes(s.papel)?1:0);s.inim=[];const pes={},teto=T.and?T.and>3?3:2:s.papel==='elite'?0:1;for(let k=0;k<n;k++){let b=B[(r()*B.length)|0];for(let q=0;q<12&&['armadura','golem','invocador','cavaleiro','bruto','xama','assassino'].includes(b[0])&&(pes.t||0)>=teto;q++)b=B[(r()*B.length)|0];if(['armadura','golem','invocador','cavaleiro','bruto','xama','assassino'].includes(b[0]))pes.t=(pes.t||0)+1;if(b[0]==='golem'&&s.papel==='entrada')continue;s.inim.push([b[0],String(3+k%4),b[1]]);if(b[0]==='morcego')s.inim.push(['morcego',String(3+k%4),b[1]]);}
+      const B=BANDO[T.and],n={entrada:1+(r()*2|0),luta:3+(r()*2|0),elite:5,tesouro:3,armadilha:2,emboscada:4,enigma:0,bilhete:0,santuario:0,biblioteca:3}[s.papel]+((p.length>14?1:0)-(T.and===2?1:0))*(['luta','elite','emboscada'].includes(s.papel)?1:0);s.inim=[];const pes={},teto=T.and?T.and>3?3:2:s.papel==='elite'?0:1;for(let k=0;k<n;k++){let b=B[(r()*B.length)|0];for(let q=0;q<12&&['armadura','golem','invocador','cavaleiro','bruto','xama','assassino'].includes(b[0])&&(pes.t||0)>=teto;q++)b=B[(r()*B.length)|0];if(['armadura','golem','invocador','cavaleiro','bruto','xama','assassino'].includes(b[0]))pes.t=(pes.t||0)+1;if(b[0]==='golem'&&s.papel==='entrada')continue;s.inim.push([b[0],String(3+k%4),b[1]]);if(b[0]==='morcego')s.inim.push(['morcego',String(3+k%4),b[1]]);}
       if(s.papel==='elite'){const c=[['armadura','sombra'],['golem','armadura'],['cavaleiro','bruto'],['bruto','golem'],['assassino','cavaleiro'],['bruto','cavaleiro']][T.and];s.inim[0]=[c[r()<.6?0:1],'3',(r()*4)|0,1];}s.tema=tema;});
     if(falha)continue;return{id,salas:S,entrada:0,saida:sai,bilhete:(r()*4)|0,...T,tema};}
   throw new Error('trecho '+id);}
 // ---------- planta de uma sala ----------
-const FORMAS={entrada:['ret','oct','cruz'],luta:['ret','oct','cruz','duplo','anel','caverna','salao','corredor','labirinto'],elite:['salao','anel','oct','cruz'],tesouro:['ret','oct','caverna','ilhas'],bilhete:['ret','oct','pequena'],armadilha:['corredor','ret','duplo'],emboscada:['salao','oct','caverna'],enigma:['ret','oct','ilhas'],santuario:['pequena']};
+const FORMAS={entrada:['ret','oct','cruz'],luta:['ret','oct','cruz','duplo','anel','caverna','salao','corredor','labirinto'],elite:['salao','anel','oct','cruz'],tesouro:['ret','oct','caverna','ilhas'],bilhete:['ret','oct','pequena'],armadilha:['corredor','ret','duplo'],emboscada:['salao','oct','caverna'],enigma:['ret','oct','ilhas'],santuario:['pequena'],biblioteca:['ret']};
 function planta(r,tema,portas,papel,segredo){for(let t=0;t<70;t++){const g=tenta(r,tema,portas,papel,t>55?'ret':null,segredo&&t<45);if(g)return g;}return null;}
 function tenta(r,tema,portas,papel,forca,segredo){const ri=n=>(r()*n)|0,de=l=>l[ri(l.length)],lat=portas.includes('O')||portas.includes('L'),ver=portas.includes('N')||portas.includes('S');let fo=forca||de(FORMAS[papel]||['ret']);if(fo==='ilhas'&&tema!==1&&r()<.6)fo='oct';
-  let W,H;if(fo==='pequena'){W=9;H=8+ri(2);}else if(fo==='salao'){W=17+2*ri(3);H=14+ri(4);}else if(fo==='corredor'){if(lat&&(!ver||r()<.5)){W=19+2*ri(2);H=9+ri(2);}else{W=9+2*ri(2);H=16+ri(4);}}else if(fo==='caverna'){W=15+2*ri(3);H=13+ri(4);}else if(fo==='labirinto'){W=15+2*ri(2);H=13+2*ri(2);}else{W=11+2*ri(4);H=10+ri(6);}
+  let W,H;if(papel==='biblioteca'){W=13;H=10+ri(2);}else if(fo==='pequena'){W=9;H=8+ri(2);}else if(fo==='salao'){W=17+2*ri(3);H=14+ri(4);}else if(fo==='corredor'){if(lat&&(!ver||r()<.5)){W=19+2*ri(2);H=9+ri(2);}else{W=9+2*ri(2);H=16+ri(4);}}else if(fo==='caverna'){W=15+2*ri(3);H=13+ri(4);}else if(fo==='labirinto'){W=15+2*ri(2);H=13+2*ri(2);}else{W=11+2*ri(4);H=10+ri(6);}
   const cx=W>>1,cy=H>>1,g=[];for(let y=0;y<H;y++)g.push([...'#'.repeat(W)]);const den=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1,abre=(x0,y0,x1,y1,c='.')=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(den(x,y))g[y][x]=c;},poe=(x,y,c)=>{if(den(x,y)&&g[y][x]==='.')g[y][x]=c;},sim=(x,y,c)=>{poe(x,y,c);if(W-1-x!==x)poe(W-1-x,y,c);};
   // 1. contorno
   if(fo==='cruz'){const a=Math.max(2,(W>>2)),b=Math.max(2,(H>>2));abre(cx-a-1,1,cx+a+1,H-2);abre(1,cy-b,W-2,cy+b);}
@@ -62,7 +64,7 @@ function tenta(r,tema,portas,papel,forca,segredo){const ri=n=>(r()*n)|0,de=l=>l[
     if(fo==='ilhas'){abre(2,2,W-3,H-3,'~');abre(cx-1,cy-1,cx+1,cy+1);const l=de([0,1]);if(l||!lat){abre(cx,1,cx,H-2,'=');}else abre(1,cy,W-2,cy,'=');for(let k=0;k<3;k++){const x=2+ri(W-4),y=2+ri(H-4);abre(x,y,x+1,y+1);}abre(cx-1,cy-1,cx+1,cy+1);}
     if(fo==='salao'){const px=W>19?4:3;for(let y=3;y<H-3;y+=4)for(let x=px;x<cx-1;x+=4)sim(x,y,'P');}
     if(fo==='corredor'&&papel!=='armadilha'){if(W>H)for(let x=4;x<W-4;x+=5){poe(x,2+ri(2),'P');poe(x+2,H-3-ri(2),'P');}else for(let y=4;y<H-4;y+=4)sim(2,y,'P');}
-    if(fo==='ret'&&papel!=='armadilha'&&papel!=='enigma'){const mo=de([['colunas','colunas','bloco','livre'],['lago','colunas','margens','livre'],['colunas','lago','bloco','fornos'],['estantes','estantes','colunas','tumulos'],['colunas','livre']][tema]||['colunas']);
+    if(fo==='ret'&&papel!=='armadilha'&&papel!=='enigma'){const mo=papel==='biblioteca'?'estantes':de([['colunas','colunas','bloco','livre'],['lago','colunas','margens','livre'],['colunas','lago','bloco','fornos'],['estantes','estantes','colunas','tumulos'],['colunas','livre']][tema]||['colunas']);
       if(mo==='colunas'){const dx=W>12?3:2;for(const y of H>12?[3,cy,H-4]:[3,H-4])sim(cx-dx,y,'P');}if(mo==='bloco')abre(cx-1,cy-1,cx+1,cy,'#');if(mo==='lago'){const a=W>12?2:1;abre(cx-a,cy-1,cx+a,cy+1,'~');}if(mo==='margens')for(let y=2;y<H-2;y++)if(Math.abs(y-cy)>1||!lat)sim(1,y,'~');if(mo==='fornos'){sim(2,1,'H');sim(3,1,'H');}if(mo==='estantes')for(let y=3;y<H-2;y+=3)for(let x=2;x<cx-1;x++)sim(x,y,'k');if(mo==='tumulos')for(let y=3;y<H-2;y+=3)sim(3,y,'l');}}
   // 2. portas de três quadrados, sempre com caminho limpo até o miolo
   const alvo=(x,y)=>'#~kPlH'.includes(g[y]&&g[y][x]);
@@ -81,6 +83,7 @@ function tenta(r,tema,portas,papel,forca,segredo){const ri=n=>(r()*n)|0,de=l=>l[
   const livre=(x,y)=>g[y]&&g[y][x]==='.'&&!perto(x,y-off,5);
   if(papel==='armadilha'){const v=W>Hh;if(v){for(let x=5;x<W-5;x+=4)for(let y=1+off;y<Hh-1;y++)if(g[y][x]==='.')g[y][x]='^';}else for(let y=5+off;y<Hh-4;y+=4)for(let x=1;x<W-1;x++)if(g[y][x]==='.')g[y][x]='^';for(let k=0,q=0;k<40&&q<(v?3:2);k++){const x=2+ri(W-4);if(Math.abs(x-cx)>1&&g[off][x]==='#'&&g[off+1]&&g[off+1][x]==='.'){g[off][x]='g';q++;}}}
   if(papel==='enigma'){const l=fo==='ilhas'?[[2,2+off],[W-3,2+off],[cx-2,Hh-3]]:[[cx-3,cy-1+off],[cx+3,cy-1+off],[cx,cy+2+off]];for(const [x,y] of l){if(!g[y]||!'.~'.includes(g[y][x]))return null;g[y][x]='p';}const y=cy-2+off;if(!g[y]||g[y][cx]!=='.')return null;g[y][cx]='C';}
+  if(papel==='biblioteca'){const y=cy+off;if(!g[y]||g[y][cx]!=='.')return null;g[y][cx]='7';for(let x=2;x<W-2;x++)if(g[1+off]&&g[1+off][x]==='.'&&g[off][x]==='#'&&!perto(x,1,3))g[1+off][x]='k';}
   if(papel==='santuario'){if(!g[cy+off]||g[cy+off][cx]!=='.')return null;g[cy+off][cx]='F';}
   // 6. móveis e enfeites
   const pa=(x,y)=>[[0,-1],[-1,0],[1,0]].some(([a,b])=>g[y+b]&&g[y+b][x+a]==='#'),duro=[['c','b','c','J','u','j','t'],['b','c','J','x','t'],['c','b','e','i','J','t'],['k','x','t','G','Q','J'],['Q','x','J']][tema]||['J'],mole=[['s','s','o'],['m','m','o','h'],['r','o'],['o','s','h'],['o']][tema]||['s'];let nb=0,yb=-9;

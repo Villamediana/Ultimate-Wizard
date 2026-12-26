@@ -71,6 +71,7 @@ inline void human(Scene&S,V pos,f yaw,const Pose&P,const Look&L){
     S.open();S.con(Hd({-.05f*R,R*.52f,0}),R*.05f,R*1.75f,R*1.6f,L.hatM,R*.05f,.02f,Wh);S.cap(Hd({-.05f*R,R*.7f,0}),Hd({-.25f*R,R*1.7f,0}),R*.92f,R*.55f,L.hatM,.03f);S.cap(Hd({-.25f*R,R*1.7f,0}),Hd({-.85f*R,R*2.5f,0}),R*.55f,R*.26f,L.hatM,.03f);S.cap(Hd({-.85f*R,R*2.5f,0}),Hd({-1.6f*R,R*2.55f,0}),R*.26f,R*.07f,L.hatM,.02f);
     if(L.trim){S.open();S.con(Hd({-.07f*R,R*.80f,0}),R*.13f,R*.97f,R*.94f,L.trim,R*.03f,0,Wh);}}
   if(L.hatT==2){S.open();S.con(Hd({0,R*.5f,0}),R*.05f,R*1.7f,R*1.55f,L.hatM,R*.06f,.02f,Wh);S.ell(Hd({0,R*.62f,0}),{R*.88f,R*.62f,R*.86f},L.hatM,.02f,Wh);}
+  if(L.hatT==6){S.open();S.con(Hd({0,R*.56f,0}),R*.05f,R*1.30f,R*1.22f,L.hatM,R*.05f,.02f,Wh);S.ell(Hd({-.04f*R,R*.86f,0}),{R*.82f,R*.52f,R*.74f},L.hatM,.02f,Wh);if(L.trim){S.open();S.con(Hd({-.04f*R,R*.70f,0}),R*.10f,R*.86f,R*.84f,L.trim,R*.02f,0,Wh);}} // chapéu de feltro
   if(L.hatT==3){S.open();S.ell(Hd({-.1f*R,R*.42f,0}),{R*1.02f,R*.78f,R*.98f},L.hatM,.02f,Wh);S.sph(Hd({-.6f*R,R*.8f,.2f*R}),R*.5f,L.hatM,.05f);}
   if(L.hatT==4){S.open();S.ell(Hd({-.16f*R,R*.12f,0}),{R*1.08f,R*1.1f,R*1.08f},L.hatM,.03f,Wh);S.cap(Hd({-.4f*R,-R*.7f,0}),Hd({-.75f*R,-R*1.5f,0}),R*.7f,R*.2f,L.hatM,.04f);Pr&p=S.sph(Hd({R*.95f,-R*.12f,0}),R*.82f,L.hatM,.02f);p.sub=true;}
   if(L.hatT==5||L.hatT==8){ // capuz (8 = com chifres/coroa de ossos)

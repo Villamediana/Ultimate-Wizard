@@ -5,3 +5,5 @@ arte/cenarios
 __pycache__/
 dist/
 arte/casal
+arte/pares
+arte/prologo
