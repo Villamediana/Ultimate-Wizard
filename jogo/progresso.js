@@ -2,7 +2,8 @@
 (function(raiz){
 'use strict';
 const N=typeof require!=='undefined'&&typeof module!=='undefined'?require('./nucleo.js'):raiz.Nucleo;
-const MAX=40,precisa=n=>10+2*n,PISOS=[0,3,7,11,15,20,26,33,40];     // pisos: chegou aqui, não cai mais abaixo
+// a curva acompanha a história: perto de 5 no primeiro guardião, 9 na cisterna, 13 na forja, 17 no lago e 22 no trono
+const MAX=40,precisa=n=>Math.round(14+4*n+.1*n*n),PISOS=[0,3,7,11,15,20,26,33,40];     // pisos: chegou aqui, não cai mais abaixo
 const piso=n=>{let p=0;for(const x of PISOS)if(n>=x)p=x;return p;};
 // corpo: os cinco primeiros pontos melhoram um número aos poucos; do sexto em diante é a fase 2, que faz outra coisa
 // n nomes, x o que faz em cada fase, lv o que cada ponto da fase 2 dá, f o ganho da fase 1
@@ -13,7 +14,7 @@ const F1=5,HAB=[
  {id:'punho',ic:'soco',n:['Mão firme','Golpe certeiro'],x:['+2% de dano por ponto','Depois de alguns acertos, o próximo vai em dobro'],lv:['A cada 8','A cada 7','A cada 6','A cada 5','A cada 4'],f:(t,r)=>t.dano*=1+.02*r},
  {id:'calo',ic:'escudo',n:['Calo','Espinhos'],x:['Sofre menos dano','Quem bate de perto também se machuca'],lv:['Devolve 20%','Devolve 30%','Devolve 40%','Devolve 50%','Devolve 60%'],f:(t,r)=>t.res*=1-.02*r},
  {id:'passo',ic:'bota',n:['Pé leve','Disparada'],x:['Anda mais rápido','Correndo sem parar, atropela os inimigos'],lv:['Dano 8','Dano 12','Dano 16','Dano 20','Dano 24'],f:(t,r)=>t.vel*=1+.02*r},
- {id:'salto',ic:'esquiva',n:['Salto alto','Passo fantasma'],x:['Esquiva mais longe','Dá para esquivar duas vezes seguidas'],lv:['Duas vezes','2ª por 2/3','2ª por 1/3','2ª é grátis','E atordoa'],f:(t,r)=>t.esq*=1+.035*r}
+ {id:'salto',ic:'esquiva',n:['Salto alto','Passo fantasma'],x:['Esquiva mais longe','Dá para esquivar duas vezes seguidas'],lv:['Duas vezes','Gasta menos','Quase nada','De graça','E atordoa'],f:(t,r)=>t.esq*=1+.035*r}
 ].map(h=>({...h,max:F1+h.lv.length}));
 // a fase 2 de cada uma, de 0 (fechada) a 5
 const corpo=s=>{const c={};for(const h of HAB){const r=(s.hab[h.id]||0)-F1;if(r>0)c[h.id]=Math.min(5,r);}return c;};
@@ -35,7 +36,7 @@ function perde(s,n){let cai=0;const min=piso(s.nivel);while(n>0){if(s.ped>=n){s.
 const PESO=[.80,1,.95,.86];                     // rival só de fogo ou só de terra pega mais leve
 const forca=n=>.42+.075*n;                       // quanto o golpe de um rival de perícia n machuca
 // criaturas por andar: vida, dor e quantas atacam ao mesmo tempo (as outras cercam e esperam a vez)
-const FORCA=[.85,1.02,1.20,1.55,1.85,2.2],DOR=[.58,.66,.70,.86,.94,1.12],JUNTOS=[1,2,2,2,3,3];
+const FORCA=[.85,.94,1.06,1.42,1.80,2.2],DOR=[.58,.56,.60,.80,.94,1.12],JUNTOS=[1,2,2,2,3,3];
 const queda=s=>3+(s.nivel>>1);
 const api={FORCA,DOR,JUNTOS,PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,corpo,gasta,F1,NIVEL,passos,pedeMag,pedeHab,sobeMag,ganha,perde,queda};
 if(typeof module!=='undefined')module.exports=api;raiz.Progresso=api;

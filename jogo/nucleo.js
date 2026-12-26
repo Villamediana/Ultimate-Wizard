@@ -399,7 +399,8 @@ class Luta{
     let o=(y/Q|0)*w+(x/Q|0);if(!pode(o)){let b=99;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const c=((y/Q|0)+j)*w+(x/Q|0)+i;if(c>=0&&c<w*h&&i*i+j*j<b&&pode(c)){b=i*i+j*j;o=c;}}}const q=[o];d[o]=0;for(let i=0;i<q.length;i++){const c=q[i],X=c%w;for(const [n,ok] of [[c-1,X>0],[c+1,X<w-1],[c-w,c>=w],[c+w,c<w*(h-1)]])if(ok&&d[n]<0&&pode(n)){d[n]=d[c]+1;q.push(n);}}return{d,w,h};}
   // dá para ir em linha reta? com folga f, sobra espaço para o desvio das 16 direções
   reto(m,dx,dy,f=0){const n=Math.max(1,Math.ceil(Math.sqrt(dx*dx+dy*dy)/1.5));for(let k=1;k<=n;k++){const x=m.x+dx*k/n,y=m.y+dy*k/n;if(!this.livre(x,y,m)||f&&k<n&&!(this.livre(x-f,y,m)&&this.livre(x+f,y,m)&&this.livre(x,y-f,m)&&this.livre(x,y+f,m)))return false;}return true;}
-  ve(a,b){return this.linha(a.x,a.y,b.x,b.y);}
+  // colados um no outro sempre se veem, mesmo com a quina de um cristal no meio
+  ve(a,b){const x=a.x-b.x,y=a.y-b.y;return x*x+y*y<64||this.linha(a.x,a.y,b.x,b.y);}
   linha(x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,l=Math.sqrt(dx*dx+dy*dy),n=Math.max(1,Math.ceil(l/1.4)),s=this.f.sol,W=this.W;for(let k=1;k<n;k++){const c=((y0+dy*k/n)|0)*W+((x0+dx*k/n)|0);if(s[c])return false;}return true;}
   // para onde ir agora: o ponto mais adiante do caminho que dá para alcançar em linha reta
   rumo(m,x,y){const Q=4,C=2.5;if(this.reto(m,x-m.x,y-m.y,1.2))return[x-m.x,y-m.y];const cx=x/Q|0,cy=y/Q|0,na=m.voa||TIPOS[m.tipo].nada?1:0,rs=this.rt||(this.rt=[null,null]);if(!rs[na]||rs[na].t+12<this.t||rs[na].x!==cx||rs[na].y!==cy)rs[na]={...this.rota(x,y,na),t:this.t,x:cx,y:cy};

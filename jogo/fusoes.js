@@ -102,7 +102,7 @@ def(10,12,'Cerca elétrica','Segura fogo e fulmina quem chega perto',(L,m,i,dx,d
 def(11,12,'Casca de vulcão','Rocha por dentro, fogo por fora. Explode no fim',(L,m,i,dx,dy,k)=>{casca(L,m,3,{fim:1,el:F,esp:1});esc(L,m,F,{nova:1,k,n:3});});
 // ---------- escudo de água com tudo
 def(0,13,'Bafo quente','Cada golpe segurado vira um esguicho fervente',(L,m,i,dx,dy,k)=>esc(L,m,A,{rev:'geiser',k,n:5}));
-def(1,13,'Espelho d\u2019água','Tudo o que atirarem volta para quem atirou',(L,m,i,dx,dy,k)=>{esc(L,m,A,{ref:1,k,n:6});m.espelho=330;});
+def(1,13,'Espelho d\'água','Tudo o que atirarem volta para quem atirou',(L,m,i,dx,dy,k)=>{esc(L,m,A,{ref:1,k,n:6});m.espelho=330;});
 def(2,13,'Escudo de gelo','Quem bater congela na hora',(L,m,i,dx,dy,k)=>esc(L,m,A,{b:V,gela:1,k}));
 def(3,13,'Barro','O barro gruda quem encostar',(L,m,i,dx,dy,k)=>{esc(L,m,A,{b:T,gruda:1,k,n:4});chao(L,m,L.f.lama,18,.9);});
 def(4,13,'Eclipse','Água por dentro, fogo por fora',(L,m,i,dx,dy,k)=>{esc(L,m,A,{k});L.aura(m,{el:F,r:19,t:330,d:3.6*k});});
@@ -119,7 +119,7 @@ def(1,14,'Neblina','Ninguém mais sabe onde você está',(L,m,i,dx,dy,k)=>{esc(L
 def(2,14,'Passarinheiro','Cada golpe segurado vira uma andorinha que caça',(L,m,i,dx,dy,k)=>esc(L,m,V,{rev:2,k,n:7}));
 def(3,14,'Chuva de cacos','As pedras param no ar e voltam',(L,m,i,dx,dy,k)=>esc(L,m,V,{rev:3,b:T,k,n:5}));
 def(4,14,'Cata-vento','Duas rodas de fogo ficam presas em você',(L,m,i,dx,dy,k)=>{esc(L,m,V,{k});for(const s of [-1,1]){const w={x:m.x+s*16,y:m.y,el:F,s,r:.8,d:.9*k,vida:240,nv:3};giro(L,m,w);const g=L.vort[L.vort.length-1];for(let q=1;q<120;q++)depois(L,q*2,()=>{if(g&&L.vivo(m)){const a=(q*3+(s>0?0:32))&63;g.x=m.x+DX[a]*20;g.y=m.y+DY[a]*17;}});}});
-def(5,14,'Tromba d\u2019água','Um tornado de água com você no meio',(L,m,i,dx,dy,k)=>{esc(L,m,V,{b:A,k});giro(L,m,{x:m.x,y:m.y,el:A,r:1.7,d:1.2*k,p:.6,vida:170,nv:4});});
+def(5,14,'Tromba d\'água','Um tornado de água com você no meio',(L,m,i,dx,dy,k)=>{esc(L,m,V,{b:A,k});giro(L,m,{x:m.x,y:m.y,el:A,r:1.7,d:1.2*k,p:.6,vida:170,nv:4});});
 def(6,14,'Planar','Seus pés saem do chão: lava, lama e espinho não pegam',(L,m,i,dx,dy,k)=>{esc(L,m,V,{vel:1,k,t:420});m.voo=420;});
 def(7,14,'Pedras suspensas','Pedras flutuando param os golpes por você',(L,m,i,dx,dy,k)=>{esc(L,m,V,{k});L.orbita(m,{n:7,el:T,r:15,t:330,d:4*k});});
 def(8,14,'Cauda de cometa','Você corre e deixa fogo para trás',(L,m,i,dx,dy,k)=>{esc(L,m,V,{vel:1,k});m.rastro=300;});
