@@ -7,7 +7,7 @@ const oito=[...Array(41)].map((_,i)=>{const a=i/40*TAU;return[.5+Math.sin(a)*.5,
 const espiral=(n,s)=>[...Array(61)].map((_,i)=>{const u=i/60,a=u*TAU*n-1.57;return[.5+Math.cos(a)*s*(.07+.43*u),.5+Math.sin(a)*(.07+.43*u)];});
 const esse=[...circ(.5,.27,.25,-.5,-Math.PI*1.5,16),...circ(.5,.77,.25,-Math.PI/2,Math.PI*.85,16)];
 const estrela=[...Array(6)].map((_,i)=>{const a=Math.PI*.7+i*TAU*2/5;return[.5+Math.cos(a)*.5,.5+Math.sin(a)*.5];});
-// número = elemento + 4 × tipo (0 lança e jato, 1 gira, 2 especial). f = formas aceitas; a 1ª é a que se ensina
+// número = elemento + 4 × tipo (0 lança e jato, 1 gira, 2 especial, 3 escudo; o 15 é o punho). f = formas aceitas; a 1ª é a que se ensina
 const S=[
  {n:'Chama',f:[[[0,1],[.5,0],[1,1]]]},
  {n:'Jorro',f:[onda(1,1,.2),onda(1,-1,.2),onda(1.5,1,.16),onda(1.5,-1,.16)],chato:1},
@@ -21,6 +21,10 @@ const S=[
  {n:'Cura',f:[esse]},
  {n:'Raio',f:[[[0,0],[1,0],[0,1],[1,1]],[[.65,0],[.1,.55],[.9,.45],[.35,1]]]},
  {n:'Casca de pedra',f:[[[0,1],[0,0],[1,0],[1,1]]]},
+ {n:'Escudo de fogo',f:[[[.5,0],[1,1],[0,1],[.5,0]]],gira:1},
+ {n:'Escudo de água',f:[[[0,0],...circ(.5,.55,.5,Math.PI,0,14),[1,0]]]},
+ {n:'Escudo de vento',f:[[[0,.9],...circ(.5,.38,.34,2.2,7.4,24),[1,.9]]]},
+ {n:'Punho de pedra',f:[[...circ(.35,.26,.26,-2.4,1.57,12),...circ(.35,.74,.26,-1.57,2.4,12)]]},
 ].map((s,i)=>({...s,i,el:i&3,tipo:i>>2}));
 const NP=36,comp=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l;};
 function divide(p,n=NP){const L=comp(p)/(n-1),r=[p[0].slice(0,2)];if(!(L>0))return Array.from({length:n},()=>p[0].slice(0,2));let d=0,a=p[0];for(let i=1;i<p.length;i++){let b=p[i],q=Math.hypot(b[0]-a[0],b[1]-a[1]);while(d+q>=L-1e-9&&r.length<n){const u=(L-d)/q;a=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];r.push(a);q=Math.hypot(b[0]-a[0],b[1]-a[1]);d=0;if(q<1e-9)break;}d+=q;a=b;}while(r.length<n)r.push(p[p.length-1].slice(0,2));return r;}
