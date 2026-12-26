@@ -86,6 +86,8 @@ function tenta(r,tema,portas,papel,forca,segredo){const ri=n=>(r()*n)|0,de=l=>l[
   const pa=(x,y)=>[[0,-1],[-1,0],[1,0]].some(([a,b])=>g[y+b]&&g[y+b][x+a]==='#'),duro=[['c','b','c','J','u','j','t'],['b','c','J','x','t'],['c','b','e','i','J','t'],['k','x','t','G','Q','J'],['Q','x','J']][tema]||['J'],mole=[['s','s','o'],['m','m','o','h'],['r','o'],['o','s','h'],['o']][tema]||['s'];let nb=0,yb=-9;
   for(let y=1;y<Hh-1;y++)for(let x=1;x<=cx;x++){const X=W-1-x;if(g[y][x]!=='.'||perto(x,y-off,4))continue;const esp=g[y][X]==='.'&&!perto(X,y-off,4);if(pa(x,y)&&(g[y][x-1]==='#'||g[y-1][x]==='#')&&nb<3&&y-yb>3&&r()<.20){g[y][x]='B';if(esp)g[y][X]='B';nb++;yb=y;continue;}
     const canto=(g[y][x-1]==='#'||g[y][x+1]==='#')&&(g[y-1][x]==='#'||g[y+1]&&g[y+1][x]==='#');if(canto&&r()<.62){let c=de(duro);if((c==='u'||c==='i'||c==='G'||c==='Q')&&r()<.4)c='J';g[y][x]=c;if(esp&&r()<.6)g[y][X]=de(duro.filter(c=>c!=='u'));}else if(r()<.05)g[y][x]=de(mole);else if(pa(x,y)&&r()<.05)g[y][x]=de(['J','c','b']);}
+  // encostado na parede do fundo mora o que dá cara ao lugar: estantes na biblioteca, bigornas na forja, grades nas celas
+  const fila=[['j',.16],['J',.10],['i',.12],['k',.62],['Q',.08]][tema];if(fila&&papel!=='armadilha')for(let y=1;y<Hh-2;y++)for(let x=1;x<W-1;x++)if(g[y][x]==='.'&&g[y-1][x]==='#'&&g[y+1][x]==='.'&&!perto(x,y-off,4)&&r()<fila[1]&&(tema===3||'#.'.includes(g[y][x-1])))g[y][x]=fila[0];
   if(!nb&&papel!=='armadilha'){for(let y=2;y<Hh-2&&!nb;y++)for(const x of [1,W-2])if(g[y][x]==='.'&&!perto(x,y-off,3)){g[y][x]='B';nb++;}}
   // pólvora perto do miolo, onde vai ter briga
   if(['luta','elite','emboscada'].includes(papel)&&r()<.6)for(let k=0,q=0;k<30&&q<1+ri(2);k++){const x=2+ri(W-4),y=2+off+ri(Hh-off-4);if(livre(x,y)){g[y][x]='e';q++;}}

@@ -15,6 +15,9 @@ class App{
     try{const g=JSON.parse(localStorage[SALVO]||'null');if(g&&g.v===3)this.s={...G.novo(),...g,cfg:{...G.novo().cfg,...g.cfg}};else{const v=JSON.parse(localStorage.uw_jogo2||localStorage.uw_jogo||'null');if(v&&v.cfg)this.s.cfg={...this.s.cfg,...v.cfg};}}catch{}
     this.som?.volume(this.s.cfg.som);this.entrada();this.vai('titulo');}
   salva(){try{localStorage[SALVO]=JSON.stringify(this.s);}catch{}}
+  // depois do fim, continuar volta para a porta do trono com tudo o que já se aprendeu
+  marcaTrono(){try{localStorage.uw_trono=JSON.stringify({...this.s,sala:'f5_elias'});}catch{}}
+  antesDoFim(){let g=null;try{g=JSON.parse(localStorage.uw_trono||'null');}catch{}const s=this.s;if(!g)return;this.s={...G.novo(),...g,cfg:s.cfg,fus:{...g.fus,...s.fus},fins:{...(s.fins||{}),[s.fim]:1},fim:null,hist:1};this.salva();this.Jn=null;}
   vibra(ms){if(!this.s.cfg.vibra)return;if(window.Ponte)window.Ponte.vibra(ms);else navigator.vibrate?.(ms);}
   vai(tela,d={}){this.som?.cena(tela);this.tela=tela;this.tt=0;this.d=d;this.U.novo();this.U.aperta=null;this.arr=null;this.C.zera();this['ini_'+tela]?.(d);}
   // ---------- toque, mouse e teclado ----------
@@ -33,7 +36,7 @@ class App{
     this.C.baixa(id,x,y,this.M,e.pointerType==='mouse');}
   solta(id,x,y){this.C.solta(id);if(this.pin&&this.pin.p[id]){this.pin=null;this.arr=null;return;}const r=this.arr;if(r&&r.id===id)this.arr=null;const a=this.U.aperta;this.U.aperta=null;if(a&&this.U.acha(x,y)===a){this.som?.toca('clique');this.clica(a);}else if(r&&r.arv&&!r.andou){const z=this.longe?.34:1,wx=(x-this.W/2)/z+this.av[0]*(this.longe?0:1),wy=(y-this.meioArv())/z+(this.longe?-10:this.av[1]);if(this.longe){this.longe=0;this.av=[cl(wx,-170,170),cl(wy,-200,190)];this.sel=null;this.som?.toca('clique');return;}let b=170,s=null;for(const n of NOS){const d=(n.x-wx)**2+(n.y-wy)**2;if(d<b){b=d;s=n;}}this.sel=s;if(s)this.som?.toca('clique');}}
   clica(id){const [a,b]=String(id).split(':'),s=this.s;
-    if(a==='continua')this.vai('jogo');
+    if(a==='continua'){if(s.fim)this.antesDoFim();this.vai('jogo');}
     if(a==='nova'){if(s.hist&&!this.certeza){this.certeza=1;return;}this.certeza=0;this.s={...G.novo(),cfg:s.cfg};this.salva();this.assiste('abertura',()=>{this.s.hist=1;this.salva();this.Jn=null;this.vai('jogo');});}
     if(a==='pula')this.H_.pula();if(a==='op'){const c=this.Jn?.conv;if(c)c.resp=+b;}
     if(a==='pausa'||a==='ajustes')this.vai('pausa',{de:this.tela});if(a==='arvore'||a==='corpo')this.vai(a,{de:['arvore','corpo'].includes(this.tela)?this.d.de:this.tela});if(a==='mapa')this.vai('mapa',{de:this.tela});if(a==='mapa_')this.mapa_=+b;

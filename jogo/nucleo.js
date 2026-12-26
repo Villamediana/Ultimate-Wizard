@@ -179,7 +179,7 @@ class Luta{
     if(!ar&&m.gelo<=0){const g=.055*(m.tipo==='mago'?CORPO[m.el].p:TIPOS[m.tipo].p)*(m.esq>0?.2:1);m.vx+=U*g;m.vy+=Y*g;}
     let d=0;const lava=f.lava[c]>.2&&!ar&&!TIPOS[m.tipo].voa&&!(m.tipo==='mago'&&m.el===FOGO);
     if(this.quieto)return;const pega=(v,lim,k,dano,mk)=>{if(v<=lim)return;const a=this.afim(m,k)*(m.afe>=0?1:fr[k]);if(a<0){this.bebe(m,v*dano*-a,k,1);return;}d+=v*dano*a*meu(k);this.marcar(m,k,v*mk*meu(k));};
-    pega(F,.20,FOGO,m.time===0?.17:.32,.05);pega(A,.20,AGUA,.12,.05);pega(R,.22,AR,.10,.05);pega(T,.26,TERRA,.22,.04);
+    pega(F,.20,FOGO,m.time===0?.14:.32,.05);pega(A,.20,AGUA,.12,.05);pega(R,.22,AR,.10,.05);pega(T,.26,TERRA,.22,.04);
     if(V>.25){d+=V*.10;if(m.cego<12)m.cego=12;}if(lava){const a=this.afim(m,FOGO);if(a<0)this.bebe(m,.3,FOGO,1);else{d+=.55*a;m.queima=Math.max(m.queima,24);}}
     if(m.queima>0){m.queima--;if(this.afim(m,FOGO)<0)m.queima=0;else d+=(m.time===0?.065:.10)*this.afim(m,FOGO);if(this.t%3===0)f.sopra(m.x,m.y,3,m.vx,-.2,FOGO,.16,.1);}
     m.molhado=Math.max(0,m.molhado-.0035);m.poeira=Math.max(0,m.poeira-.0045);for(let k=0;k<4;k++)m.ac[k]*=.96;
