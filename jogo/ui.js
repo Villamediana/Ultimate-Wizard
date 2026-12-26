@@ -13,14 +13,16 @@ terra:['...........','....222....','...21112...','..2111122..','..2111223..','.2
 esquiva:['...........','......22...','..2...212..','...2..2112.','22222221112','11111111113','22222221112','...2..2112.','..2...212..','......22...','...........'],
 giro:['...22222...','..2.....2..','.2..222..2.','.2.2...2.2.','2..2.2..2.2','2..2.22.2.2','.2.2....2..','.2..2222..2','..2......2.','...222222..','...........'],
 tremor:['...........','.....2.....','..2..2..2..','..12.1.21..','...1.1.1...','...........','2222222222.','.3.2.3.2.3.','2.3.2.3.2..','...........','...........'],
-moeda:['...........','...22222...','..2111112..','.211222112.','.212111212.','.212111212.','.212111212.','.211222112.','..2111112..','...22222...','...........'],
 alma:['.....2.....','....212....','....212....','...21112...','..2110112..','.211000112.','..2110112..','...21112...','....212....','....212....','.....2.....'],
 balao:['.222222222.','21111111112','21111111112','21133133112','21133133112','21111111112','21111111112','.2221122222','...2112....','...212.....','...22......'],
 livro:['...........','.2222.2222.','21111211112','21331213312','21111211112','21331213312','21111211112','21331213312','21111211112','.2222222222','...........'],
 eng:['....222....','.22.212.22.','.211111112.','..1122211..','2212...2122','2112...2112','2212...2122','..1122211..','.211111112.','.22.212.22.','....222....'],
 pula:['...........','.2....2....','.12...12...','.112..112..','.1112.1112.','.11112.1111','.1112.1112.','.112..112..','.12...12...','.2....2....','...........'],
 olho:['...........','...........','...22222...','.222...222.','22..212..22','2..21112..2','22..212..22','.222...222.','...22222...','...........','...........'],
-pao:['...........','...........','...2222....','.22111122..','2111111112.','21131131112','21111111112','.2222222222','...........','...........','...........'],
+corpo:['....222....','...21112...','...21112...','....222....','..2222222..','.211111112.','.212111212.','.212111212.','..2211122..','...22.22...','...22.22...'],
+bau:['...........','.222222222.','21111111112','21111111112','22222022222','21112021112','21111211112','21111111112','21111111112','.222222222.','...........'],
+caveira:['...........','..2222222..','.211111112.','21111111112','21331113312','21331113312','.211131112.','..2111112..','..2121212..','..2222222..','...........'],
+pocao:['...........','....333....','....323....','....202....','...20.02...','..20...02..','..2111112..','..2101112..','..2111112..','...22222...','...........'],
 mapa:['...........','22...222..2','2122221222.','21112111.2.','21112111122','21112111122','21112111122','2122.2221.2','22....2..22','...........','...........'],
 cad:['...........','....222....','...2...2...','...2...2...','..2222222..','..2111112..','..2110112..','..2110112..','..2111112..','..2222222..','...........']};
 class UI{
@@ -35,13 +37,13 @@ class UI{
   icone(n,x,y,c,o={}){const g=IC[n],k=o.k??1,e=o.e||1;x=Math.round(x);y=Math.round(y);for(let j=0;j<11;j++)for(let i=0;i<11;i++){const q=g[j][i];if(q==='.'||q===' '||q===undefined)continue;const m=q==='0'?1.35:q==='1'?1.12:q==='2'?.82:.5;this.ret(x+i*e,y+j*e,e,e,q==='0'?[255,250,232]:c.map(v=>Math.min(255,v*m)),k);}}
   toca(id,x,y,w,h){this.z.push({id,x,y,w,h});}
   acha(x,y){for(let i=this.z.length-1;i>=0;i--){const z=this.z[i];if(x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)return z.id;}return null;}
-  botao(id,x,y,w,h,t,o={}){const ap=this.aperta===id,des=o.des,c=des?T.fraco:o.c||T.claro,d=ap?1:0;this.ret(x+1,y+h-1,w-2,2,T.esc);this.painel(x,y+d,w,h,{b:o.b||(o.pri?T.ouro:T.borda),f:ap?[70,44,40]:o.pri?[74,40,28]:o.f||T.fundo2});if(o.ic)this.icone(o.ic,t?x+4:x+(w-11)/2,y+d+(h-11)/2,o.icc||c);const tx=o.ic?x+(w+13)/2:x+w/2;this.txt(t,tx,y+d+(h-7)/2,c,{meio:1});if(!des)this.toca(id,x-1,y-1,w+2,h+3);}
+  botao(id,x,y,w,h,t,o={}){const ap=this.aperta===id,des=o.des,c=des?T.fraco:o.c||T.claro,d=ap?1:0;this.ret(x+1,y+h-1,w-2,2,T.esc);this.painel(x,y+d,w,h,{b:o.b||(o.pri?T.ouro:T.borda),f:ap?[70,44,40]:o.pri?[74,40,28]:o.f||T.fundo2});if(o.ic)this.icone(o.ic,t?x+4:x+(w-11)/2,y+d+(h-11)/2,o.icc||c);const tx=o.ic?x+(w+13)/2:x+w/2;this.txt(t,tx,y+d+(h-9)/2,c,{meio:1});if(!des)this.toca(id,x-1,y-1,w+2,h+3);}
   // busto do retrato
   busto(s,q,x,y,o={}){const S=Arte.a.s[s],f=S.f[q],P=this.P,{W,H,px}=P,h=o.h||32,y0=f.y+(o.pula||0),V=256+(o.cor||0)*32-224,k=o.claro??1.12;for(let j=0;j<h;j++){const jj=y0+j-f.y;if(jj<0||jj>=f.h)continue;for(let i=0;i<f.w;i++){let a=f.a[jj*f.w+i];if(!a)continue;if(a>=224)a+=V;const xx=Math.round(x+(o.esp?S.w-1-(f.x+i):f.x+i)-S.w/2),yy=Math.round(y-h+j);if(xx<0||yy<0||xx>=W||yy>=H)continue;const p=(yy*W+xx)*4,e=(f.k[jj*f.w+i]&7)/7;const [r,g,b]=P.cor(a);px[p]=Math.min(255,r*255*k+e*60);px[p+1]=Math.min(255,g*255*k+e*50);px[p+2]=Math.min(255,b*255*k+e*10);}}}
   barra(x,y,w,v,c,o={}){this.ret(x,y,w,o.h||5,T.esc);this.ret(x+1,y+1,w-2,(o.h||5)-2,[52,36,56]);const n=Math.round((w-2)*cl(v));this.ret(x+1,y+1,n,(o.h||5)-2,c);if(n>0)this.ret(x+1,y+1,n,1,c.map(q=>Math.min(255,q*1.25)));}
 }
 // ---------- quem fala ----------
-const QUEM={nico:{n:'Nico',s:'rostos',q:0},cinza:{n:'Nico',s:'rosto_mago',q:0,cor:4},berta:{n:'Dona Berta',s:'rostos',q:1,dir:1},guarda:{n:'Guarda',s:'rostos',q:2,dir:1},guarda2:{n:'Outro guarda',s:'rostos',q:2,dir:1},clara:{n:'Clara',s:'rostos',q:4,dir:1},elias:{n:'Elias',s:'rostos',q:5,dir:1},mal:{n:'Malaquias',s:'rostos',q:6,dir:1},tome:{n:'Tomé',s:'rosto_mago',q:11,cor:3,dir:1},corvo:{n:'Corvo',s:'rosto_mago',q:8,cor:6,dir:1},bianca:{n:'Bianca',s:'rosto_mago',q:18,cor:2,dir:1,pula:8},ysolda:{n:'Ysolda',s:'rosto_mago',q:21,cor:1,dir:1},menina:{n:'Menina',s:'rostos',q:4,dir:1},rei:{n:'Nico',s:'rosto_mago',q:12,cor:7},voz:{n:'Voz',c:T.alma,voz:1},malv:{n:'Malaquias',c:T.alma,voz:1},narra:{n:'',c:[214,190,150]},men1:{n:'Menino',s:'rostos',q:11},men2:{n:'Irmão',s:'rostos',q:10,dir:1},anselmo:{n:'Seu Anselmo',s:'rostos',q:7,dir:1},lia:{n:'Lia',s:'rostos',q:8,dir:1},nicoa:{n:'Nico',s:'rosto_mago',q:24}};
+const QUEM={nico:{n:'Nico',s:'rostos',q:0},cinza:{n:'Nico',s:'rosto_mago',q:0,cor:4},berta:{n:'Dona Berta',s:'rostos',q:1,dir:1},guarda:{n:'Guarda',s:'rostos',q:2,dir:1},guarda2:{n:'Outro guarda',s:'rostos',q:2,dir:1},clara:{n:'Clara',s:'rostos',q:4,dir:1},bento:{n:'Bento',s:'rostos',q:3,dir:1},elias:{n:'Elias',s:'rostos',q:5,dir:1},mal:{n:'Malaquias',s:'rostos',q:6,dir:1},tome:{n:'Tomé',s:'rosto_mago',q:11,cor:3,dir:1},corvo:{n:'Corvo',s:'rosto_mago',q:8,cor:6,dir:1},bianca:{n:'Bianca',s:'rosto_mago',q:18,cor:2,dir:1,pula:8},ysolda:{n:'Ysolda',s:'rosto_mago',q:21,cor:1,dir:1},menina:{n:'Menina',s:'rostos',q:4,dir:1},rei:{n:'Nico',s:'rosto_mago',q:12,cor:7},voz:{n:'Voz',c:T.alma,voz:1},malv:{n:'Malaquias',c:T.alma,voz:1},narra:{n:'',c:[214,190,150]},men1:{n:'Menino',s:'rostos',q:11},men2:{n:'Irmão',s:'rostos',q:10,dir:1},anselmo:{n:'Seu Anselmo',s:'rostos',q:7,dir:1},lia:{n:'Lia',s:'rostos',q:8,dir:1},nicoa:{n:'Nico',s:'rosto_mago',q:24}};
 class Conversa{
   // falas: [[quem, texto], …]; textos longos viram páginas | ops: no fim, o jogador escolhe
   constructor(falas,fim,o={}){this.f=falas;this.i=0;this.t=0;this.fim=fim;this.o=o;this.pg=null;this.resp=null;}
@@ -61,7 +63,7 @@ class Conversa{
 class Controle{
   constructor(){this.zera();}
   zera(){this.d={};this.esq=0;this.fim=[];}
-  medidas(W,H,alt,can){const y=H-alt,m=x=>can?W-x:x;return{y,W,pad:{x:m(26),y:y+alt*.54,r:19},esq:{x:m(W-12),y:H-12,r:9},pao:{x:m(9),y:y+9,r:7},uso:{x:m(W-34),y:y+alt*.42,r:16},pedra:{x:can?4:52,y:y+4,w:W-56,h:alt-8},can};}
+  medidas(W,H,alt,can){const y=H-alt,m=x=>can?W-x:x;return{y,W,pad:{x:m(26),y:y+alt*.54,r:19},esq:{x:m(W-13),y:H-14,r:10},pao:{x:m(9),y:y+9,r:7},uso:{x:m(W-34),y:y+alt*.42,r:16},pedra:{x:can?4:52,y:y+4,w:W-56,h:alt-8},can};}
   baixa(id,x,y,M,mouse){const lado=M.can?x>M.pedra.x+M.pedra.w+1:x<M.pedra.x-1,bot=!mouse&&(x-M.esq.x)**2+(y-M.esq.y)**2<(M.esq.r*1.35)**2;
     if(!mouse&&!bot&&lado&&y>M.y-30){for(const k in this.d)if(this.d[k].t==='pad')delete this.d[k];const o={t:'pad',x0:x,y0:y,x,y},dx=x-M.pad.x,dy=y-M.pad.y;if(dx*dx+dy*dy<(M.pad.r*1.5)**2){o.x0=M.pad.x;o.y0=M.pad.y;}this.d[id]=o;return'pad';}
     if(this.tr){if(bot)this.esq=1;return null;}const q=performance.now();this.d[id]={t:'tr',p:[[x,y]],x0:x,y0:y,x,y,q,uq:q,len:0,mx:0,mouse:mouse?1:0,bot};return'tr';}

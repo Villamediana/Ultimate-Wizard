@@ -8,7 +8,7 @@ const TX=UX/E,TY=UY/E;                       // tamanho de um quadrado da planta
 const CHEIO='#%gktlTHnuza',REDONDO={x:.34,Q:.40,M:.44,G:.36,F:.62,i:.36,w:.58,y:.20,Z:.20,D:.34,j:.30};
 class Mapa{
   constructor(nome,pl,uid){this.nome=nome;this.uid=uid||nome;this.p={};this.portas={};this.fogos=[];this.colunas=[];this.x=null;this.f=null;this.viv=[];this.olha=[];this.agua=null;if(pl.img)return this.daImagem(pl);
-    const l=this.l=pl.l,t=this.tema=pl.t;Montagem.compoe(nome,l,t,pl);const A=Arte.a.s[nome];this.w=A.w;this.h=A.h;const W=this.W=Math.ceil(A.w/E),H=this.H=Math.ceil(A.h/E),fora=t>4;this.parede=new Uint8Array(W*H);
+    const l=this.l=pl.l,t=this.tema=pl.t;this.monta=()=>Montagem.compoe(nome,l,t,pl);this.monta();const A=Arte.a.s[nome];this.w=A.w;this.h=A.h;const W=this.W=Math.ceil(A.w/E),H=this.H=Math.ceil(A.h/E),fora=t>4;this.parede=new Uint8Array(W*H);
     const at=this.at=(x,y)=>(l[y]&&l[y][x])||' ',cel=(x,y)=>[(x+.5)*TX,(TOPO+(y+.5)*UY)/E],mu=c=>c==='#'||c==='g';
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const px=(x+.5)*E,py=(y+.5)*E-TOPO,tx=Math.floor(px/UX),ty=Math.floor(py/UY),c=py<0?' ':at(tx,ty);let s=0;if(c===' '||CHEIO.includes(c)||!fora&&!mu(c)&&mu(at(tx,Math.floor((py+7)/UY))))s=1;else if(REDONDO[c]){const r=REDONDO[c],dx=(px/UX-tx-.5)/r,dy=(py/UY-ty-.5)/(r*1.06);s=dx*dx+dy*dy<1?1:0;}else if(c==='~'){this.agua=this.agua||new Uint8Array(W*H);this.agua[y*W+x]=1;}this.parede[y*W+x]=s;}
     const X=[];l.forEach((r,y)=>[...r].forEach((c,x)=>{const [a,b]=cel(x,y);if(c>='1'&&c<='9')this.p[c]=[a,b];if('NSLO'.includes(c))(this.portas[c]=this.portas[c]||[]).push([a,b]);if(c==='X')X.push([a,b]);if(c==='f')this.f=[a,b];if(c==='y')this.fogos.push([(x+.5)*UX+3,TOPO+(y+.5)*UY-13,0]);if(c==='H'&&at(x-1,y)!=='H')this.fogos.push([(x+1)*UX,TOPO+(y+.5)*UY+7,0]);
@@ -109,6 +109,7 @@ kk.......kMMk.
 ..kMMMMMkkkk..
 ..kMkMMkMk....
 ..kk.kk.kk....`].map(t=>t.trim().split('\n').map(l=>l.trim()));let FC=null;const cao=P=>FC||(FC=(c=>CAO.map(g=>{const h=g.length,w=14,d=new Uint16Array(w*h);g.forEach((l,y)=>[...l].forEach((q,x)=>{if(c[q])d[y*w+x]=c[q];}));return{w,h,d};}))({k:P.extra(28,.14,.08,.08),M:P.extra(29,.80,.58,.34),D:P.extra(30,.48,.30,.18),y:P.extra(31,.10,.06,.06)}));
+let FQ=null;const pocao=P=>FQ||(FQ=(c=>{const g=['..kkk..','..kck..','..kgk..','.kg.gk.','kg...gk','krrrrrk','kRrrrrk','.kkkkk.'];return{w:7,h:8,d:Uint16Array.from([...g.join('')].map(q=>c[q]||0))};})({k:P.extra(12,.14,.08,.14),c:P.extra(13,.70,.48,.28),g:P.extra(14,.80,.90,.96),r:P.extra(15,.90,.26,.34),R:P.extra(7,1,.66,.66)}));
 let FP=null;const pao=P=>FP||(FP=(c=>{const g=['..kkkkk..','.kaaaakk.','kaabaakmk','kbbbbbbkk','.kkkkkkk.'];return{w:9,h:5,d:Uint16Array.from([...g.join('')].map(q=>c[q]||0))};})({k:P.extra(8,.16,.08,.08),a:P.extra(9,.93,.68,.34),b:P.extra(10,.72,.42,.18),m:P.extra(11,.98,.90,.72)}));
 const PASSO=[.52,.34,.26,.36],NQ=31; // quadros por direção na folha dos magos
 function pose(m,t){const dx=N.DX[m.mira],dy=N.DY[m.mira],anda=m.anda&&(m.vx*m.vx+m.vy*m.vy>.004);let q,k,esp,z=0;const vira=(x,y)=>[k,esp]=Arte.lado(x,y),vv=()=>anda?vira(m.vx*2+dx*.25,m.vy*2+dy*.25):vira(dx,dy),mo=m.modelo;
@@ -121,7 +122,6 @@ function pose(m,t){const dx=N.DX[m.mira],dy=N.DY[m.mira],anda=m.anda&&(m.vx*m.vx
   if(mo==='cinza'){vv();q=m.deita!=null?12+m.deita:anda?4+((t*.4|0)&7):(t>>3)&3;return{n:'cinza',q:k*15+q,esp,z:0};}
   if(mo==='garoto'){vv();return{n:'garoto',q:k*10+(anda?(t*.42|0)&7:8+((t>>4)&1)),esp,z:0};}
   if(mo==='lia'){if(m.danca)return{n:'lia',q:((t>>3)%8<4?0:18)+14+((t>>3)&3),esp:(t>>4)%2,z:0};vv();q=m.ajoelha?13:m.gesto_?12:anda?4+((t*.38|0)&7):(t>>3)&3;return{n:'lia',q:k*18+q,esp,z:0};}
-  if(mo==='mascate')return{n:'mascate',q:(t>>3)&3,esp:false,z:0};
   if(typeof mo==='string'){vv();return{n:mo,q:mo.startsWith('vende')?(t>>3)%6:k*(mo==='soldado'?6:8)+(anda?(t>>2)%(mo==='soldado'?6:8):0),esp,z:0};}
   const el=m.el;if(m.rende){vira(dx,dy);q=17;}else if(m.hp<=0){q=17+Math.min(2,m.cai>>3);vira(dx,dy);if(m.cai>16)k=2;}
   else if(m.esq>0){const u=1-m.esq/m.edur;q=20+Math.min(2,(m.eel===2?(m.esq>>1)%3:u*3)|0);vira(m.ex,m.ey);z=m.z*1.6;}
@@ -131,7 +131,7 @@ function pose(m,t){const dx=N.DX[m.mira],dy=N.DY[m.mira],anda=m.anda&&(m.vx*m.vx
   else if(anda){const r=m.vx*m.vx+m.vy*m.vy;q=4+((t*PASSO[el]*(r<.12?.6:1)|0)&7);vv();}
   // parado: com feitiço aceso fica em guarda; sem nada na mão, descansa, respira e às vezes olha em volta
   else{vira(dx,dy);if(m.mao||m.traco)q=(t>>3)&3;else{const u=(t+(m.x*7|0))%430;q=u>300&&u<340?27:u>345&&u<380?28:23+((t>>4)&3);}}
-  return{n:(m.roupa&&(mo===0||mo===6||mo===undefined)?(mo===6?'vesta':'veste')+m.roupa:'mago'+mo)+'_'+(m.hp<=0||m.rende?0:m.esq>0?m.eel:el),q:k*NQ+q,esp,z};}
+  return{n:'mago'+mo+'_'+(m.hp<=0||m.rende?0:m.esq>0?m.eel:el),q:k*NQ+q,esp,z};}
 const alto=m=>m.tipo==='lodo'?12:m.tipo==='golem'?30:m.tipo==='morcego'?22:m.modelo==='guarda'||m.modelo==='malaquias'?34:m.modelo==='elias'||m.modelo===6||m.modelo===7?30:m.tipo==='brasa'?14:25;
 const BASEC={bianca:{0:'mago4_0'}};
 // chefes enormes: corpo no fundo da sala e duas mãos soltas
@@ -242,11 +242,11 @@ class Vista{
         const ex=hx+dx*l,ey=hy+dy*l+3;for(let i=0;i<10+nv*3;i++){const a=R()*6.28,r=R()*(3+nv);P.ponto(ex+Math.cos(a)*r-dx*2,ey+Math.sin(a)*r*.8,R()<.6?[1,1,1]:[.66,.90,1],.9);}}
       else if(m.el===2){const w=2+nv*.9;for(let k=0;k<4+nv;k++){const i=(t*(90+nv*8)+k*l/(4+nv))%l,r=w*(.4+i/l*1.3),n=18+r*2|0;if(i<8)continue;for(let g=0;g<n;g++){const a=g/n*6.283,s=Math.sin(a)*r*1.25,c=Math.cos(a)*r*.42;P.pontoD(hx+dx*(i+c)-dy*s,hy+dy*(i+c)+dx*s,c>0?[.92,1,.97]:[.50,.84,.78],(c>0?.85:.5)*(1-i/l*.4),b0+dy*i+3);}}for(let k=0;k<3+nv;k++){const i=8+R()*(l-10),o=(R()-.5)*w*(1+i/l*2),n=5+R()*8;for(let j=0;j<n&&i+j<l;j++)P.pontoD(hx+dx*(i+j)-dy*o,hy+dy*(i+j)+dx*o,[.86,1,.95],.45,b0+dy*i+3);}if(V.choque&&R()<.3){let x=hx+dx*12,y=hy+dy*12;for(let i=12;i<l;i+=5){x+=dx*5+(R()-.5)*6;y+=dy*5+(R()-.5)*6;P.ponto(x,y,[1,1,.85]);P.ponto(x+1,y,[.7,1,1],.6);}}}}}
   // ---------- escudos: arco, volta inteira, depois os bichos do elemento rodando em volta ----------
-  escudo(m){const e=m.esc,P=this.P,t=this.t,X=m.x*E,Y=m.y*E,gr=Math.max(1,(m.r||6)/6.4),h=alto(m),cy=Y-h*.48,rx=13*gr,ry=(h*.62+3),some=e.t<40&&(e.t>>2)&1,nm=['fogo','agua','ar','terra'],C=Formas.COR[e.azul?'azul':nm[e.el]],B=e.b>=0?Formas.COR[nm[e.b]]:C,fl=e.fl>0?1:0;if(e.fl>0)e.fl--;if(some)return;const lz=C.c;P.luz(X,cy,lz[0]*1.4,lz[1]*1.4,lz[2]*1.4,.8+fl);
+  escudo(m){const e=m.esc,P=this.P,t=this.t,X=m.x*E,Y=m.y*E,gr=Math.max(1,(m.r||6)/6.4),h=alto(m),cy=Y-h*.48,rx=13*gr,ry=(h*.62+3),some=e.ativo?m.fol<20&&(t*8|0)&1:e.t<40&&(e.t>>2)&1,nm=['fogo','agua','ar','terra'],C=Formas.COR[e.azul?'azul':nm[e.el]],B=e.b>=0?Formas.COR[nm[e.b]]:C,fl=e.fl>0?1:0;if(e.fl>0)e.fl--;if(some)return;const lz=C.c;P.luz(X,cy,lz[0]*1.4,lz[1]*1.4,lz[2]*1.4,.8+fl);
     const mx=N.DX[m.mira],my=N.DY[m.mira];for(let j=-Math.ceil(ry);j<=ry;j++)for(let i=-Math.ceil(rx);i<=rx;i++){const q=(i/rx)**2+(j/ry)**2;if(q>1||e.nv<2&&i*mx+j*my<Math.sqrt(i*i+j*j)*.5)continue;const br=(i/rx+.45)**2+(j/ry+.55)**2<.022;P.ponto(X+i,cy+j,br?C.e:q>.62?C.c:C.b,br?.6:q>.62?.36:fl?.42:.13);}
     const n=Math.round(110*gr),mi=Math.atan2(N.DY[m.mira],N.DX[m.mira]);for(let i=0;i<n;i++){const a=i/n*6.283,d=Math.abs(((a-mi+9.425)%6.283)-3.1416);if(e.nv<2&&d>1.05)continue;const cor=(i+(t*14|0))%n<n/2?C:B,on=(i*7+(t*9|0))%9,k=1+.05*Math.sin(t*9+i*.4);const x=X+Math.cos(a)*rx*k,y=cy+Math.sin(a)*ry*k;P.ponto(x,y,fl?[1,1,1]:on<2?cor.e:cor.d,.95);P.ponto(x-Math.cos(a)*1.2,y-Math.sin(a)*1.2,cor.c,.75);if(e.el===0&&i%3===0)for(let j=1;j<2+Arte.ruido(i,t*8)*4;j++)P.ponto(x,y-j,j<2?cor.d:cor.b,.8);if(on===4)P.ponto(x-Math.cos(a)*3,y-Math.sin(a)*3,cor.d,.35);}
     // quantos golpes ainda segura
-    const q=Math.max(0,Math.ceil(e.n));for(let i=0;i<Math.min(9,q);i++)for(const [u,v] of EST)P.ponto(X+(i-(Math.min(9,q)-1)/2)*5+u,cy-ry-5+v,u||v?C.b:C.e);
+    const q=e.ativo?0:Math.max(0,Math.ceil(e.n));for(let i=0;i<Math.min(9,q);i++)for(const [u,v] of EST)P.ponto(X+(i-(Math.min(9,q)-1)/2)*5+u,cy-ry-5+v,u||v?C.b:C.e);
     if(e.nv>2){const g=[e.nv>3?'dragao':'serpente',e.nv>3?'tubarao':'carpa',e.nv>3?'falcao':'andorinha','carneiro'][e.el];Formas.ronda(P,g,e.azul?'azul':nm[e.el],X,Y-4,24*gr,14*gr,e.nv>4?3:2,t*(e.el===2?4.4:3),{e:e.nv>3?.84:.92,t,bal:e.el===1?1.2:0,quadro:(t*8)|0,z:6});}
     if(e.gela&&R()<.5)P.solta({x:X+(R()-.5)*26,y:cy+(R()-.5)*24,vx:0,vy:8,v:.5,r:.8,gg:.95,b:1,f:2});}
   // mãos de pedra subindo do chão
@@ -276,9 +276,9 @@ class Vista{
       if(k.tipo==='trigo'){if(k.vale<=0)continue;D.push([k.y+1,()=>P.boneco('trigo',0,X+Math.round(Math.sin(this.t*1.6+k.x*.2)*1.2),Y+5,{claro:k.arde?1.6:1.2})]);continue;}
       if(k.vale<=0)continue;const n={espinho:'espinho',racha:'racha',caixote:'caixote'+((k.tx+k.ty)&1),tonel:'tonel',jarro:'jarro',polvora:'polvora',rachada:'rachada'+te}[k.tipo];if(!n)continue;
       D.push([k.y+(k.id==='barra'?3:0),()=>{if(k.quebra)P.mancha(X+2,Y+2,7,3.4,.6);if(k.tipo==='rachada')P.boneco(Arte.a.s[n]?n:'coluna'+te,0,X+tr,Y-6,{claro:1.2,solto:0});else bon(n,k.id==='barra'?{corte:(1-k.vale)*.5}:k.pavio>0?{claro:2}:{});}]);}
-    for(const q of o.pecas||[])if(q.n)D.push([q.y,()=>{const z=q.flutua?4+Math.sin(this.t*3+q.x)*2:0;if(q.flutua)P.mancha(q.x*E,q.y*E,5,2.4,.5);P.boneco(q.n,0,q.x*E,q.y*E+(q.dy||0),{claro:1.3,z});if(q.flutua)P.luz(q.x*E,q.y*E-10,.7,.45,1.3,2);}]);else if(q.pao)D.push([q.y,()=>{P.mancha(q.x*E,q.y*E,5,2,.6);P.figura(pao(P),q.x*E,q.y*E+2);}]);
+    for(const q of o.pecas||[])if(q.n)D.push([q.y,()=>{const z=q.flutua?4+Math.sin(this.t*3+q.x)*2:0;if(q.flutua)P.mancha(q.x*E,q.y*E,5,2.4,.5);P.boneco(q.n,0,q.x*E,q.y*E+(q.dy||0),{claro:1.3,z});if(q.flutua)P.luz(q.x*E,q.y*E-10,.7,.45,1.3,2);}]);else if(q.pao)D.push([q.y,()=>{P.mancha(q.x*E,q.y*E,5,2,.6);P.figura(pocao(P),q.x*E,q.y*E+2+Math.sin(this.t*3+q.x)*.8);}]);
     if(M.f){D.push([M.f[1],()=>P.boneco('lenha',0,M.f[0]*E,M.f[1]*E+3,{claro:1.2})]);P.luz(M.f[0]*E,M.f[1]*E-6,3,1.5,.5,1.5);}
-    const T=[null];const poe=(m)=>{const id=T.length;T.push(tinta(m,t));D.push([m.y,()=>corpo(P,m,t,id)]);};for(const m of L.m)if(!m.fora)poe(m);for(const g of o.gente||[])if(vis(g.x*E,g.y*E))poe(g);D.sort((a,b)=>a[0]-b[0]);for(const [,d] of D)d();
+    const T=[null];const poe=(m)=>{const id=T.length;T.push(tinta(m,t));D.push([m.y,()=>corpo(P,m,t,id)]);};for(const m of L.m)if(!m.fora&&!(m.pisca>0&&(m.pisca>>2)&1))poe(m);for(const g of o.gente||[])if(vis(g.x*E,g.y*E))poe(g);D.sort((a,b)=>a[0]-b[0]);for(const [,d] of D)d();
     fx.passo(P,f,[cx/E|0,cy/E|0,(cx+W)/E|0,(cy+P.Hy+AL)/E|0],240,E);P.ilumina(f,1/E);P.pinta(f,1/E);P.tingir(T);if(P.fant.length)P.vultos([150,235,170]);
     this.avisos(L);for(const d in o.selos||{})this.selo(d,1,o.selos[d]);
     for(const [x,y,z] of M.fogos)if(z!==0){}for(const [x,y,s] of ch){P.luz(x,y-14,2.6,1.3,.45,1);if(R()<.4)P.solta({x:x-4+R()*8,y:y-18,vx:(R()-.5)*7,vy:-16-R()*20,v:.35+R()*.55,r:1,gg:.55+R()*.35,b:.18,l:.1,f:3});fogueira(P,x,y-11,this.t+s,1,y);}
@@ -324,5 +324,5 @@ class Vista{
   fenix(p){const P=this.P,X=p.x*E,Y=p.y*E-AL-4,v=Math.hypot(p.vx,p.vy)+.01,ux=p.vx/v,uy=p.vy/v,t=this.t,b=p.y*E+4,as=Math.sin(t*16);P.luz(X,Y,3,1.5,.5,1.6);for(const s of [-1,1])for(let i=0;i<17;i++){const u=i/17,w=(1-u)*4+1,fx=X-uy*s*i*1.1-ux*(u*u*11-2),fy=Y+ux*s*i*1.1-uy*(u*u*11-2)-as*u*6;for(let j=0;j<w;j++)P.pontoD(fx-ux*j,fy-uy*j,TF[Math.min(3,(u*1.6+j/w*1.8)|0)],.96,b);}for(let i=0;i<26;i++){const u=i/26,o=Math.sin(i*.4-t*15)*u*5;for(let j=-1;j<=1;j++)if(Math.abs(j)<2-u*1.4)P.pontoD(X-ux*(i*1.4+2)-uy*(o+j),Y-uy*(i*1.4+2)+ux*(o+j),TF[Math.min(3,(u*3.6)|0)],1-u*.3,b);}for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(i*i+j*j<6)P.pontoD(X+ux*4+i,Y+uy*4+j,[1,.98,.8],1,b);P.ponto(X+ux*7,Y+uy*7,[1,.5,.1]);if(R()<.9)P.solta({x:X-ux*12,y:Y-uy*12,vx:(R()-.5)*30,vy:-10-R()*20,v:.5+R()*.3,r:1,gg:.6,b:.2,f:3,l:.05,s:2});}
 }
 function fogueira(P,x,y,t,k=1,base=1e9){for(let j=0;j<14;j++)for(let i=-7;i<=7;i++){const h=j/13,n=Arte.ruido((i+30)*.30,(j*.34+t*7.5)),w=(1-h)*6+1,d=Math.abs(i+Math.sin(t*5+j*.5)*h*2.2)/w,v=(1-d*d)*(1.25-h*1.05)-(1-n)*.75*(.35+h);if(v*k<.12)continue;P.pontoD(x+i,y-j,v>.80?[1,.95,.76]:v>.55?[1,.80,.36]:v>.32?[.96,.50,.14]:[.70,.20,.07],v<.2?.6:1,base);}}
-window.Mapa=Mapa;window.Vista=Vista;window.Sala={fogueira,corpo,pose,alto,E,TX,TY,COR,AL,pao};
+window.Mapa=Mapa;window.Vista=Vista;window.Sala={fogueira,corpo,pose,alto,E,TX,TY,COR,AL,pao,pocao};
 })();
