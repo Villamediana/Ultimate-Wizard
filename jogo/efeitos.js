@@ -50,7 +50,7 @@ class Efeitos{
       if(A[c]>.40&&(u*u+v*v)>1800&&R()<.32)P.solta({x:X,y:Y,vx:u*.75+(R()-.5)*46,vy:v*.75+(R()-.5)*46,v:.2+R()*.3,r:.78,gg:.94,b:1,f:5,g:60});
       if(T[c]>.22&&R()<.5)P.solta({x:X,y:Y,vx:u*1.1+(R()-.5)*20,vy:v*1.1+(R()-.5)*20,v:.25+R()*.45,r:.92,gg:.74,b:.42,arr:.25,f:4,risco:V[c]>.05?.035:0,s:R()<.12?2:1});
       if(S[c]>.30&&R()<.05)P.solta({x:X,y:Y,vx:u*.4,vy:-14-R()*10,v:.7+R()*.6,r:.95,gg:.97,b:1,f:1.4,s:2,arr:.02});
-      if(f.gelo[c]>.42&&this.cr.length<46&&!f.sol[c]&&!this.cr.some(k=>(k.x-X)**2+(k.y-Yc)**2*2<78)){this.cr.push({x:X,y:Yc,c,q:(R()*4)|0,t:0});P.solta({x:X,y:Yc-4,vx:0,vy:-12,v:.4,r:1,gg:1,b:1,f:4,s:2});}
+      if(f.gelo[c]>.42&&!f.liso&&this.cr.length<46&&!f.sol[c]&&!this.cr.some(k=>(k.x-X)**2+(k.y-Yc)**2*2<78)){this.cr.push({x:X,y:Yc,c,q:(R()*4)|0,t:0});P.solta({x:X,y:Yc-4,vx:0,vy:-12,v:.4,r:1,gg:1,b:1,f:4,s:2});}
       if(f.lava[c]>.42&&this.bo.length<40&&R()<.22)this.bo.push({x:X,y:Yc,t:0,d:.45+R()*.5,q:0});
       if(f.lama[c]>.30&&this.bo.length<40&&R()<.10)this.bo.push({x:X,y:Yc,t:0,d:.6+R()*.6,q:1});}
     this.cr=this.cr.filter(k=>{k.t++;if(f.gelo[k.c]>.14)return true;for(let i=0;i<7;i++)P.solta({x:k.x+(R()-.5)*6,y:k.y-R()*8,vx:(R()-.5)*60,vy:-20-R()*40,g:170,v:.35+R()*.3,r:.8,gg:.94,b:1,f:4,s:R()<.3?2:1});return false;});

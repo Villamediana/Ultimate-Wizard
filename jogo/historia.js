@@ -80,7 +80,7 @@ class Historia{
       for(const [x,y] of [[8,-6],[112,-8],[-2,12],[122,14]])P.vulto('arvorea_6',0,x,Y+y,1,tom(.30));
       for(const p of s.p)P.ponto(p[0],p[1],copa,.8);for(let a=-16;a<=16;a++)for(let b=-4;b<=4;b++)if((a/16)**2+(b/4)**2<1&&((a+b)&1))P.ponto(60+a,Y+8+b,[1,.62,.30],.35);P.tinta(A.f,0,BRASA);
       for(const [n,k,x,y] of q)P.vulto(n,k+((A.v*2+x|0)&1),x,Y+y,1,tom(.16));}});
-  C.push(ano([92,60,120],[.9,.7,1],[],[['garoto',8,42,12],['mago5_1',23,80,13]],[['narra','Nico ficou.'],['narra','Procuraram outra saída.']]));
+  C.push(ano([92,60,120],[.9,.7,1],[],[['garoto',8,42,12],['mago5_1',23,80,13]],[['narra','Nico ficou, e a porta dele fechou.'],['narra','Procuraram outra saída.']]));
   C.push(ano([190,120,60],[1,.8,.4],[['casa0',30,-8]],[['garoto',8,40,12],['mago2_3',23,80,13],['mago2_0',23,94,17],['mago5_1',23,26,18]],[['narra','Fizeram uma casa.'],['narra','Continuaram procurando.']]));
   C.push(ano([120,150,190],[1,1,1],[['casa0',30,-8],['casa1',88,-6]],[['mago0_0',23,40,12],['mago5_1',23,80,13],['mago2_3',23,96,18],['crianca',0,30,20],['mulher2',0,22,18]],[['narra','Chegou mais gente.'],['narra','Fizeram mais uma casa.']]));
   C.push(ano([200,150,80],[1,.9,.5],[['moinho',64,-16],['casa0',30,-8],['casa1',94,-6]],[['mago6_0',23,40,13],['mago2_3',23,82,13],['mago2_0',23,96,18],['crianca',0,32,22],['crianca',1,24,20],['mulher1',0,16,17],['velho',0,106,22]],[['narra','Uma hora pararam de procurar.'],['narra','Passaram doze anos.']]));

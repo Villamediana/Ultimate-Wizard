@@ -71,12 +71,14 @@ class Controle{
   medidas(W,H,alt,can){const y=H-alt,m=x=>can?W-x:x;return{y,W,pad:{x:m(26),y:y+alt*.54,r:19},esq:{x:m(W-13),y:H-14,r:10},pao:{x:m(9),y:y+9,r:7},uso:{x:m(W-34),y:y+alt*.42,r:16},pedra:{x:can?4:52,y:y+4,w:W-56,h:alt-8},can};}
   baixa(id,x,y,M,mouse){const lado=M.can?x>M.pedra.x+M.pedra.w+1:x<M.pedra.x-1,bot=!mouse&&(x-M.esq.x)**2+(y-M.esq.y)**2<(M.esq.r*1.35)**2;
     if(!mouse&&!bot&&lado&&y>M.y-30){for(const k in this.d)if(this.d[k].t==='pad')delete this.d[k];const o={t:'pad',x0:x,y0:y,x,y},dx=x-M.pad.x,dy=y-M.pad.y;if(dx*dx+dy*dy<(M.pad.r*1.5)**2){o.x0=M.pad.x;o.y0=M.pad.y;}this.d[id]=o;return'pad';}
-    if(this.tr){if(bot)this.esq=1;return null;}const q=performance.now();this.d[id]={t:'tr',p:[[x,y]],x0:x,y0:y,x,y,q,uq:q,len:0,mx:0,mouse:mouse?1:0,bot};return'tr';}
+    if(this.tr){if(bot)this.esq=1;return null;}const q=performance.now();this.d[id]={t:'tr',p:[[x,y]],x0:x,y0:y,x,y,q,uq:q,ut:q,ax:x,ay:y,len:0,mx:0,mouse:mouse?1:0,bot};return'tr';}
   // no canto da esquiva: dedo parado esquiva; dedo que sai andando é desenho
   canto(){for(const k in this.d){const o=this.d[k];if(o.bot){if(o.mx>4)o.bot=false;else if(performance.now()-o.q>55){this.esq=1;delete this.d[k];}}}this.fim=this.fim.filter(o=>{if(!o.bot||o.mx>4)return true;this.esq=1;return false;});}
   move(id,x,y){const o=this.d[id];if(!o)return;if(o.t==='pad'){o.x=x;o.y=y;const dx=x-o.x0,dy=y-o.y0,l=Math.hypot(dx,dy);if(l>22){o.x0+=dx/l*(l-22);o.y0+=dy/l*(l-22);}return;}
-    const u=o.p[o.p.length-1],l=Math.hypot(x-u[0],y-u[1]);o.x=x;o.y=y;o.mx=Math.max(o.mx,Math.hypot(x-o.p[0][0],y-o.p[0][1]));if(l<.7)return;o.uq=performance.now();if(!o.modo&&o.p.length<900){o.p.push([x,y]);o.len+=l;}}
-  solta(id){const o=this.d[id];if(!o)return;delete this.d[id];if(o.t==='tr'){o.dur=performance.now()-o.q;this.fim.push(o);}}
+    const u=o.p[o.p.length-1],l=Math.hypot(x-u[0],y-u[1]);o.x=x;o.y=y;o.mx=Math.max(o.mx,Math.hypot(x-o.p[0][0],y-o.p[0][1]));
+    // dedo segurando treme um pouco: só conta que andou quando sai de um círculo pequeno
+    if((x-o.ax)**2+(y-o.ay)**2>6){o.ax=x;o.ay=y;o.ut=performance.now();}if(l<.7)return;o.uq=performance.now();if(!o.modo&&o.p.length<900){o.p.push([x,y]);o.len+=l;}}
+  solta(id){const o=this.d[id];if(!o)return;delete this.d[id];if(o.t==='tr'){o.qf=performance.now();o.dur=o.qf-o.q;this.fim.push(o);}}
   get pad(){return Object.values(this.d).find(o=>o.t==='pad');}
   get tr(){return Object.values(this.d).find(o=>o.t==='tr');}
 }

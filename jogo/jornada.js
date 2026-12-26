@@ -15,7 +15,7 @@ class Jornada{
     return[l.id,{...l.lig,inim:l.papel==='emboscada'?null:l.inim,onda_:l.papel==='emboscada'?l.inim:null,papel:l.papel,aberto:S.aberto,sorte:i,trecho:S,and:S.and,gente:null,papo:null},uid,{l:l.plano,t:S.tema,casas:l.casas||[]}];}
   entra(alvo,vem,op={}){const s=this.s,velho=this.eu&&this.eu.hp>0&&!op.fogo?this.eu:null,rodas=velho?[this.L.orb.filter(o=>o.de===velho),this.L.auras.filter(o=>o.de===velho)]:null,golens=velho?this.L.m.filter(q=>q.time===0&&q.tipo==='golem'&&q.hp>0&&q.fim_>this.L.t).map(q=>[q.hp,q.max,q.dano,q.fim_-this.L.t]):[];if(alvo==='f5_trono'&&!s.f.malaquias&&!s.fim)this.app.marcaTrono();if(this.L&&this.uid){const f=this.L.f;this.memo.set(this.uid,{q:f.quei,u:f.umi,t:f.trin,m:this.M.marcas_});if(this.memo.size>14)this.memo.delete(this.memo.keys().next().value);}
     const [nome,d,uid,pl]=this.acha(alvo,vem),M=this.M=new Mapa(nome,pl,uid);this.def=d;this.uid=uid;this.nome=nome;this.vem_=vem;s.sala=nome;M.clima=d.clima;M.escuro=d.escuro;if(d.trecho)s.vis[uid]=1;else{s.vis[nome]=1;for(const k in Sorteio.TRECHOS)if(Sorteio.TRECHOS[k].para===nome)s.f['x_'+k]=1;}
-    this.trava=0;this.fio=null;this.esp=null;this.conv=null;this.perto=null;this.lutando=0;this.chefe=null;this.dica=null;this.trilha_=null;this.bonde=0;this.chove=0;this.risco58=0;this.morto=0;this.fogao=0;this.amigos=0;this.saindo=[];this.licao=null;this.fixa_=null;this.C.zera();this.papel=d.papel;this.armou=0;
+    this.trava=0;this.luzes=0;this.fio=null;this.esp=null;this.conv=null;this.perto=null;this.lutando=0;this.chefe=null;this.dica=null;this.trilha_=null;this.bonde=0;this.chove=0;this.risco58=0;this.morto=0;this.fogao=0;this.amigos=0;this.saindo=[];this.licao=null;this.fixa_=null;this.C.zera();this.papel=d.papel;this.armou=0;
     const me=this.memo.get(uid);if(me)M.marcas_=me.m;const ob=s.obj[uid]=s.obj[uid]||{},coisas=M.coisas(ob,s.els.length?s.els:[0]);
     if(d.semperda){s.antes_=s.antes_||{pao:s.pao};s.hp=null;}
     if(d.barra!=null&&M.x&&!s.f['b_'+nome]){const el=s.els[Math.min(d.barra,s.els.length-1)]??0;coisas.push({id:'barra',vale:nome==='f1_cela'?.5:1,tipo:BARRA[el],quer:el,x:M.x.x,y:M.x.y,w:Math.round(M.x.n*TX/2),h:4,r:12,solida:1});}
@@ -75,6 +75,16 @@ class Jornada{
   some(g,t=1){let k=0;return()=>{k++;g.some=Math.min(1,k/(t*30));if(k%2===0)this.V.P.solta({x:g.x*E+(R()-.5)*14,y:g.y*E-R()*26,vx:(R()-.5)*16,vy:-18-R()*16,v:1+R()*.6,r:1,gg:.92,b:.7,f:2,s:R()<.4?2:1});if(k<t*30+8)return false;this.sai_(g);return true;};}
   solta(){let k=0;return()=>{k++;if(k%3===0&&k<70){const a=R()*6.28;this.V.P.solta({x:this.eu.x*E,y:this.eu.y*E-10,vx:Math.cos(a)*60,vy:Math.sin(a)*60,v:1.6,r:.8,gg:.6,b:1,f:3,s:2,puxa:[this.g('malaquias').x*E,this.g('malaquias').y*E-14],fo:260,gi:80});}if(k===70){this.V.treme=8;this.app.vibra(80);}return k>84;};}
   cura(k=1){const m=this.eu,s=this.s;m.T=G.talentos(s);m.t=m.T[m.el];const v=100+m.t.vida;m.max=v;m.hp=Math.min(v,m.hp+v*k);m.mfol=100+m.t.fol;if(k>=1)m.fol=m.mfol;m.usouf=0;s.hp=m.hp;this.V.fx.anel(m.x*E,m.y*E-6,24,[.6,1,.7],.6);this.app.som?.toca('ponto');}
+  // a luz do lugar muda aos poucos: o entardecer acontece na tela
+  entardece(para,seg=6,cada){const M=this.M,de=M.clima,n=seg*30;let k=0;return()=>{k++;const u=Math.min(1,k/n),e=u*u*(3-2*u),c=de.map((v,i)=>v.map((x,j)=>x+(para[i][j]-x)*e)),P=this.V.P;M.clima=c;P.clima(c[0],c[1],[-.4,.62,.62]);P.brilho=c[2];P.vazio=c[3];cada?.(u,k);if(u<1)return false;M.clima=para;return true;};}
+  // os dois viram um desenho só, de mãos dadas. passos: p parados, v valsa (voltas), r rodopio, i inclinada
+  danca(l,passos,{x,y,raio=5,brilho}={}){const eu=this.eu,cx=x??(eu.x+l.x)/2,cy=y??(eu.y+l.y)/2,p={casal:1,x:cx,y:cy,q:24,cor:eu.fixa??eu.el};let i=0,k=0,T=0,d=0;return()=>{if(!T){this.pecas.push(p);eu.invis=l.invis=1;}T++;const [tp,n]=passos[i];k++;let fim=0;
+      if(tp==='p'){p.q=24+((k/9|0)&3);fim=k>n*30;}
+      else if(tp==='v'){const m=(k/4|0);p.q=m%24;d+=.026;fim=m>=24*n;}
+      else if(tp==='r'){const m=(k/4|0);p.q=28+Math.min(15,m);fim=m>=16;}
+      else if(tp==='i'){const m=k/6|0;p.q=44+(m<4?m:m<4+(n||1)*5?3:Math.max(0,7+(n||1)*5-m));fim=m>=7+(n||1)*5;}
+      p.x=cx+Math.sin(d)*raio;p.y=cy+Math.sin(d*2)*raio*.45;eu.x=p.x-6;l.x=p.x+6;eu.y=l.y=p.y;brilho?.(T,p);
+      if(fim){k=0;if(++i>=passos.length){this.pecas=this.pecas.filter(q=>q!==p);eu.invis=l.invis=0;eu.x=p.x-7;l.x=p.x+7;eu.y=l.y=p.y;eu.vx=eu.vy=l.vx=l.vy=0;eu.anda=l.anda=0;eu.mira=0;l.mira=32;return true;}}return false;};}
   // o pão, por cima da cena já pintada
   pao_(x,y){const P=this.V.P,g=window.Sala.pao(P),X=Math.round(x-g.w/2),Y=Math.round(y-g.h);for(let j=0;j<g.h;j++)for(let i=0;i<g.w;i++){const c=g.d[j*g.w+i];if(c)P.ponto(X+i,Y+j,P.cor(c),1);}}
   // a vila do céu refletida na água da sala
@@ -88,7 +98,7 @@ class Jornada{
   *adeus(k,l){yield this.fala(l);const g=this.g(k);yield this.some(g,1.6);this.s.f['tchau_'+k]=1;}
   *lia(){const s=this.s,l=this.g('lia'),eu=this.eu;this.trava=1;yield this.anda(eu,[l.x-11,l.y+2],24);this.olhaPara(eu,l);this.olhaPara(l,eu);yield this.espera(.6);
     yield this.fala([['lia','Só sobrou a gente.'],['nico','É.'],['lia','Mil novecentos e cinquenta e oito.'],['nico','Mil duzentos e oitenta e quatro.'],['lia','Longe, né?']]);yield this.espera(1);
-    yield this.fala([['nico','Eu podia ir com você.'],['lia','E a Berta?'],['nico','…'],['lia','Ela tá te esperando faz doze anos. Vai lá.']]);yield this.espera(.8);
+    yield this.fala([['nico','Eu podia ir com você.'],['lia','E a Berta?'],['nico','…'],['lia','Ela tá te esperando, Nico. Vai lá.']]);yield this.espera(.8);
     yield this.fala([['nico','Eu não vou te ver mais.'],['lia','Deixa um recado pra mim. Em algum lugar que dure.'],['nico','Onde?'],['lia','No moinho. Eu acho.'],['nico','Tá.']]);
     let k=0;yield()=>{k++;l.x+=(eu.x+8-l.x)*.06;l.y+=(eu.y-l.y)*.06;if(k%4===0)this.V.P.solta({x:(eu.x+4)*E+(R()-.5)*22,y:eu.y*E-24-R()*14,vx:(R()-.5)*10,vy:-9,v:1.6,r:1,gg:.76,b:.82,f:1.2});return k>150;};
     yield this.fala([['lia','Vai logo, antes que feche.'],['nico','Não vai fechar.'],['lia','Vai logo, bobo.']]);yield this.some(l,2.6);yield this.espera(1.6);
@@ -115,15 +125,19 @@ class Jornada{
     // quem não aponta acerta o inimigo mais perto que dá para ver; quem desliza ou arrasta manda
     let alvo=null,b=1e9;for(const q of D.m)if(q.time===1&&q.hp>0&&!q.fora){const d=((q.x-m.x)**2+(q.y-m.y)**2)*(D.ve(m,q)?1:4);if(d<b){b=d;alvo=q;}}const h=m.mao;if(!alvo||b>9000)for(const c of D.coisas)if(c.vale>0&&!c.porta&&(h?c.quer===h.el||c.quer===h.b&&h.b>=0:c.quer>=0)){const d=(c.x-m.x)**2+(c.y-m.y)**2;if(d<b&&d<4900){b=d;alvo=c;}}
     let mira=e.mov?((e.mov-1)*4)&63:m.mira,al=null;if(alvo){const d=Math.sqrt((alvo.x-m.x)**2+(alvo.y-m.y)**2),t=d/(N.RAJ[m.el].v*1.05);al=N.angulo(alvo.x+(alvo.vx||0)*t*.8-m.x,alvo.y+(alvo.vy||0)*t*.8-m.y);if(b<20000)mira=al;}
-    const gruda=k=>al!=null&&Math.abs(((k-al+96)%64)-32)<=4?al:k,ate=(x,y)=>N.angulo((x+this.P.cam[0])/E-m.x,(y+this.P.cam[1]+AL)/E-m.y),agora=performance.now(),puro=h&&!h.tipo&&h.b<0;this.mirando=0;if(this.fixa_&&--this.fixa_.t>0)mira=this.fixa_.k;
+    const gruda=k=>al!=null&&Math.abs(((k-al+96)%64)-32)<=4?al:k,ate=(x,y)=>N.angulo((x+this.P.cam[0])/E-m.x,(y+this.P.cam[1]+AL)/E-m.y),agora=performance.now(),fu=h&&h.tipo===3?N.FUSOES[N.chaveFusao(h.s,h.s2)]:null,puro=h&&(!h.tipo&&h.b<0||fu&&fu.seg),dupla=h&&!h.tipo&&h.b>=0;this.mirando=0;if(this.fixa_&&--this.fixa_.t>0)mira=this.fixa_.k;
     const tr=C.tr;if(tr&&!tr.modo&&tr.len>4&&m.junta>0)m.junta=Math.max(m.junta,3);if(tr&&!tr.bot){const parado=agora-tr.uq;
-      if(!tr.modo){if(h&&tr.mx<5&&agora-tr.q>130){tr.modo='mira';tr.x0=tr.x;tr.y0=tr.y;}else if(tr.len>12){this.ve(tr);if(tr.vivo!=null&&parado>260&&!e.des){e.des=this.pega(tr.p,tr.vivo,tr.nota);tr.modo='mira';tr.x0=tr.x;tr.y0=tr.y;}}}
-      if(tr.modo==='mira'){const dx=tr.x-tr.x0,dy=tr.y-tr.y0;if(tr.mouse)mira=gruda(ate(tr.x,tr.y));else if(Math.hypot(dx,dy)>4)mira=gruda(N.angulo(dx,dy));if(h){this.mirando=puro?2:1;if(puro)e.seg=1;}}}
+      // desliza e segura: o risco reto vira mira na hora em que o dedo para. dali em diante o dedo é a alavanca
+      const re=!tr.modo&&h&&!tr.mouse&&tr.len>6?Simbolos.reta(tr.p):0,quieto=agora-tr.ut;
+      if(!tr.modo){if(h&&tr.mx<5&&agora-tr.q>130){tr.modo='mira';tr.x0=tr.x;tr.y0=tr.y;}
+        else if(re>.9&&quieto>130||re>.78&&quieto>210&&tr.vivo==null){const u=tr.p[0],l=Math.hypot(tr.x-u[0],tr.y-u[1])||1;tr.modo='mira';tr.puxou=agora;tr.vivo=null;tr.x0=tr.x-(tr.x-u[0])/l*12;tr.y0=tr.y-(tr.y-u[1])/l*12;}
+        else if(tr.len>12){this.ve(tr);if(tr.vivo!=null&&parado>260&&!e.des){e.des=this.pega(tr.p,tr.vivo,tr.nota);tr.modo='mira';tr.x0=tr.x;tr.y0=tr.y;}}}
+      if(tr.modo==='mira'){const dx=tr.x-tr.x0,dy=tr.y-tr.y0;if(tr.mouse)mira=gruda(ate(tr.x,tr.y));else if(Math.hypot(dx,dy)>4)mira=gruda(N.angulo(dx,dy));if(h){this.mirando=puro?2:1;if(puro)e.seg=1;else if(dupla&&(tr.puxou||agora-tr.q>240)&&m.raj<=0){e.lan=1;tr.solta=1;}}}}
     for(const o of C.fim){const u=o.p[0],w=[o.x,o.y];
-      if(o.modo==='mira'){if(h&&!puro){const dx=o.x-o.x0,dy=o.y-o.y0;if(o.mouse)mira=gruda(ate(o.x,o.y));else if(Math.hypot(dx,dy)>4)mira=gruda(N.angulo(dx,dy));e.lan=1;}}
+      if(o.modo==='mira'){if(o.solta)continue;if(h&&(!puro||o.puxou&&o.qf-o.puxou<120)){const dx=o.x-o.x0,dy=o.y-o.y0;if(o.mouse)mira=gruda(ate(o.x,o.y));else if(Math.hypot(dx,dy)>4)mira=gruda(N.angulo(dx,dy));e.lan=1;}}
       else if(o.len<7){if(this.perto){this.usa();break;}if(h){if(o.mouse)mira=gruda(ate(o.x,o.y));e.lan=1;}}
       else if(h&&Simbolos.reta(o.p)>.9){mira=gruda(N.angulo(w[0]-u[0],w[1]-u[1]));e.lan=1;}
-      else{this.ve(o,1);if(o.vivo!=null)e.des=this.pega(o.p,o.vivo,o.nota);else{this.risco.falha(o.p);this.app.som?.toca('apaga');}}}
+      else{this.ve(o,1);if(o.vivo!=null)e.des=this.pega(o.p,o.vivo,o.nota);else if(h&&Simbolos.reta(o.p)>.74){mira=gruda(N.angulo(w[0]-u[0],w[1]-u[1]));e.lan=1;}else{this.risco.falha(o.p);this.app.som?.toca('apaga');}}}
     C.fim=[];if(K[' ']&&h&&!this.perto){this.kb=(this.kb||0)+1;if(this.kb>5){if(puro)e.seg=1;else if(this.kb===6)e.lan=1;}}else{if(this.kb&&this.kb<=5)e.lan=1;this.kb=0;}
     if(e.lan)this.fixa_={k:mira,t:12};e.esq=C.esq;C.esq=0;e.mira=mira;if(!this.s.els.length||this.def.semmagia)e.lan=e.seg=e.esq=e.des=0;return e;}
   // lê o risco enquanto ele nasce: assim que fica claro, a linha já pega a cor do elemento
@@ -222,7 +236,7 @@ class Jornada{
   // sem chama, ou por escolha, acorda na última fogueira. só perde alma quem ficou sem chama
   custo(){return this.s.vidas>0?0:G.queda(this.s);}
   cai(){const s=this.s,n=this.def.semperda?0:this.custo();if(n)G.perde(s,n);if(this.def.semperda&&s.antes_){s.pao=s.antes_.pao;s.antes_=null;}if(!this.def.semperda)s.vidas=3;this.comendo=0;s.limpas={};this.tc=null;for(const u in s.obj)for(const id in s.obj[u])if(volta(id))delete s.obj[u][id];for(const k in s.tre)if(k[2]==='b'){const q=s.tre[k];for(const u in s.obj)if(u.endsWith(':'+q))delete s.obj[u];delete s.tre[k];}s.hp=null;this.mao_=null;this.fol_=null;this.fila=null;this.memo.clear();this.hud=120;this.tr={t:0,vai:this.def.semperda&&s.fogv||s.fog||'f1_cela',fogo:s.fog?1:0,caiu:1};}
-  passagem(){const t=this.tr;t.t++;if(t.t===9){const v=t.vai;if(t.caiu&&!this.s.fog)this.entra('f1_cela',null,{});else this.entra(v,t.de,{fogo:t.fogo,ponto:t.ponto});this.tr=t;}if(t.t>18)this.tr=null;}
+  passagem(){const t=this.tr;if(t.texto&&t.t===9&&(t.h=(t.h||0)+1)<70)return;t.t++;if(t.t===9){const v=t.vai;if(t.caiu&&!this.s.fog)this.entra('f1_cela',null,{});else this.entra(v,t.de,{fogo:t.fogo,ponto:t.ponto});this.tr=t;}if(t.t>18)this.tr=null;}
   // ---------- cadeado mágico: só abre com o risco, ou com a mistura, que está em cima dele ----------
   cadeado(ob){if(ob.cad===undefined){const s=this.s,k=[...Array(16).keys()].filter(i=>this.sabe(i));let c=0;if(k.length&&R()<.62){const a=um(k),b=um(k);if(a!==b&&R()<.72)c={a,b,k:N.chaveFusao(a,b)};else if(R()<.3&&k.length<12){const x=(R()*16)|0,y=(x+1+((R()*15)|0))%16;c={a:x,b:y,k:N.chaveFusao(x,y),raro:1};}else c={a};}ob.cad=c;}return ob.cad;}
   tenta(k,s){for(const p of this.pecas)if(p.cad&&!p.aberto&&Math.hypot(p.x-this.eu.x,p.y-this.eu.y)<110&&(p.cad.k!=null?p.cad.k===k:p.cad.a===s)){p.cad0=p.cad;p.cad=null;p.tranca=0;this.s.obj[this.uid].cad=0;this.V.fx.anel(p.x*E,p.y*E-10,40,COR[p.cad0.a&3],.8);this.V.treme=5;this.app.som?.toca('segredo');this.V.diz(this.eu,'Abriu',T.ouro);p.premio=1+(p.cad0.b!=null?1:0)+(p.cad0.raro?2:0);this.app.salva();}}
@@ -236,7 +250,7 @@ class Jornada{
     if(this.eu.hp>0&&this.eu.hp/this.eu.max<.3&&!this.conv&&!this.def.semmagia)this.perigo();
     U.novo();if(this.conv)this.conv.desenha(U);else if(!cine){app.deck(this.eu,this);U.botao('pausa',W-18,3+app.topo,15,15,'',{f:T.fundo,ic:'eng',icc:T.fraco});if(!this.def.semmagia&&s.els.length){U.botao('perfil',W-36,3+app.topo,15,15,'',{f:T.fundo,ic:'corpo',icc:COR8[this.el]});if(s.pts>0&&(V.t*3|0)%3)U.ret(W-24,2+app.topo,4,4,T.ouro);}if(this.def.semperda)U.botao('sairA',3,3+app.topo,26,15,'Sair',{f:T.fundo});this.placas();this.trancas();}
     if(!this.conv)this.riscos();if(this.nova&&!this.conv){const n=this.nova,a=Math.min(1,n.t/12,(110-n.t)/8+.1),w=U.larg(n.n)+38,x=(W-w)/2|0,y=(H-this.app.DECK-17)|0;if(--n.t<=0)this.nova=null;U.painel(x,y,w,15,{b:COR8[n.b&3],a:.94*a});this.risco.marca(n.a,x+4,y+3,9,COR8[n.a&3]);this.risco.marca(n.b,x+17,y+3,9,COR8[n.b&3]);U.txt(n.n,x+32,y+5,T.ouro,{a});}
-    if(this.tr){const t=this.tr.t;P.apaga(t<9?t/8:(18-t)/9);}}
+    if(this.tr){const t=this.tr.t;P.apaga(t<9?t/8:(18-t)/9);if(this.tr.texto&&t===9)U.txt(this.tr.texto,W/2,(H>>1)-6,[236,218,184],{meio:1});}}
   // o desenho pedido flutua em cima do baú
   trancas(){const P=this.P,Z=this.risco,U=this.U,t=this.V.t;for(const p of this.pecas)if(p.cad&&!p.aberto){const x=Math.round(p.x*E-P.cam[0]),y=Math.round(p.y*E-P.cam[1]-34+Math.sin(t*2.4)*1.5),c=p.cad;if(x<-14||x>P.W+14||y<-10||y>P.Hy)continue;const d=c.b!=null,w=d?28:16;U.painel(x-w/2,y-2,w,15,{b:COR8[c.a&3],a:.92});if(d){Z.marca(c.a,x-11,y+1,9,COR8[c.a&3]);Z.marca(c.b,x+2,y+1,9,COR8[c.b&3]);}else Z.marca(c.a,x-5,y+1,9,COR8[c.a&3]);U.icone('cad',x-5,y+13,[210,190,150]);}}
   riscos(){const {P,U,C,risco:Z}=this,{W,H}=P,L=this.licao;if(L){const S=Simbolos.S[L.s],a=Math.min(1,L.t/8)*(L.ok?Math.max(0,1-L.ok/14):1);U.ret(0,0,W,H,[9,5,15],.74*a);if(a>.5&&!L.ok){const cy=H*.42;U.txt(S.n,W/2,cy-46,COR8[S.el],{meio:1});if(!C.tr||C.tr.len<4)Z.guia(L.s,W/2,cy,52,Math.max(0,L.t-8)/30);else Z.marca(L.s,W/2-26,cy-26,53,COR8[S.el].map(v=>v*.35),{n:1.1});}}
