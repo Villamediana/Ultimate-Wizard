@@ -28,9 +28,9 @@ function gasta(s,id){const h=HAB.find(h=>h.id===id);if(!h||s.pts<=0||(s.hab[id]|
 // pontos no feitiço: cada um é um passo pequeno. juntando PASSOS[n-1] deles, a magia muda de forma
 const PASSOS=[2,3,4,5],passos=n=>PASSOS[n-1]||0,FORCAP=.08;
 // cada nível dá mais pontos que o anterior: devagar no começo, e no fim dá para completar tudo antes do trono
-const pontos=n=>2+Math.floor(Math.min(n,13)*.8);
+const pontos=n=>2+Math.floor((n<14?n:9)*.8);
 // doze anos treinando: cada magia que ele já sabe sobe uma forma, a partir de onde parou. devolve o que mudou
-function cresce(s){const l=[];if(s.cresceu)return l;s.cresceu=1;for(let i=0;i<16;i++){const n=s.mag[i]||1;if(!s.sim[i]||n>=5)continue;s.mag[i]=n+1;l.push([i,n,n+1]);}return l;}
+function cresce(s){const l=[];if(s.cresceu)return l;s.cresceu=1;for(let i=0;i<16;i++){const n=s.mag[i]||1;if(!s.sim[i]||n>=5)continue;s.mag[i]=n+1;if(n===4){s.pts+=s.mp[i]||0;s.mp[i]=0;}l.push([i,n,n+1]);}return l;}
 // quanto falta para ter tudo no máximo, contando só o que ele já aprendeu
 const falta=s=>{let t=0;for(let i=0;i<16;i++)if(s.sim[i]&&s.els.includes(i&3)){for(let n=s.mag[i]||1;n<5;n++)t+=passos(n);t-=s.mp[i]||0;}for(const h of HAB)t+=h.max-(s.hab[h.id]||0);return t;};
 // quem aprende tarde não começa do zero: a magia já nasce na forma daquela altura da história
