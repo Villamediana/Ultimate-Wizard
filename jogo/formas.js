@@ -124,7 +124,7 @@ function tiro(P,p,X,Y,ux,uy,t,b){if(p.el===1||p.el===2)return window.Encanto.tir
   figura(pt,g,cor,X,Y,ux,uy,{e:es,t,bal,quadro:(t*9)|0,luz:p.el===0?1.05:1});}
 // a cabeça do bicho na mão de quem segura o jato
 const CABECA=[['dragao','fogo'],0,0,['carneiro','terra']];
-function boca(P,el,nv,x,y,ux,uy,t,b){if(el===1||el===2)return window.Encanto.boca(P,el,nv,x,y,ux,uy,t,b);if(nv<4)return;const [g,c]=CABECA[el],cor=el===0&&nv>4?'azul':c;figura((X,Y,k,a)=>P.pontoD(X,Y,k,a,b),g,cor,x+ux*10,y+uy*9,ux,uy,{e:nv>4?1.3:1.05,t,quadro:0,eixo:.42});}
+function boca(P,el,nv,x,y,ux,uy,t,b){if(el===1||el===2)return window.Encanto.boca(P,el,nv,x,y,ux,uy,t,b);if(nv<4)return;const [g,c]=CABECA[el],cor=el===0&&nv>4?'azul':c;figura((X,Y,k,a)=>P.pontoD(X,Y,k,a,b),g,cor,x+ux*(el?12:nv>4?20:18),y+uy*(el?10:17),ux,uy,{e:nv>4?1.3:1.05,t,quadro:0,eixo:.42});}
 // bichos rodando em volta de um ponto: redemoinhos, escudos
 function ronda(P,g,c,x,y,rx,ry,n,a0,o={}){for(let q=0;q<n;q++){const a=a0+q*6.283/n,s=o.s||1,X=x+Math.cos(a)*rx,Y=y+Math.sin(a)*ry,dx=-Math.sin(a)*s,dy=Math.cos(a)*s*ry/rx,l=Math.hypot(dx,dy)||1;figura((i,j,k,z)=>P.pontoD(i,j,k,z,Y+(o.b??10)),g,c,X,Y-(o.z||0),dx/l,dy/l,{e:o.e||.6,t:o.t||0,bal:o.bal||0,quadro:o.quadro||0,a:o.a});}}
 // a mão de pedra que sai do chão: h de 0 a 1 é quanto já subiu

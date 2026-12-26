@@ -56,7 +56,7 @@ int main(int ac,char**av){PIXT=true;
     for(int i=0;i<3;i++){Pose p;f k=i/2.f;p.shR=1.2f+.45f*k;p.elR=.3f-.25f*k;p.lean=.3f+.25f*k;p.hipL=-.6f;p.hipR=.75f;p.kneeR=.6f;p.shL=-.4f;p.elL=.6f;p.sway=-1.1f;P(p,b,dir(4)-.25f);}salva("irmao",v);
     // rosto do Arquimago olhando para cima, direto para nós
     v.clear();{QUAD=true;QR=rotY(-dir(0));Look g=a;g.staff=-1;g.gem=-1;g.headS=1.25f;g.olho=.62f;Pose p;p.headP=-.42f;p.outL=p.outR=.35f;Scene S;human(S,{0,0,0},dir(0),p,g);S.seal();Cam C{{0,1.70f,.12f},.80f,68,104,92};Opt O;O.pix=true;O.edge=.05f;OLHOS.clear();O.sil=.5f;O.edgeK=.6f;O.aoR=.05f;O.maxd=14;v.push_back(render(S,C,O));}salva("rosto",v);}
-  if(on("duelo")||on("capa")||on("roupas")){
+  if(on("duelo")||on("capa")||on("roupas")||on("jato")){const bool SJ=q=="jato";
     Look m;m.brilho=brl;m.H=1.60f;m.headS=2.02f;m.skin=skin;m.top=m.sleeve=robe;m.trim=robeT;m.legs=robeD;m.shoe=shoe;m.bottom=2;m.belt=leather;m.fat=1.56f;m.cloak=robeD;m.mant=robe;m.tab=robeT;m.pouch=leather;
     Look a=m;a.hair=hbrown;a.hairT=1;Look b=m;b.hatT=1;b.hatM=robe;b.beard=hgrey;b.hair=hgrey;b.hairT=4;Look c=m;c.hatT=5;c.hatM=robe;c.hairT=0;c.eye=eyeG;c.skin=shade;c.mant=-1;c.brilho=-1;Look d=m;d.hatT=8;d.hatM=robe;d.hairT=0;d.beard=hgrey;d.eye=eyeG;d.skin=pale;d.mant=-1;d.brilho=-1;
     // quadros por direção: 0-3 parado, 4-11 andando, 12 arma, 13-15 conjura, 16 golpe, 17-19 cai, 20-22 esquiva
@@ -109,10 +109,24 @@ int main(int ac,char**av){PIXT=true;
         {Pose p;p.shL=p.shR=2.75f;p.elL=p.elR=.25f;p.outL=p.outR=.16f;p.lean=-.06f;p.headP=-.30f;p.lift=e==2?voa:0;P(p);}
       }
       return v;};
-    int j=0;for(Look*L:{&a,&b,&c,&d}){for(int e=0;e<4;e++)salva("mago"+std::to_string(j)+"_"+std::to_string(e),folha(veste(*L,e),e,25,66,64));j++;}
+    // segurando o jato: pés firmes, os dois braços na frente e só o pano balança. 0-3 parado, 4-11 andando sem baixar os braços (só o Nico)
+    auto folhaJ=[&](Look L,int e,f ppm,int w,int h,bool anda){std::vector<Img> v;for(int k=0;k<5;k++){auto P=[&](Pose p){v.push_back(boneco(olha(p),L,dir(k),ppm,w,h,.70f));};f voa=e==2?.13f:0;
+        auto braco=[&](Pose&p){p.shL=p.shR=1.50f;p.elL=p.elR=.06f;p.outL=p.outR=-.17f;if(e==1){p.shR=1.56f;p.shL=1.40f;}if(e==3){p.shL=p.shR=1.38f;p.elL=p.elR=.28f;p.outL=p.outR=.06f;}};
+        for(int i=0;i<4;i++){Pose p;f s=sinf(i*1.5708f);braco(p);
+          if(e==0){p.lean=.24f;p.hipL=.55f;p.hipR=-.50f;p.kneeL=.50f;p.kneeR=.05f;p.sway=-1.0f+.26f*s;}
+          if(e==1){p.lean=.16f;p.hipL=.34f;p.hipR=-.32f;p.kneeL=.25f;p.sway=-.7f+.28f*s;}
+          if(e==2){p.lift=voa+.05f+.010f*s;p.lean=.16f;p.hipL=-.42f;p.hipR=-.58f;p.kneeL=.5f;p.kneeR=.7f;p.sway=-1.1f+.32f*s;}
+          if(e==3){p.abre=.13f;p.lift=-.03f;p.lean=.18f;p.hipL=.45f;p.kneeL=.75f;p.hipR=-.25f;p.kneeR=.25f;}
+          P(p);}
+        if(anda)for(int i=0;i<8;i++){f u=i/8.f,s=sinf(u*6.2832f),c=cosf(u*6.2832f);Pose p=walk(u,e==0?.46f:e==1?.30f:e==3?.42f:.1f);braco(p);p.lean=.19f;p.twist=.05f*s;p.sway=-.85f+.22f*c;
+          if(e==0)p.lift=.010f*fabsf(s);if(e==2){Pose z;braco(z);z.lift=voa+.05f+.018f*s;z.lean=.26f;z.hipL=-.50f+.05f*s;z.hipR=-.66f-.05f*s;z.kneeL=.4f;z.kneeR=.6f;z.sway=-1.15f+.32f*s;p=z;}if(e==3){p.abre=.075f;p.lift=-.025f*fabsf(c);p.kneeL+=.12f;p.kneeR+=.12f;}
+          P(p);}}
+      return v;};
+    auto guarda=[&](const std::string&n,Look L,int e,int w,int h,bool anda){if(!SJ)salva("mago"+n,folha(L,e,25,w,h));if(SJ||q=="all")salva("jato"+n,folhaJ(L,e,25,w,h,anda));};
+    int j=0;for(Look*L:{&a,&b,&c,&d}){for(int e=0;e<4;e++)guarda(std::to_string(j)+"_"+std::to_string(e),veste(*L,e),e,66,64,j==0);j++;}
     // Bianca (chapéu e cabelo comprido) e Ysolda (lenço)
     Look bi=m;bi.hatT=1;bi.hatM=robe;bi.hair=hblond;bi.hairT=2;Look ys=m;ys.hatT=4;ys.hatM=linen;ys.hair=hred;ys.hairT=2;
-    salva("mago4_0",folha(veste(bi,0),0,25,66,64));salva("mago4_2",folha(veste(bi,2),2,25,66,64));salva("mago5_1",folha(veste(ys,1),1,25,66,64));
+    guarda("4_0",veste(bi,0),0,66,64,false);guarda("4_2",veste(bi,2),2,66,64,false);guarda("5_1",veste(ys,1),1,66,64,false);
     // Nico adulto, e o mestre que ele vira
     Look ad=m;ad.H=1.84f;ad.headS=1.62f;ad.fat=1.38f;ad.hair=hbrown;ad.hairT=2;Look me=ad;me.hatT=1;me.hatM=robe;me.hairT=2;
     // roupas da loja: cada uma continua mudando de forma com o elemento
@@ -120,7 +134,7 @@ int main(int ac,char**av){PIXT=true;
       auto traje=[&](Look b,int n,int e){if(n==1){b.hatT=1;b.hatM=robe;}if(n==2){b.hatT=5;b.hatM=robe;b.hairT=0;}b=veste(b,e);if(n==1){b.mant=e==3?-1:robeT;b.barra*=1.06f;}if(n==2){b.penas=pen;b.mant=-1;b.cloak=robeD;b.bracel=leather;}if(n==3){b.pad=aco;b.bracel=aco;b.bota=aco;b.tab=robeT;b.cloak=e==0?robeT:-1;b.fat*=1.06f;}if(n==4){b.pelo=pel;b.hatT=3;b.hatM=robe;b.echarpe=robeT;b.mant=-1;b.fat*=1.08f;b.bracel=pel;}if(n==5){b.hatT=9;b.hatM=ourop;b.cloak=robe;b.pelo=pel;b.trim=ourop;b.bracel=ourop;b.barra*=1.08f;}return b;};
       if(on("duelo")||on("roupas"))for(int n=1;n<=5;n++)for(int e=0;e<4;e++){salva("veste"+std::to_string(n)+"_"+std::to_string(e),folha(traje(a,n,e),e,25,68,70));salva("vesta"+std::to_string(n)+"_"+std::to_string(e),folha(traje(ad,n,e),e,25,72,76));}
       if(on("duelo")||on("roupas")){std::vector<Img> v;for(int n=0;n<=5;n++)for(int e=0;e<4;e++){Look L=n?traje(a,n,e):veste(a,e);Pose p;p.outL=p.outR=.34f;p.elL=p.elR=.5f;if(e==2){p.lift=.10f;p.outL=p.outR=.8f;}v.push_back(boneco(olha(p),L,dir(0),46,104,112,.80f));}salva("provador",v);}}
-    for(int e=0;e<4;e++)salva("mago6_"+std::to_string(e),folha(veste(ad,e),e,25,70,70));salva("mago7_0",folha(veste(me,0),0,25,72,76));
+    for(int e=0;e<4;e++)guarda("6_"+std::to_string(e),veste(ad,e),e,70,70,true);guarda("7_0",veste(me,0),0,72,76,true);if(SJ)return 0;
     // Lia: casaco vermelho, boina, calça e um cachecol amarelo, de um tempo que ninguém ali conhece. 0-3 parada, 4-11 andando, 12 estende a mão, 13 ajoelha, 14-17 dança
     Look li;li.H=1.68f;li.headS=1.68f;li.fat=1.16f;li.skin=skin;li.hair=hblack;li.hairT=2;li.top=li.sleeve=mt(0xc8443c,0x8c2430);li.trim=mt(0xf0d890,0xb89850);li.legs=mt(0x3c4460,0x262a40);li.shoe=shoe;li.hatT=3;li.hatM=mt(0x3c4460,0x262a40);li.echarpe=mt(0xf4c850,0xb88428,PLAIN);li.belt=leather;li.pouch=leather;li.brilho=-1;
     {std::vector<Img> v;for(int k=0;k<5;k++){auto P=[&](Pose p){v.push_back(boneco(olha(p),li,dir(k),25,60,60,.70f));};for(int i=0;i<4;i++){Pose p;f s=sinf(i*1.5708f);p.outL=p.outR=.22f;p.elL=.5f+.06f*s;p.elR=.4f;p.lift=-.010f*(1+cosf(i*1.5708f));p.sway=.25f*s;P(p);}for(int i=0;i<8;i++){Pose p=walk(i/8.f,.50f);p.outL=p.outR=.24f;p.lean=.10f;P(p);}
