@@ -4,7 +4,7 @@
 const N=window.Nucleo,W=120,L=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sv=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x);},R=Math.random,LUZ=[232,214,255];
 class Historia{
   constructor(P,U,app,qual='prologo'){this.P=P;this.U=U;this.app=app;this.H=P.H;this.O=(P.H-180)>>1;this.fx=new Efeitos();this.v=0;this.qual=qual;this.cenas=this.monta(qual);this.vai(0);}
-  vai(i){this.i=i;this.t=0;this.k=0;this.conv=null;const P=this.P;P.part=[];P.Hy=P.H;this.fx.limpa();P.estrelas=false;P.escuro=null;P.pulso=1;P.vivo=1.2;P.cam=[0,0];P.vazio=[8,6,14];P.brilho=[1,.78,.36];this.f=null;this.s={};this.cenas[i].ini?.(P,this.s,this);}
+  vai(i){this.i=i;this.t=0;this.k=0;this.conv=null;const P=this.P;P.part=[];P.Hy=P.H;this.fx.limpa();P.estrelas=false;P.escuro=null;P.pulso=1;P.vivo=1.2;P.cam=[0,0];P.vazio=[8,6,14];P.brilho=[1,.78,.36];P.alt=0;this.f=null;this.s={};this.cenas[i].ini?.(P,this.s,this);}
   proxima(){if(this.i<this.cenas.length-1)this.vai(this.i+1);else this.acaba();}
   acaba(){const f=this.fim;this.fim=null;f?.();}
   pula(){this.acaba();}

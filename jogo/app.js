@@ -32,7 +32,7 @@ class App{
     if(a==='aba'){this.aba=+b;this.rola=0;}if(a==='mais'){if(G.gasta(s,b)){this.vibra(14);this.som?.toca('ponto');const J=this.Jn;if(J?.eu){const m=J.eu,f=m.hp/m.max;m.T=G.talentos(s);m.t=m.T[m.el];m.max=100+m.t.vida;m.hp=m.max*f;m.mfol=100+m.t.fol;}this.salva();}}
     if(a==='cfg'){s.cfg[b]=s.cfg[b]?0:1;this.salva();this.som?.volume(s.cfg.som);}}
   // ---------- título ----------
-  ini_titulo(){this.certeza=0;this.fT=new N.Fluido(62,140);this.fT.it=8;this.P.clima([.62,.52,.52],[.27,.24,.35],[-.4,.62,.62]);this.P.vazio=[9,6,15];this.P.estrelas=true;this.P.pulso=1;this.P.part=[];}
+  ini_titulo(){this.certeza=0;this.P.alt=0;this.fT=new N.Fluido(62,140);this.fT.it=8;this.P.clima([.62,.52,.52],[.27,.24,.35],[-.4,.62,.62]);this.P.vazio=[9,6,15];this.P.estrelas=true;this.P.pulso=1;this.P.part=[];}
   passa_titulo(){const TT=Arte.a.t,f=this.fT,q=(m,x,y,n)=>{for(let i=0;i<n;i++){const a=(R()*m.w)|0,b=(R()*m.h)|0;if(m.m[b*m.w+a])f.sopra((x+a)/2,(y+b)/2,1.5,(R()-.5)*.5,-.6-R()*.6,N.FOGO,.18,.35);}};q(TT.ultimate_p,24,this.H*.18|0,20);q(TT.wizard_p,31,(this.H*.18|0)+20,16);f.passo();}
   des_titulo(){const P=this.P,U=this.U,{W,H}=this,y=H*.18|0,s=this.s;P.Hy=H;P.fundo('f1_portao',44,-((H-182)>>1));P.escuro=()=>.7;const c=P.cam;for(let i=0;i<P.D.length;i++)P.D[i]-=c[1];P.cam=[0,0];P.luz(60,y+20,1.2,.6,.2,3);P.ilumina(this.fT,.5);P.pinta(this.fT,.5);P.escuro=null;P.titulo('ultimate_p',24,y);P.titulo('wizard_p',31,y+20);
     U.novo();let b=H*.60|0;if(s.hist){U.botao('continua',20,b,80,19,'Continuar',{pri:1});b+=25;}U.botao('nova',20,b,80,s.hist?16:19,this.certeza?'Apagar e recomeçar?':s.hist?'Nova história':'Começar',{pri:!s.hist,c:this.certeza?T.mal:undefined});b+=s.hist?22:25;U.botao('ajustes',20,b,80,16,'Ajustes');}
