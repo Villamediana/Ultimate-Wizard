@@ -53,18 +53,19 @@ class Conversa{
     let k=Math.floor(this.t*1.6);const tot=l.join(' ').length;l.forEach((s,i)=>{if(k<=0)return;U.txt(s.slice(0,k),8,y+8+i*10,q.voz?[226,206,255]:T.claro);k-=s.length+1;});
     if(this.t*1.6>=tot&&(this.t>>3)%2){const X=W-12,Y=y+h-7;U.ret(X,Y,5,1,T.ouro);U.ret(X+1,Y+1,3,1,T.ouro);U.ret(X+2,Y+2,1,1,T.ouro);}}
 }
-// ---------- controle: direcional à esquerda, ataque à direita ----------
+// ---------- controle: um polegar anda, o outro desenha ----------
 class Controle{
   constructor(){this.zera();}
-  zera(){this.d={};this.lan=this.gir=this.esq=0;this.mlan=null;this.troca=null;this.pe=null;}
-  medidas(W,H,alt,can){const y=H-alt,m=x=>can?W-x:x;return{y,pad:{x:m(26),y:y+alt*.56,r:19},atq:{x:m(W-21),y:y+alt*.60,r:15},esq:{x:m(W-49),y:y+alt*.74,r:10},gir:{x:m(W-47),y:y+alt*.44,r:9},can};}
-  baixa(id,x,y,M,W){for(const k in this.d)if(this.d[k].t==='pad'&&(M.can?x>W*.5:x<W*.5)&&y>M.y-60)delete this.d[k];const perto=(b,f=1.25)=>(x-b.x)**2+(y-b.y)**2<(b.r*f)**2;let t;if(perto(M.esq,1.3)&&!perto(M.atq,1.0))t='esq';else if(perto(M.gir,1.3)&&!perto(M.atq,1.0))t='gir';else{const esqd=M.can?x>W*.5:x<W*.5;t=esqd?'pad':'atq';}
-    if(t==='esq')this.esq=1;if(t==='gir')this.gir=1;const o={t,x0:x,y0:y,x,y,q:performance.now()};if(t==='pad'){const dx=x-M.pad.x,dy=y-M.pad.y;if(dx*dx+dy*dy<(M.pad.r*1.5)**2){o.x0=M.pad.x;o.y0=M.pad.y;}}if(t==='atq'&&perto(M.atq,1.6)){o.x0=M.atq.x;o.y0=M.atq.y;o.bot=1;o.xs=x;o.ys=y;}this.d[id]=o;return t;}
-  move(id,x,y){const o=this.d[id];if(!o)return;o.x=x;o.y=y;if(o.t==='pad'){const dx=x-o.x0,dy=y-o.y0,l=Math.hypot(dx,dy);if(l>22){o.x0+=dx/l*(l-22);o.y0+=dy/l*(l-22);}}}
-  solta(id){const o=this.d[id];if(!o)return;delete this.d[id];if(o.t!=='atq')return;const dt=performance.now()-o.q,[dx,dy]=this.arrasto(o);if(dt<230){this.lan=1;this.mlan=Math.hypot(dx,dy)>7?[dx,dy]:null;}}
-  arrasto(o){return o.bot?[o.x-o.xs,o.y-o.ys]:[o.x-o.x0,o.y-o.y0];}
+  zera(){this.d={};this.esq=0;this.fim=[];}
+  medidas(W,H,alt,can){const y=H-alt,m=x=>can?W-x:x;return{y,W,pad:{x:m(26),y:y+alt*.54,r:19},esq:{x:m(W-12),y:H-12,r:9},uso:{x:m(W-34),y:y+alt*.42,r:16},pedra:{x:can?4:52,y:y+4,w:W-56,h:alt-8},can};}
+  baixa(id,x,y,M,mouse){const lado=M.can?x>M.W*.5:x<M.W*.5;if(!mouse&&(x-M.esq.x)**2+(y-M.esq.y)**2<(M.esq.r*1.35)**2){this.esq=1;return'esq';}
+    if(!mouse&&lado&&y>M.y-30){for(const k in this.d)if(this.d[k].t==='pad')delete this.d[k];const o={t:'pad',x0:x,y0:y,x,y},dx=x-M.pad.x,dy=y-M.pad.y;if(dx*dx+dy*dy<(M.pad.r*1.5)**2){o.x0=M.pad.x;o.y0=M.pad.y;}this.d[id]=o;return'pad';}
+    if(this.tr)return null;const q=performance.now();this.d[id]={t:'tr',p:[[x,y]],x0:x,y0:y,x,y,q,uq:q,len:0,mx:0,mouse:mouse?1:0};return'tr';}
+  move(id,x,y){const o=this.d[id];if(!o)return;if(o.t==='pad'){o.x=x;o.y=y;const dx=x-o.x0,dy=y-o.y0,l=Math.hypot(dx,dy);if(l>22){o.x0+=dx/l*(l-22);o.y0+=dy/l*(l-22);}return;}
+    const u=o.p[o.p.length-1],l=Math.hypot(x-u[0],y-u[1]);o.x=x;o.y=y;o.mx=Math.max(o.mx,Math.hypot(x-o.p[0][0],y-o.p[0][1]));if(l<.7)return;o.uq=performance.now();if(!o.modo&&o.p.length<900){o.p.push([x,y]);o.len+=l;}}
+  solta(id){const o=this.d[id];if(!o)return;delete this.d[id];if(o.t==='tr'){o.dur=performance.now()-o.q;this.fim.push(o);}}
   get pad(){return Object.values(this.d).find(o=>o.t==='pad');}
-  get atq(){return Object.values(this.d).find(o=>o.t==='atq');}
+  get tr(){return Object.values(this.d).find(o=>o.t==='tr');}
 }
 window.UI=UI;window.Conversa=Conversa;window.Controle=Controle;window.Tema={T,COR,COR8,NOME,IC,QUEM};
 })();

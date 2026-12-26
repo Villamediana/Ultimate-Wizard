@@ -84,16 +84,17 @@ const DX=[],DY=[];for(let i=0;i<64;i++){DX.push(Math.round(Math.cos(i*Math.PI/32
 function angulo(x,y){let b=0,m=-1e9;for(let i=0;i<64;i++){const d=DX[i]*x+DY[i]*y;if(d>m){m=d;b=i;}}return b;}
 function sorteio(s){return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
 /* Comando de um corpo num instante: 3 bytes.
-   mov 0 = parado, 1..16 = direção | dev = devagar | mira 0..63 | el 0..3 | seg = segurando | lan = toque | gir = redemoinho | esq = esquiva */
-const nada=()=>({mov:0,dev:0,mira:0,el:0,seg:0,lan:0,gir:0,esq:0});
-function grava(e){return[e.mov|(e.dev?32:0),e.mira,e.el|(e.seg?4:0)|(e.lan?8:0)|(e.gir?16:0)|(e.esq?32:0)];}
-function le(b){return{mov:b[0]&31,dev:b[0]>>5&1,mira:b[1],el:b[2]&3,seg:b[2]>>2&1,lan:b[2]>>3&1,gir:b[2]>>4&1,esq:b[2]>>5&1};}
+   mov 0 = parado, 1..16 = direção | dev = devagar | mira 0..63 | el 0..3 | seg = segurando | lan = toque | gir = redemoinho | esq = esquiva
+   des = símbolo desenhado, 1..12 (0 = nenhum) */
+const nada=()=>({mov:0,dev:0,mira:0,el:0,seg:0,lan:0,gir:0,esq:0,des:0});
+function grava(e){const d=e.des|0;return[e.mov|(e.dev?32:0)|(d&3)<<6,e.mira|(d>>2)<<6,e.el|(e.seg?4:0)|(e.lan?8:0)|(e.gir?16:0)|(e.esq?32:0)];}
+function le(b){return{des:b[0]>>6|(b[1]>>6)<<2,mov:b[0]&31,dev:b[0]>>5&1,mira:b[1]&63,el:b[2]&3,seg:b[2]>>2&1,lan:b[2]>>3&1,gir:b[2]>>4&1,esq:b[2]>>5&1};}
 
 // Cada elemento tem um corpo: v velocidade, i embalo, p quanto é empurrado, en/ef/ec esquiva (duração, força, custo)
 const CORPO=[{v:1.02,i:.46,p:1,en:8,ef:4.5,ec:18},{v:.94,i:.72,p:.85,en:12,ef:3.5,ec:16},{v:1.12,i:.78,p:1.3,en:11,ef:4.1,ec:16},{v:.86,i:.36,p:.55,en:10,ef:3.5,ec:22}];
 // toque: velocidade, alcance, dano, empurrão | segurar: alcance, largura, dano e empurrão a cada 3 quadros
-const RAJ=[{v:3.7,l:40,d:9,k:1.3},{v:3.6,l:42,d:7,k:3},{v:5.3,l:26,d:6,k:4.4},{v:3.1,l:46,d:15,k:2.4}];
-const JATO=[{l:46,w:6,d:2.5,k:.12,m:.16},{l:58,w:5.5,d:1.1,k:.42,m:.14},{l:54,w:9,d:.9,k:.85,m:.14},{l:0,w:0,d:0,k:0,m:0}];
+const RAJ=[{v:3.7,l:40,d:9,k:1.3},{v:3.6,l:42,d:10,k:3},{v:5.3,l:28,d:12,k:4.4},{v:3.1,l:46,d:17,k:2.4}];
+const JATO=[{l:46,w:6,d:2.1,k:.12,m:.16},{l:58,w:5.5,d:2.1,k:.42,m:.14},{l:54,w:9,d:2.2,k:.85,m:.14},{l:0,w:0,d:0,k:0,m:0}];
 const TAL={vida:0,fol:0,regen:1,vel:1,dano:1,res:1,empurra:1,custo:1,esq:1,queima:1,bloco:1,raj:1};
 // Inimigos: fr = quanto cada elemento machuca | arma = aviso antes do golpe | bote = investida
 const TIPOS={
@@ -106,18 +107,18 @@ const PAR=[[-1,0,1,2],[0,-1,3,4],[1,3,-1,5],[2,4,5,-1]],COMBOS=['vapor','fornalh
 
 class Luta{
   // op: {W,H,parede,agua,semente,coisas}
-  constructor(op){const W=this.W=op.W,H=this.H=op.H,n=W*H;this.f=new Fluido(W,H);this.f.it=8;this.t=0;this.rnd=sorteio(this.semente=(op.semente|0)||7);
+  constructor(op){const W=this.W=op.W,H=this.H=op.H,n=W*H;this.f=new Fluido(W,H);this.f.it=8;this.t=0;this.gesto=op.gesto|0;this.quedas=[];this.rnd=sorteio(this.semente=(op.semente|0)||7);
     this.parede=op.parede||new Uint8Array(n);this.agua=op.agua||null;this.f.agua=this.agua;this.m=[];this.blocos=[];this.proj=[];this.vort=[];this.coisas=(op.coisas||[]).map(c=>({vale:1,treme:0,...c}));this.eventos=[];this.marca();}
   ev(t,d){this.eventos.push({t,...d});}
   entra(o){const T=TIPOS[o.tipo||'mago'],els=(o.els||[0]).slice(),ts=o.T?o.T.map(t=>({...TAL,...t})):[0,1,2,3].map(()=>({...TAL,...(o.t||{})}));const hp=(o.hp||T.hp||100)+(ts[0].vida||0);
     const m={tipo:'mago',time:1,modelo:0,forca:1,...o,els,T:ts,t:ts[els[0]],el:els[0],r:T.r,hp,max:hp,fol:100+ts[0].fol,mfol:100+ts[0].fol,vx:0,vy:0,kx:0,ky:0,mira:o.mira|0,anda:0,conj:0,segt:0,jl:0,golpe:0,raj:0,lanc:0,girou:0,seco:0,
-      queima:0,molhado:0,poeira:0,ac:[0,0,0,0],reac:0,gelo:0,preso:0,tonto:0,cego:0,lento:0,esq:0,edur:1,erec:0,ex:0,ey:0,eel:0,z:0,arma:0,bote:0,rec:0,gx:0,gy:0,bateu:0,cai:0,sx:o.x,sy:o.y,muro:0};this.m.push(m);return m;}
+      queima:0,molhado:0,poeira:0,ac:[0,0,0,0],reac:0,gelo:0,preso:0,tonto:0,cego:0,lento:0,esq:0,edur:1,erec:0,ex:0,ey:0,eel:0,z:0,arma:0,bote:0,rec:0,gx:0,gy:0,bateu:0,cai:0,sx:o.x,sy:o.y,muro:0,mao:null,traco:null,casca:0,cascat:0,cdc:0,quis:0};this.m.push(m);return m;}
   vivo(m){return m.hp>0&&!m.fora;}
   alvo(i){const a=this.m[i];let b=null,d=1e9;for(const m of this.m)if(m.time!==a.time&&this.vivo(m)&&!m.calmo){const q=(m.x-a.x)*(m.x-a.x)+(m.y-a.y)*(m.y-a.y);if(q<d){d=q;b=m;}}return b;}
   passo(es){const f=this.f;this.eventos.length=0;this.t++;const e=this.m.map((m,i)=>m.fora||m.hp<=0?null:(es&&es[i])||(m.ia?m.ia(this,i):nada()));
     for(let i=0;i<this.m.length;i++)if(!this.m[i].fora)this.corpo(this.m[i],e[i],i);
     for(let i=0;i<this.m.length;i++)for(let j=i+1;j<this.m.length;j++){const a=this.m[i],b=this.m[j];if(!this.vivo(a)||!this.vivo(b))continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy);if(d<10&&d>.1){const k=(10-d)*.1/d;this.anda(a,-dx*k,-dy*k);this.anda(b,dx*k,dy*k);}}
-    for(const p of this.proj)this.voa(p);this.proj=this.proj.filter(p=>p.vida>0);this.giros();this.pedras();this.objetos();
+    for(const p of this.proj)this.voa(p);this.proj=this.proj.filter(p=>p.vida>0);this.giros();this.caem();this.pedras();this.objetos();
     f.passo();if(this.t%2===0)f.chao();return this.eventos;}
   livre(x,y,m){if(x<3||y<2||x>=this.W-3||y>=this.H-2)return false;for(let k=-3;k<=3;k+=3){const c=(y|0)*this.W+((x+k)|0);if(m.z>1?this.duro[c]:this.f.sol[c])return false;if(this.agua&&this.agua[c]&&m.z<=1&&!m.voa&&!TIPOS[m.tipo].nada&&this.f.gelo[c]<.12)return false;}return true;}
   // quem acabou dentro de pedra ou de porta fechada volta para o chão livre mais perto
@@ -126,11 +127,11 @@ class Luta{
   corpo(m,o,i){const f=this.f,W=this.W;
     if(m.hp<=0){m.cai++;m.conj=0;m.kx*=.8;m.ky*=.8;this.anda(m,m.kx,m.ky);return;}
     const T=TIPOS[m.tipo],mago=m.tipo==='mago',C=mago?CORPO[m.el]:T,c=(m.y|0)*W+(m.x|0);
-    for(const k of ['reac','golpe','raj','lanc','girou','seco','erec','rec','cego','lento','preso','tonto'])if(m[k]>0)m[k]--;
+    for(const k of ['reac','golpe','raj','lanc','girou','seco','erec','rec','cego','lento','preso','tonto','cdc','cascat'])if(m[k]>0)m[k]--;if(m.casca>0&&m.cascat<=0)m.casca=0;
     // congelado: não faz nada até o gelo quebrar; esquivar ajuda a sair
     if(m.gelo>0){m.gelo-=o.esq&&m.time===0?7:1;if(m.gelo<=0){m.gelo=0;this.ev('solta',{i,x:m.x,y:m.y});}}
     const para=m.gelo>0||m.tonto>0;
-    if(mago&&m.els.includes(o.el)&&m.esq<=0&&m.el!==o.el&&!para){m.el=o.el;m.t=m.T[o.el];}
+    if(mago&&!(this.gesto&&!m.livre)&&m.els.includes(o.el)&&m.esq<=0&&m.el!==o.el&&!para){m.el=o.el;m.t=m.T[o.el];}
     if(!para)m.mira=o.mira&63;const t=m.t;
     this.contato(m,i,c);if(m.hp<=0)return;
     // ---------- mover ----------
@@ -160,9 +161,9 @@ class Luta{
     if(n){F/=n;A/=n;R/=n;T/=n;V/=n;U/=n;Y/=n;}const ar=m.z>1,fr=TIPOS[m.tipo].fr,meu=k=>m.tipo==='mago'&&m.el===k?.12:1;
     if(!ar&&m.gelo<=0){const g=.055*(m.tipo==='mago'?CORPO[m.el].p:TIPOS[m.tipo].p)*(m.esq>0?.2:1);m.vx+=U*g;m.vy+=Y*g;}
     let d=0;const lava=f.lava[c]>.2&&!ar&&!TIPOS[m.tipo].voa&&!(m.tipo==='mago'&&m.el===FOGO);
-    if(F>.10){d+=F*.42*fr[0]*meu(0);this.marcar(m,FOGO,F*.05*meu(0));}if(A>.10){d+=A*.10*fr[1]*meu(1);this.marcar(m,AGUA,A*.05*meu(1));}if(R>.12){d+=R*.08*fr[2]*meu(2);this.marcar(m,AR,R*.05*meu(2));}if(T>.18){d+=T*.20*fr[3]*meu(3);this.marcar(m,TERRA,T*.04*meu(3));}
+    if(F>.10){d+=F*.30*fr[0]*meu(0);this.marcar(m,FOGO,F*.05*meu(0));}if(A>.10){d+=A*.10*fr[1]*meu(1);this.marcar(m,AGUA,A*.05*meu(1));}if(R>.12){d+=R*.08*fr[2]*meu(2);this.marcar(m,AR,R*.05*meu(2));}if(T>.18){d+=T*.20*fr[3]*meu(3);this.marcar(m,TERRA,T*.04*meu(3));}
     if(V>.25){d+=V*.10;if(m.cego<12)m.cego=12;}if(lava){d+=.50*fr[0];m.queima=Math.max(m.queima,24);}
-    if(m.queima>0){m.queima--;d+=.13*fr[0];if(this.t%3===0)f.sopra(m.x,m.y-6,3,m.vx,-.5,FOGO,.16,.1);}
+    if(m.queima>0){m.queima--;d+=.10*fr[0];if(this.t%3===0)f.sopra(m.x,m.y-6,3,m.vx,-.5,FOGO,.16,.1);}
     m.molhado=Math.max(0,m.molhado-.0035);m.poeira=Math.max(0,m.poeira-.0045);for(let k=0;k<4;k++)m.ac[k]*=.96;
     if(d>0)this.fere(m,d*(m.gelo>0?.4:1),F>.1||lava||m.queima>0?FOGO:A>.1?AGUA:T>.18?TERRA:AR,1);}
   // marca do elemento no corpo; quando já existe outra marca, as duas reagem
@@ -176,7 +177,7 @@ class Luta{
     else if(k===3){m.gelo=Math.round(54*cu);m.vx=m.vy=0;f.sopra(x,y,8,0,0,AR,.3,.3);for(let j=-4;j<=4;j++)for(let h=-6;h<=6;h++){const c=((m.y+j)|0)*this.W+((m.x+h)|0);if(!f.sol[c]&&h*h/36+j*j/16<=1)f.gelo[c]=Math.max(f.gelo[c],.7);}}
     else if(k===4){m.preso=Math.round(75*cu);for(let j=-5;j<=5;j++)for(let h=-7;h<=7;h++)if(h*h/49+j*j/25<=1){const c=((m.y+j)|0)*this.W+((m.x+h)|0);if(!f.sol[c])f.lama[c]=1;}}
     else{this.fere(m,5*cu,TERRA);m.cego=110*cu;m.tonto=Math.max(m.tonto,10);f.sopra(x,y,10,0,0,TERRA,.8,.2);f.gira(x,y,16,4);}}
-  fere(m,d,el,leve){if(m.hp<=0||m.salvo)return;d*=m.t.res*(m.esq>0&&m.eel===TERRA?.35:1);if(d<=0)return;m.hp-=d;if(!leve)m.golpe=6;const i=this.m.indexOf(m);this.ev('dano',{i,d,el,x:m.x,y:m.y,leve:leve?1:0});if(m.hp<=0){m.hp=0;m.gelo=0;this.ev('cai',{i,x:m.x,y:m.y});}}
+  fere(m,d,el,leve){if(m.hp<=0||m.salvo)return;if(m.casca>0){d*=leve?.5:.25;if(!leve&&d>.5){m.casca--;this.ev('casca',{i:this.m.indexOf(m),x:m.x,y:m.y});}}d*=m.t.res*(m.esq>0&&m.eel===TERRA?.35:1);if(d<=0)return;m.hp-=d;if(!leve)m.golpe=6;const i=this.m.indexOf(m);this.ev('dano',{i,d,el,x:m.x,y:m.y,leve:leve?1:0});if(m.hp<=0){m.hp=0;m.gelo=0;this.ev('cai',{i,x:m.x,y:m.y});}}
   // golpe direto: rajada, jato, pedra ou corpo
   acerta(m,d,el,o={}){const i=this.m.indexOf(m),T=TIPOS[m.tipo],de=o.de;if(de)d*=(de.forca||1)*de.t.dano;
     if(m.esq>0&&m.eel!==TERRA&&!o.jato){this.ev('escapou',{i,x:m.x,y:m.y});return false;}
@@ -184,16 +185,32 @@ class Luta{
     if(el>=0)d*=T.fr[el];if(m.gelo>0&&d>=3){m.gelo=0;d+=16;this.ev('estilhaca',{i,x:m.x,y:m.y});}
     const p=(m.tipo==='mago'?CORPO[m.el].p:T.p)*(m.preso>0?.15:1)*(m.chefe?.35:1)*(de?de.t.empurra:1);m.kx+=(o.kx||0)*p;m.ky+=(o.ky||0)*p;
     if(d>0)this.fere(m,d,el,o.jato&&d<4?1:0);if(el>=0)this.marcar(m,el,o.marca??.5,de);if(el===TERRA&&!o.jato&&!m.chefe)m.tonto=Math.max(m.tonto,m.time===0?8:18);return true;}
-  conjura(m,o,i,para){const f=this.f,t=m.t,dx=DX[m.mira],dy=DY[m.mira],px=m.x+dx*8,py=m.y-6+dy*7;if(!o.seg&&m.raj<=8)m.fol=Math.min(m.mfol,m.fol+.95*t.regen);
+  // o símbolo desenhado acende na mão. outro elemento desenhado por cima de um ainda inteiro funde os dois
+  acende(m,s,i){const el=s&3,tipo=s>>2;if(!m.els.includes(el))return;const h=m.mao;if(tipo===2&&(el===AGUA||el===TERRA)){m.mao=null;const c=36*m.t.custo;if(m.fol<c||el===AGUA&&m.cdc>0){this.ev('falha',{i,s,x:m.x,y:m.y});return;}m.fol-=c;m.conj=12;if(m.esq<=0){m.el=el;m.t=m.T[el];}
+      if(el===AGUA){m.cdc=360;m.queima=0;m.hp=Math.min(m.max,m.hp+m.max*(m.time===0?.3:.07));for(let k=0;k<8;k++)this.f.sopra(m.x+DX[k*8]*7,m.y-3+DY[k*8]*6,3,-DY[k*8]*1.6,DX[k*8]*1.4,AGUA,.4,.5);this.ev('cura',{i,x:m.x,y:m.y});}
+      else{m.casca=3;m.cascat=360;this.f.sopra(m.x,m.y,8,0,0,TERRA,.6,.1);this.ev('veste',{i,x:m.x,y:m.y});}return;}
+    let b=-1;if(h&&!tipo&&!h.tipo&&h.b<0&&h.el!==el&&h.c===3){b=el;m.mao={s:h.s,el:h.el,tipo:0,b,c:1,t:300};}else m.mao={s,el,tipo,b,c:tipo?1:3,t:300};m.conj=10;this.ev('acende',{i,s,el,b,x:m.x,y:m.y});}
+  especial(m,i,dx,dy){if(m.el===FOGO){let x=m.x+dx*42,y=m.y+dy*40,b=1e9;for(const q of this.m)if(q.time!==m.time&&this.vivo(q)&&!q.calmo){const X=q.x-m.x,Y=q.y-m.y,a=X*dx+Y*dy,s=Math.abs(X*dy-Y*dx);if(a>0&&a<96&&s<9+a*.2&&a<b){b=a;x=q.x+q.vx*12;y=q.y+q.vy*12;}}this.quedas.push({x:Math.max(8,Math.min(this.W-9,x)),y:Math.max(14,Math.min(this.H-9,y)),t:26,de:m});this.ev('chama_meteoro',{i,x,y});return;}
+    // raio: acerta o primeiro da linha e salta para quem estiver perto; molhado conduz melhor
+    let c=null,b=1e9;for(const q of this.m)if(q.time!==m.time&&this.vivo(q)&&!q.calmo){const X=q.x-m.x,Y=q.y-m.y,a=X*dx+Y*dy,s=Math.abs(X*dy-Y*dx);if(a>0&&a<86&&s<8+a*.2&&a<b&&this.ve(m,q)){b=a;c=q;}}
+    const p=[[m.x+dx*8,m.y-6+dy*7]],ja=[];if(!c){let l=8;while(l<72&&!this.f.sol[((m.y-6+dy*l)|0)*this.W+((m.x+dx*l)|0)])l+=2;p.push([m.x+dx*l,m.y-6+dy*l]);}
+    while(c&&ja.length<4){const mol=c.molhado>.2;ja.push(c);p.push([c.x,c.y-6]);const tn=c.chefe?6:26;this.acerta(c,(ja.length>1?9:15)*(mol?1.5:1),AR,{de:m,kx:dx*1.4,ky:dy*1.4,marca:0});c.tonto=Math.max(c.tonto,tn);if(!mol&&ja.length>1)break;let n=null,g=2300;for(const q of this.m)if(q.time!==m.time&&this.vivo(q)&&!q.calmo&&!ja.includes(q)){const d=(q.x-c.x)*(q.x-c.x)+(q.y-c.y)*(q.y-c.y);if(d<g){g=d;n=q;}}c=n;}
+    const u=p[p.length-1];for(const k of this.coisas)if(k.vale>0&&(k.x-u[0])*(k.x-u[0])+(k.y-u[1])*(k.y-u[1])<(k.r+14)*(k.r+14))this.mexe(k,AR,.7);this.ev('raio',{i,p,x:u[0],y:u[1]});}
+  caem(){for(const q of this.quedas)if(--q.t===0){const {x,y,de}=q,f=this.f;for(const o of this.m)if(o.time!==de.time&&this.vivo(o)&&!o.calmo){const X=o.x-x,Y=(o.y-y)*1.2,d=Math.sqrt(X*X+Y*Y)+.1;if(d<20){if(o.esq>0&&o.eel!==TERRA)continue;this.acerta(o,d<10?28:18,FOGO,{kx:X/d*4,ky:Y/d*4,de,marca:.6});}}for(let j=-5;j<=5;j++)for(let h=-7;h<=7;h++)if(h*h/49+j*j/25<=1){const c=((y+j)|0)*this.W+((x+h)|0);if(!f.sol[c]&&!(this.agua&&this.agua[c]))f.lava[c]=1;}f.acorda(x,y,12);f.sopra(x,y,13,0,0,FOGO,1.6,.2);f.empurra(x,y,24,5);for(const k of this.coisas)if(k.vale>0&&(k.x-x)*(k.x-x)+(k.y-y)*(k.y-y)<(k.r+16)*(k.r+16))this.mexe(k,FOGO,.9);this.ev('meteoro',{x,y});}this.quedas=this.quedas.filter(q=>q.t>0);}
+  conjura(m,o,i,para){const f=this.f,G=this.gesto&&!m.livre;if(G){if(o.des&&!para)this.acende(m,o.des-1,i);if(m.mao&&--m.mao.t<=0)m.mao=null;const h=m.mao;if(!h||h.tipo||h.b>=0)o.seg=0;if(!h){o.lan=0;m.quis=0;}else if(m.el!==h.el){if(m.esq>0){o.seg=0;if(o.lan)m.quis=9;o.lan=0;}else{m.el=h.el;m.t=m.T[h.el];}}}
+    const t=m.t,dx=DX[m.mira],dy=DY[m.mira],px=m.x+dx*8,py=m.y-6+dy*7;if(!o.seg&&m.raj<=8)m.fol=Math.min(m.mfol,m.fol+.95*t.regen);
     const seg=o.seg&&!para&&m.fol>1.2&&!m.seco&&m.esq<=0;
     if(seg){m.conj=Math.min(12,m.conj+1);m.segt++;m.fol-=[1.05,.95,.85,1.0][m.el]*t.custo;if(m.el===TERRA)this.muralha(m,i,dx,dy);else this.jato(m,i,px,py,dx,dy);if(m.fol<=1.2)m.seco=24;}
-    else{if(m.segt>8&&m.el===TERRA&&!para)this.solta(m,i,dx,dy);m.segt=0;m.jl=0;m.conj=Math.max(0,m.conj-1);}
+    else{if(m.segt>8&&m.el===TERRA&&!para)this.solta(m,i,dx,dy);if(G&&m.segt>5&&m.mao&&!m.mao.tipo)m.mao=null;m.segt=0;m.jl=0;m.conj=Math.max(0,m.conj-1);}
     if(para)return;
     if(o.lan)m.quis=9;else if(m.quis>0)m.quis--; // toque dado um instante antes da hora não se perde
-    if(m.quis>0&&m.raj<=0&&m.fol>=14*t.custo){m.quis=0;const r=RAJ[m.el];m.fol-=14*t.custo;m.raj=11;m.conj=10;m.lanc=8;this.proj.push({x:px,y:py,vx:dx*r.v*t.raj,vy:dy*r.v*t.raj,el:m.el,de:m,vida:r.l});this.ev('lanca',{el:m.el,i,x:px,y:py});}
-    if(o.gir&&m.raj<=0&&m.fol>=30*t.custo){m.fol-=30*t.custo;m.raj=24;m.conj=12;m.girou=18;
+    if(G&&m.mao&&m.el!==m.mao.el)return;
+    if(G&&m.quis>0&&m.raj<=0&&m.mao&&m.mao.tipo){const c=30*t.custo;if(m.fol>=c){m.quis=0;const tp=m.mao.tipo;m.mao=null;if(tp===1)this.girar(m,i,dx,dy);else{m.fol-=c;m.raj=20;m.conj=12;m.lanc=10;this.especial(m,i,dx,dy);}}return;}
+    if(m.quis>0&&m.raj<=0&&m.fol>=14*t.custo){m.quis=0;const r=RAJ[m.el],bb=G&&m.mao?m.mao.b:-1;if(G&&m.mao&&--m.mao.c<=0)m.mao=null;m.fol-=14*t.custo;m.raj=11;m.conj=10;m.lanc=8;this.proj.push({x:px,y:py,vx:dx*r.v*t.raj,vy:dy*r.v*t.raj,el:m.el,b:bb,de:m,vida:r.l});this.ev('lanca',{el:m.el,b:bb,i,x:px,y:py});}
+    if(o.gir&&!G&&m.raj<=0&&m.fol>=30*t.custo)this.girar(m,i,dx,dy);}
+  girar(m,i,dx,dy){const f=this.f,t=m.t;m.fol-=30*t.custo;m.raj=24;m.conj=12;m.girou=18;
       if(m.el===TERRA){const X=m.x+dx*28,Y=m.y+dy*26;for(let k=0;k<8;k++)this.pedra(X+DX[k*8]*15,Y+DY[k*8]*12,m);f.sopra(X,Y,9,0,0,TERRA,.8,.1);for(const q of this.m)if(q.time!==m.time&&this.vivo(q)&&(q.x-X)*(q.x-X)+(q.y-Y)*(q.y-Y)<240){this.acerta(q,11,TERRA,{de:m});q.tonto=Math.max(q.tonto,q.chefe?0:34);}this.ev('tremor',{x:X,y:Y,i});}
-      else this.vort.push({x:m.x+dx*20,y:m.y-6+dy*20,vx:dx*[.95,.25,1.5][m.el],vy:dy*[.95,.25,1.5][m.el],el:m.el,de:m,vida:[70,96,60][m.el],s:(m.mira&1)?1:-1});this.ev('gira',{el:m.el,i,x:m.x,y:m.y});}}
+      else this.vort.push({x:m.x+dx*20,y:m.y-6+dy*20,vx:dx*[.95,.25,1.5][m.el],vy:dy*[.95,.25,1.5][m.el],el:m.el,de:m,vida:[70,96,60][m.el],s:(m.mira&1)?1:-1});this.ev('gira',{el:m.el,i,x:m.x,y:m.y});}
   // segurar: o jato cresce até o alcance, para no que encontrar e acerta quem estiver na linha
   jato(m,i,px,py,dx,dy){const f=this.f,J=JATO[m.el];m.jl=Math.min(J.l,m.jl+5.5);let l=0;while(l<m.jl){const c=((py+dy*l)|0)*this.W+((px+dx*l)|0);if(f.sol[c])break;l+=2;}
     const b=(this.rnd()-.5)*(m.el===FOGO?.26:.08),vx=dx-dy*b,vy=dy+dx*b,V=[5.5,5.8,7.2][m.el];f.sopra(px,py,[5,4.4,7][m.el],vx*V,vy*V,m.el,[.8,.8,.5][m.el],.95);for(let k=10+(this.t%3)*4;k<l-2;k+=13)f.sopra(px+vx*k,py+vy*k,[4.4,4,6.4][m.el],vx*V*.9,vy*V*.9,m.el,[.5,.55,.32][m.el],.6);
@@ -207,14 +224,15 @@ class Luta{
   pedra(x,y,m){if(this.f.sol[(y|0)*this.W+(x|0)]||this.agua&&this.agua[(y|0)*this.W+(x|0)])return;for(const b of this.blocos)if((b.x-x)*(b.x-x)+(b.y-y)*(b.y-y)<30)return;for(const q of this.m)if(this.vivo(q)&&(q.x-x)*(q.x-x)+(q.y-y)*(q.y-y)<80)return;this.blocos.push({x,y,hp:m.t.bloco,t:0,quente:0,v:(this.rnd()*4)|0,de:m,vx:0,vy:0});if(this.blocos.length>26)this.blocos.shift();this.marca();}
   marca(){const s=this.f.sol,W=this.W,D=this.duro=this.duro||new Uint8Array(s.length);D.set(this.parede);s.set(this.parede);for(const b of this.blocos)if(!b.vx&&!b.vy)for(let j=-3;j<=3;j++)for(let i=-4;i<=4;i++)if(i*i/17+j*j/10<1)s[((b.y|0)+j)*W+(b.x|0)+i]=1;for(const k of this.coisas)if(k.solida&&k.vale>0)for(let j=-k.h;j<=k.h;j++)for(let i=-k.w;i<=k.w;i++){const c=((k.y|0)+j)*W+(k.x|0)+i;s[c]=D[c]=1;}}
   pedras(){const f=this.f,fo=f.q[0],W=this.W;let caiu=false;for(const b of this.blocos){b.t++;
-      if(b.vx||b.vy){b.voo++;for(let s=0;s<2&&b.hp>0;s++){b.x+=b.vx*.5;b.y+=b.vy*.5;if(f.sol[(b.y|0)*W+(b.x|0)]||b.voo>26){b.hp=0;break;}for(const q of this.m)if(q.time!==b.de.time&&this.vivo(q)&&(q.x-b.x)*(q.x-b.x)+(q.y-3-b.y)*(q.y-3-b.y)<72){if(this.acerta(q,8,TERRA,{kx:b.vx*.5,ky:b.vy*.5,de:b.de,marca:.3}))b.hp=0;break;}}if(b.hp<=0){for(const k of this.coisas)if(k.vale>0&&(k.x-b.x)*(k.x-b.x)+(k.y-b.y)*(k.y-b.y)<(k.r+9)*(k.r+9))this.mexe(k,TERRA,.3);this.ev('estoura',{el:3,x:b.x,y:b.y,leve:1});f.sopra(b.x,b.y,5,0,0,TERRA,.6,.2);caiu=true;}continue;}
+      if(b.vx||b.vy){b.voo++;for(let s=0;s<2&&b.hp>0;s++){b.x+=b.vx*.5;b.y+=b.vy*.5;if(f.sol[(b.y|0)*W+(b.x|0)]||b.voo>26){b.hp=0;break;}for(const q of this.m)if(q.time!==b.de.time&&this.vivo(q)&&(q.x-b.x)*(q.x-b.x)+(q.y-3-b.y)*(q.y-3-b.y)<72){if(this.acerta(q,10,TERRA,{kx:b.vx*.5,ky:b.vy*.5,de:b.de,marca:.3}))b.hp=0;break;}}if(b.hp<=0){for(const k of this.coisas)if(k.vale>0&&(k.x-b.x)*(k.x-b.x)+(k.y-b.y)*(k.y-b.y)<(k.r+9)*(k.r+9))this.mexe(k,TERRA,.3);this.ev('estoura',{el:3,x:b.x,y:b.y,leve:1});f.sopra(b.x,b.y,5,0,0,TERRA,.6,.2);caiu=true;}continue;}
       const c=(b.y|0)*W+(b.x|0);let q=0;for(const [i,j] of [[-5,0],[5,0],[0,-5],[0,5],[4,4],[-4,4],[4,-4],[-4,-4]])q+=fo[c+j*W+i]||0;b.hp-=.0050+(q>.8?.010*q:0);b.quente=Math.min(1,b.quente*.96+q*.02);if(b.hp<=0){caiu=true;f.sopra(b.x,b.y,5,0,0,TERRA,.7,.1);if(b.quente>.12){for(let j=-4;j<=4;j++)for(let i=-5;i<=5;i++){const d=i*i/25+j*j/16;if(d<.5+this.rnd()*.9)f.lava[c+j*W+i]=1.1-d*.5;}f.acorda(b.x,b.y,6);}this.ev('desaba',{x:b.x,y:b.y,q:b.quente});}}
     if(caiu){this.blocos=this.blocos.filter(b=>b.hp>0);this.marca();}}
   voa(p){const f=this.f,W=this.W,r=RAJ[p.el];p.vida--;for(let s=0;s<2;s++){p.x+=p.vx*.5;p.y+=p.vy*.5;const c=(p.y|0)*W+(p.x|0);if(p.x<3||p.x>W-4||p.y<3||p.y>this.H-4||f.sol[c]||p.vida<=0)return this.estoura(p);
       for(const o of this.m)if(o.time!==p.de.time&&this.vivo(o)&&!o.calmo&&o.z<4&&(o.x-p.x)*(o.x-p.x)+(o.y-6-p.y)*(o.y-6-p.y)<(o.r+2)*(o.r+2)){if(o.esq>0&&o.eel!==TERRA){if(p.viu!==o){p.viu=o;this.ev('escapou',{i:this.m.indexOf(o),x:o.x,y:o.y});}continue;}return this.estoura(p,o);}
       for(const q of this.proj)if(q!==p&&q.de.time!==p.de.time&&q.vida>0&&(q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y)<50){this.estoura(q);return this.estoura(p);}}
-    if(p.el===AR&&this.agua)for(let k=0;k<3;k++)this.congela(p.x,p.y+5,7);const c=(p.y|0)*W+(p.x|0);p.vx+=(f.u[c]-p.vx)*(p.el===TERRA?.012:.025);p.vy+=(f.v[c]-p.vy)*(p.el===TERRA?.012:.025);f.sopra(p.x,p.y,[4.6,5,6.5,3.6][p.el],p.vx*.9,p.vy*.9,p.el,[.80,.85,.34,.26][p.el],.7);}
+    if(p.el===AR&&this.agua)for(let k=0;k<3;k++)this.congela(p.x,p.y+5,7);const c=(p.y|0)*W+(p.x|0);p.vx+=(f.u[c]-p.vx)*(p.el===TERRA?.012:.025);p.vy+=(f.v[c]-p.vy)*(p.el===TERRA?.012:.025);const e=p.b>=0&&this.t&1?p.b:p.el;f.sopra(p.x,p.y,[4.6,5,6.5,3.6][e]*(p.b>=0?1.2:1),p.vx*.9,p.vy*.9,e,[.80,.85,.34,.26][e],.7);}
   estoura(p,alvo){const f=this.f,r=RAJ[p.el];p.vida=0;const x=p.x-p.vx*.4,y=p.y-p.vy*.4,l=Math.sqrt(p.vx*p.vx+p.vy*p.vy)+.01,X=p.vx/l,Y=p.vy/l;f.empurra(x,y,17,[3.0,2.6,5.2,2.4][p.el]);f.sopra(x,y,p.el===AR?11:9.5,p.vx*.4,p.vy*.4,p.el,[1.3,1.4,.6,1.0][p.el],.25);this.ev('estoura',{el:p.el,x,y,certo:alvo?1:0});
+    if(p.b>=0){const k=PAR[p.el][p.b];this.ev('fusao',{k,a:p.el,b:p.b,x,y});f.sopra(x,y,10,p.vx*.3,p.vy*.3,p.b,1,.25);for(const o of this.m)if(o.time!==p.de.time&&this.vivo(o)&&!o.calmo&&(o===alvo||(o.x-x)*(o.x-x)+(o.y-6-y)*(o.y-6-y)<300)){this.acerta(o,r.d*1.2,p.el,{kx:X*r.k,ky:Y*r.k,de:p.de,marca:0});if(this.vivo(o)&&o.reac<=0)this.reage(o,k,p.de);}for(const k of this.coisas)if(k.vale>0&&(k.x-x)*(k.x-x)+(k.y-y)*(k.y-y)<(k.r+12)*(k.r+12))this.mexe(k,k.quer===p.b?p.b:p.el,.7);return;}
     if(alvo)this.acerta(alvo,r.d,p.el,{kx:X*r.k,ky:Y*r.k,de:p.de});for(const o of this.m)if(o!==alvo&&o.time!==p.de.time&&this.vivo(o)&&!o.calmo&&(o.x-x)*(o.x-x)+(o.y-6-y)*(o.y-6-y)<130)this.acerta(o,r.d*.5,p.el,{kx:X*r.k*.5,ky:Y*r.k*.5,de:p.de,marca:.25});
     for(const b of this.blocos)if((b.x-x)*(b.x-x)+(b.y-y)*(b.y-y)<120)b.hp-=[.45,.25,.35,.6][p.el];for(const k of this.coisas)if(k.vale>0&&(k.x-x)*(k.x-x)+(k.y-y)*(k.y-y)<(k.r+11)*(k.r+11))this.mexe(k,p.el,.4);}
   giros(){const f=this.f;for(const w of this.vort){w.vida--;const c=((w.y+w.vy*4)|0)*this.W+((w.x+w.vx*4)|0);if(this.parede[c]){w.vx*=-1;w.vy*=-1;}w.x+=w.vx;w.y+=w.vy;const k=Math.min(1,w.vida/18);f.gira(w.x,w.y,w.el===AR?26:22,(w.el===AR?4.6:3.6)*w.s*k,(w.el===AGUA?1.5:.75)*k);if(w.vida>14)for(const h of [0,32])f.sopra(w.x+DX[(this.t*7+h)&63]*9,w.y+DY[(this.t*7+h)&63]*9,4.2,0,0,w.el,.34,0);
@@ -243,15 +261,18 @@ class Luta{
 // ---------- cabeças: devolvem o mesmo comando de 3 bytes que um jogador ----------
 // d distância preferida, j gosto por segurar, r por toque, g por redemoinho, e por esquiva
 const ESTILOS={equilibrado:{d:46,j:.6,r:.7,g:.4,e:.5},feroz:{d:30,j:.85,r:.55,g:.3,e:.7},atirador:{d:68,j:.15,r:1,g:.25,e:.5},cauteloso:{d:58,j:.4,r:.7,g:.7,e:.9},muralha:{d:44,j:.8,r:.6,g:.7,e:.2}};
-function cabeca(s,n,estilo){const b={r:sorteio(s),n,s:ESTILOS[estilo]||ESTILOS.equilibrado,t:20,mov:0,seg:0,lado:1,el:0};
+function cabeca(s,n,estilo,op={}){const b={tr:0,tt:1,sb:0,r:sorteio(s),n,s:ESTILOS[estilo]||ESTILOS.equilibrado,t:20,mov:0,seg:0,lado:1,el:0};
   return(L,i)=>{const m=L.m[i],o=L.alvo(i),r=b.r,e=nada(),S=b.s,k0=Math.min(1,n/4),f=L.f,W=L.W;e.el=m.el;if(!o)return e;b.t--;const dx=o.x-m.x,dy=o.y-m.y,d=Math.sqrt(dx*dx+dy*dy)+.01;
     if(b.t<=0){b.t=(9+r()*(26-n*5))|0;if(b.t<4)b.t=4;const longe=d>S.d+10||!L.ve(m,o)?1:d<S.d-12?-1:0;if(r()<.3)b.lado*=-1;let [vx,vy]=longe>0?L.rumo(m,o.x,o.y):[dx*longe,dy*longe];const l=Math.sqrt(vx*vx+vy*vy)+.01;vx=vx/l*(longe?1:0)-dy/d*b.lado*.7;vy=vy/l*(longe?1:0)+dx/d*b.lado*.7;
       for(let k=0;k<16;k++){const c=((m.y+DY[k*4]*11)|0)*W+((m.x+DX[k*4]*11)|0),R=(m.el===FOGO?0:f.q[0][c]||0)+(f.lava[c]||0)*1.4+(L.parede[c]?1.3:0)+(L.agua&&L.agua[c]?1:0);vx-=DX[k*4]*R*(.25+n*.2);vy-=DY[k*4]*R*(.25+n*.2);}b.mov=r()<.14-.03*n?0:((angulo(vx,vy)+2)>>2)%16+1;
       // procura fechar uma combinação com a marca que o alvo já tem
       b.el=m.els[(r()*m.els.length)|0];if(r()<.25+k0*.7){const a=o.molhado>.38?[2,3]:o.queima>8?[2,3]:o.poeira>.38?[2,1]:o.gelo>0?[3,0]:[1,0];const x=a.find(x=>m.els.includes(x));if(x!=null)b.el=x;}
-      const al=JATO[b.el].l||40;b.seg=m.fol>28&&d<al&&r()<S.j*(.6+k0*.4)?1:0;const q=r();b.lan=!b.seg&&m.fol>24&&q<S.r*(.55+k0*.4)?1:0;b.gir=!b.seg&&!b.lan&&m.fol>44&&d<60&&r()<S.g*(.25+k0*.5)?1:0;if(b.seg)b.t=Math.max(b.t,20);}
+      const al=JATO[b.el].l||40;b.seg=m.fol>28&&d<al&&r()<S.j*(.6+k0*.4)?1:0;const q=r();b.lan=!b.seg&&m.fol>24&&q<S.r*(.55+k0*.4)?1:0;b.gir=!b.seg&&!b.lan&&m.fol>44&&d<60&&r()<S.g*(.25+k0*.5)?1:0;if(b.seg)b.t=Math.max(b.t,20);
+      if(L.gesto&&!m.livre&&(b.seg||b.lan||b.gir)){const h=m.mao;if(h&&!h.tipo&&r()<.55)b.el=h.el;let s=b.gir?b.el+4:b.el;if(n>=(op.esp??2.2)&&r()<.2){const x=8+m.els[(r()*m.els.length)|0];if(x===9?m.hp<m.max*.6&&m.cdc<=0:x===11?m.casca<=0:1)s=x;}if(!(h&&(h.s===s||!h.tipo&&s<4&&h.el===s))){b.sb=s;b.tr=b.tt=(op.traco||Math.max(9,25-n*4|0))+(r()*6|0);b.t+=b.tr;}}}
     if(m.erec<=0&&m.esq<=0&&m.fol>24&&m.gelo<=0){let p=0;for(const w of L.proj)if(w.de.time!==m.time){const X=m.x-w.x,Y=m.y-6-w.y,l=Math.sqrt(X*X+Y*Y)+.1;if(l<30&&(X*w.vx+Y*w.vy)/l>2)p=1;}if(o.segt>6&&d<50)p=1;if(p&&r()<.02+k0*.16*S.e){e.esq=1;b.mov=(((angulo(dx,dy)+(r()<.5?16:48))&63)>>2)+1;b.t=8;}}
-    const t=d/4*(.15+k0*.85),er=(1-k0)*8+.6+(m.cego>0?26:0);e.mira=angulo(dx+o.vx*t+(r()-.5)*er*2,dy+o.vy*t+(r()-.5)*er*2);e.mov=b.mov;e.el=b.el;e.seg=b.seg&&m.fol>4?1:0;e.lan=b.lan;e.gir=b.gir;b.lan=b.gir=0;return e;};}
+    const t=d/4*(.15+k0*.85),er=(1-k0)*8+.6+(m.cego>0?26:0);e.mira=angulo(dx+o.vx*t+(r()-.5)*er*2,dy+o.vy*t+(r()-.5)*er*2);e.mov=b.mov;e.el=b.el;
+    if(L.gesto&&!m.livre){if(m.gelo>0||m.tonto>0){if(b.tr>0)b.seg=b.lan=b.gir=0;b.tr=0;m.traco=null;}if(b.tr>0){b.tr--;m.traco={s:b.sb,k:1-b.tr/b.tt};if(b.tr===0){e.des=b.sb+1;m.traco=null;}e.dev=1;return e;}const h=m.mao;if(!h){b.lan=b.gir=0;}else if(h.tipo||h.b>=0){e.lan=b.seg||b.lan||b.gir?1:0;if(e.lan)b.seg=b.lan=b.gir=0;return e;}}
+    e.seg=b.seg&&m.fol>4?1:0;e.lan=b.lan;e.gir=b.gir;b.lan=b.gir=0;return e;};}
 // criaturas: cercam, avisam e atacam de perto
 function instinto(s){const r=sorteio(s);let t=0,lado=1,mov=0;return(L,i)=>{const m=L.m[i],T=TIPOS[m.tipo],o=L.alvo(i),e=nada();if(!o)return e;const dx=o.x-m.x,dy=o.y-m.y,d=Math.sqrt(dx*dx+dy*dy)+.01;if(!m.viu){if(d<(m.vista||74))m.viu=1;else return e;}e.mira=angulo(dx,dy);
     if(m.cego>0){if(--t<=0){t=8;mov=1+(r()*16|0);}e.mov=mov;e.dev=1;return e;}if(m.rec>0){e.mov=((angulo(-dx-dy*lado,-dy+dx*lado)+2)>>2)%16+1;e.dev=1;return e;}

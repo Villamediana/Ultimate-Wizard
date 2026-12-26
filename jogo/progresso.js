@@ -11,13 +11,14 @@ const HAB=[
  ['assobio',2,'Assobio',4,'+6% na rajada',(t,r)=>t.raj*=1+.06*r],['pluma',2,'Pluma',4,'+3% de velocidade',(t,r)=>t.vel*=1+.03*r],['salto',2,'Salto alto',3,'+7% de esquiva',(t,r)=>t.esq*=1+.07*r],
  ['pedra',3,'Pedra velha',4,'+20% de dureza',(t,r)=>t.bloco*=1+.20*r],['calo',3,'Calo',4,'-3% de dano sofrido',(t,r)=>t.res*=1-.03*r],['punho',3,'Punho pesado',3,'+5% de dano',(t,r)=>t.dano*=1+.05*r],
 ].map(([id,el,nome,max,txt,f])=>({id,el,nome,max,txt,f}));
-const novo=()=>({v:2,hist:0,sala:'f1_cela',fog:null,nivel:0,ped:0,topo:0,pts:0,hab:{},els:[],vida:0,sombra:0,salvos:0,f:{},limpas:{},tre:{},vis:{},fim:null,cfg:{som:1,vibra:1,canhoto:0}});
+const novo=()=>({v:2,hist:0,sala:'f1_cela',fog:null,nivel:0,ped:0,topo:0,pts:0,hab:{},els:[],sim:{},vida:0,sombra:0,salvos:0,f:{},limpas:{},tre:{},vis:{},fim:null,cfg:{som:1,vibra:1,canhoto:0}});
 function talentos(s){return[0,1,2,3].map(e=>{const t={...N.TAL};t.vida=s.vida+3*s.nivel;t.dano=1+.025*s.nivel;for(const h of HAB)if((h.el===-1||h.el===e)&&s.hab[h.id])h.f(t,s.hab[h.id]);return t;});}
 function gasta(s,id){const h=HAB.find(h=>h.id===id);if(!h||s.pts<=0||(s.hab[id]||0)>=h.max||(h.el>=0&&!s.els.includes(h.el)))return false;s.hab[id]=(s.hab[id]||0)+1;s.pts--;return true;}
 function ganha(s,n){let sobe=0;s.ped+=n;while(s.nivel<MAX&&s.ped>=precisa(s.nivel)){s.ped-=precisa(s.nivel);s.nivel++;sobe++;if(s.nivel>s.topo){s.topo=s.nivel;s.pts++;}}if(s.nivel>=MAX)s.ped=0;return sobe;}
 function perde(s,n){let cai=0;const min=piso(s.nivel);while(n>0){if(s.ped>=n){s.ped-=n;break;}n-=s.ped;s.ped=0;if(s.nivel<=min)break;s.nivel--;cai++;s.ped=precisa(s.nivel);}return cai;}
 const forca=n=>.34+.05*n;                       // quanto o golpe de um rival de perícia n machuca
+const PESO=[.78,1,.95,.84];                       // rival só de fogo ou só de terra pega mais leve
 const queda=s=>3+(s.nivel>>1);
-const api={forca,MAX,PISOS,HAB,precisa,piso,novo,talentos,gasta,ganha,perde,queda};
+const api={PESO,forca,MAX,PISOS,HAB,precisa,piso,novo,talentos,gasta,ganha,perde,queda};
 if(typeof module!=='undefined')module.exports=api;raiz.Progresso=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

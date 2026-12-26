@@ -32,8 +32,12 @@ class Som{
     case'arma':this.tom(620,760,.10,.16,{onda:'square',lp:1500});break;case'bote':this.ch(500,1600,.16,.26);break;
     case'trombada':case'tremor':this.tom(70,28,.5,.75*p);this.ch(520,70,.45,.55*p,{tipo:'lowpass',eco:1});break;case'solta_pedra':this.ch(260,900,.3,.5,{tipo:'lowpass'});break;
     case'desaba':this.ch(800,140,.22,.18,{tipo:'lowpass'});break;case'gira':this.ch(260,1300,.7,.3*p,{q:2,a:.2,eco:1});break;case'abre':this.toca('porta');break;case'afunda':this.ch(1200,300,.4,.4,{q:1,eco:1});break;
+    case'acende':this.ch([500,1500,1300,240][v.el],[1900,700,3600,120][v.el],.26,.34*p,{q:2,eco:1});this.corda(nota(7+v.el+(v.b>=0?4:0)),.16*p,0,.7);if(v.b>=0)this.corda(nota(9+v.b),.16*p,.06,.8);break;case'falha':this.toca('apaga');break;
+    case'cura':[0,2,4,7].forEach((g,i)=>this.tom(nota(7+g),nota(7+g),.6,.13*p,{t:i*.06,onda:'sine',eco:1}));break;case'veste':this.tom(90,60,.3,.5*p);this.ch(600,160,.3,.4*p,{tipo:'lowpass'});break;case'casca':this.tom(160,60,.14,.5);this.ch(900,200,.12,.3,{tipo:'lowpass'});break;
+    case'chama_meteoro':this.ch(200,2600,.85,.34,{q:1.4,a:.5,eco:1});this.tom(900,120,.85,.12,{onda:'sine',a:.1});break;case'meteoro':this.tom(74,22,.9,1);this.ch(1500,50,.9,.9,{tipo:'lowpass',eco:1});break;
+    case'raio':this.ch(7000,900,.12,.55,{q:.6});this.ch(2400,80,.6,.7,{tipo:'lowpass',eco:1,t:.03});this.tom(1800,60,.12,.3,{onda:'sawtooth',lp:4000});break;case'fusao':this.tom(120,46,.4,.5);this.ch(3000,500,.4,.4,{eco:1});break;
     case'cai':if(meu){this.tom(110,30,1.2,.8);this.ch(400,60,1,.4,{tipo:'lowpass',eco:1});}else{this.tom(300,70,.4,.45,{eco:1});this.ch(1800,300,.4,.26,{eco:1});}break;}}
-  toca(n){if(n==='clique'){this.tom(520,380,.07,.26,{onda:'square',lp:1800});}if(n==='alma'){this.a=((this.a||0)+1)%6;this.tom(nota(7+this.a),nota(7+this.a),.5,.17,{onda:'sine',eco:1});this.tom(nota(14+this.a),nota(14+this.a),.3,.07,{onda:'sine',eco:1});}
+  toca(n){if(n==='risco'){this.r_=((this.r_||0)+2)%7;this.corda(nota(9+this.r_),.12,0,.5);}if(n==='apaga'){this.ch(900,200,.24,.2,{q:2});this.tom(210,120,.2,.12);}if(n==='clique'){this.tom(520,380,.07,.26,{onda:'square',lp:1800});}if(n==='alma'){this.a=((this.a||0)+1)%6;this.tom(nota(7+this.a),nota(7+this.a),.5,.17,{onda:'sine',eco:1});this.tom(nota(14+this.a),nota(14+this.a),.3,.07,{onda:'sine',eco:1});}
     if(n==='porta'){this.tom(70,46,.5,.5);this.ch(300,120,.5,.5,{tipo:'lowpass',eco:1});this.corda(nota(9),.14,.15,1);}
     if(n==='nivel')[0,2,4,7,9].forEach((g,i)=>this.corda(nota(5+g),.24,i*.09,1.3));if(n==='ponto')[4,7].forEach((g,i)=>this.corda(nota(7+g),.18,i*.07,.7));}
   // cada personagem tem a própria voz de sílabas
