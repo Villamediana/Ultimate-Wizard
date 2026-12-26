@@ -5,6 +5,9 @@
 const RITUAL={
  f1_fogo:[['nico','Meu nome é Nico. Eu entrego pão. O seu Anselmo está esperando.'],['corvo','Está falando sozinho?'],['nico','É para não esquecer. A Dona Berta diz que o que a gente repete todo dia não se perde.'],['corvo','…Eu devia ter feito isso no começo.']],
  f2_fogo:[['nico','Meu nome é Nico. Eu entrego pão para a Dona Berta. O seu Anselmo está esperando, lá no moinho.'],['ysolda','Isso. Repete amanhã também. E depois de amanhã. Promete?'],['nico','Prometo.']],
+ f3_ceu:[['nico','Meu nome é Nico. Eu entrego pão. O seu Anselmo está esperando, lá no moinho.'],['nico','…Aquele ali, de cabeça para baixo.'],['nico','Boa noite, Dona Berta.']],
+ f4_estantes:[['nico','Meu nome é Nico.'],['nico','Tinha mais. Eu sei que tinha mais.'],['nico','Por que eu sempre fico com fome quando tento lembrar?']],
+ f5_escada:[['nico','Meu nome é Nico. Eu entrego pão.'],['nico','Só falta entregar.']],
  f3_fogo:[['nico','Meu nome é Nico. Eu entrego pão. O seu… o seu…'],['nico','O seu Anselmo. O seu Anselmo está esperando.'],['ysolda','Demorou para achar o nome dessa vez.'],['nico','Eu só estou cansado.']],
  v4_vila:[['nico','Meu nome é Nico. Eu cuido deste lugar.'],['nico','Tinha mais um pedaço. Eu dizia todo dia. Era alguma coisa com… calor?'],['nico','Não deve ser importante.']],
  f4_fogo:[['nico','Meu nome é Nico. Eu entregava alguma coisa.'],['bento','Pão.'],['nico','Pão. Para quem, seu Bento?'],['bento','Isso você tem que achar sozinho, meu filho. Se eu disser, é meu. Não é seu.']],
