@@ -3,7 +3,10 @@ import glob,os,json,zlib,base64,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 from saida import le
 S={}
-for p in sorted(glob.glob('bin/*.bin')): S[os.path.basename(p)[:-4]]=np.rint(le(p)*255).astype(np.uint8)
+_salas={l.split()[1] for l in open('salas.txt') if l.startswith('=')}
+for p in sorted(glob.glob('bin/*.bin')):
+    if os.path.basename(p)[:-4] in _salas or os.path.basename(p)[:-4] in ('capa','arena','retrato','ficha'): continue
+    S[os.path.basename(p)[:-4]]=np.rint(le(p)*255).astype(np.uint8)
 ALT={'mercado','vila','beco','arena','capa','chao_perto'}
 import struct
 PE={n:struct.unpack('<4i',open(f'bin/{n}.bin','rb').read(16))[3] for n in S}
@@ -14,7 +17,7 @@ for l in open('salas.txt'):
     l=l.rstrip('\n')
     if l.startswith('='): _n=l.split()[1];PL[_n]={'t':int(l.split()[2]),'l':[]}
     elif l.strip(): PL[_n]['l'].append(l)
-ALT|=set(PL)|{n for n in S if n.split('_')[0] in ('piso','alta','baixa','meia','coluna','entulho','umbral') or n in ('braseiro','caixote0','caixote1','tonel','palha','ossos','limo','cristal','estante0','estante1','estante2','tumulo')}
+ALT|=set(PL)|{n for n in S if n.split('_')[0] in ('piso','alta','baixa','meia','coluna','colunaq','toco','entulho','umbral','marco','poste','rachada','tapete') or n in ('braseiro','caixote0','caixote1','tonel','palha','ossos','limo','cristal','estante0','estante1','estante2','tumulo','grade','trono','polvora','jarro','cama','estatua','gargula','pedestal','espelho','cogumelo','fonte','bigorna','forno','ampulheta','espeto0','espeto1','placa0','placa1','caco') or n.startswith('mesa')}
 for k,v in {'espinho':28,'racha':34,'bau0':16,'bau1':20,'lenha':12,'altar':21}.items(): PE[k]=v
 # paleta comum
 am=[]

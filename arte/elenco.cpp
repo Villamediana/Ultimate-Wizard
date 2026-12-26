@@ -101,6 +101,12 @@ int main(int ac,char**av){PIXT=true;
           if(e==2){p.lift=voa+.30f;yy=i*2.094f;p.hipL=.85f;p.hipR=.55f;p.kneeL=1.5f;p.kneeR=1.3f;p.shL=p.shR=.4f;p.outL=p.outR=1.35f;p.elL=p.elR=.1f;p.sway=-1.0f;}
           if(e==3){p.lean=.66f;p.twist=.95f;p.hipL=.85f-.3f*i;p.hipR=-.75f;p.kneeL=.8f;p.kneeR=.3f;p.shL=.9f;p.elL=1.7f;p.shR=.5f;p.elR=1.5f;p.outL=.7f;p.outR=.3f;p.lift=-.04f;}
           P(p,yy);}
+        // 23-26 descanso respirando, 27-28 olha em volta, 29 estende a mão, 30 ergue o que achou
+        for(int i=0;i<6;i++){Pose p;f s=sinf(i*1.5708f),c=cosf(i*1.5708f);p.outL=p.outR=.24f+.02f*s;p.elL=.42f+.05f*s;p.elR=.36f-.05f*s;p.shL=.10f;p.shR=.04f;p.hipL=.05f;p.hipR=-.04f;p.sway=.22f*s;p.lift=-.011f*(1+c);
+          if(e==1){p.outL=p.outR=.34f;p.elL=p.elR=.30f;}if(e==2){p.lift=voa*.45f+.022f*s;p.outL=p.outR=.40f+.05f*c;p.sway=.45f*s;p.hipL=.12f;p.kneeL=.35f;}if(e==3){p.abre=.085f;p.outL=p.outR=.40f;p.elL=p.elR=.42f;p.kneeL=p.kneeR=.12f;}
+          if(i>3){p.lift=e==2?voa*.45f:0;p.sway=0;p.headY=i==4?.75f:-.75f;p.twist=i==4?.12f:-.12f;}P(p);}
+        {Pose p;p.lean=.34f;p.shR=1.15f;p.elR=.25f;p.outR=.10f;p.shL=.2f;p.elL=.5f;p.outL=.3f;p.hipL=.22f;p.hipR=-.22f;p.headP=.10f;p.lift=e==2?voa*.4f:0;P(p);}
+        {Pose p;p.shL=p.shR=2.75f;p.elL=p.elR=.25f;p.outL=p.outR=.16f;p.lean=-.06f;p.headP=-.30f;p.lift=e==2?voa:0;P(p);}
       }
       return v;};
     int j=0;for(Look*L:{&a,&b,&c,&d}){for(int e=0;e<4;e++)salva("mago"+std::to_string(j)+"_"+std::to_string(e),folha(veste(*L,e),e,25,66,64));j++;}
@@ -123,6 +129,17 @@ int main(int ac,char**av){PIXT=true;
           for(int i=0;i<3;i++){Pose p;f w=sinf(i*2.094f);p.lift=voa;p.lean=.22f;p.shL=1.45f-.1f*w;p.shR=1.5f+.1f*w;p.elL=p.elR=.12f;p.outL=p.outR=.22f+.08f*w;p.hipL=-.3f;p.hipR=.35f;p.sway=-.8f+.3f*w;P(p);}
           {Pose p;p.lean=-.32f;p.headP=-.3f;p.outL=p.outR=1.0f;p.shL=p.shR=-.3f;p.sway=.9f;P(p);}
           for(int i=0;i<3;i++){Pose p;p.lean=.45f+.25f*i;p.hipL=.9f;p.kneeL=1.7f;p.hipR=.2f;p.kneeR=1.7f;p.shL=p.shR=.7f+.2f*i;p.headP=.5f;P(p);}}salva("guarda_"+std::to_string(e),v);}}
+    // golem: pedras empilhadas com musgo e uma brasa no peito. 0-3 parado/andando, 4-5 arma, 6-7 pancada, 8 golpe, 9-11 desmonta
+    {int pg=mt(0x9c9088,0x5c5458,PLAIN),pg2=mt(0x7c7074,0x484048,PLAIN),mus=mt(0x7ca054,0x44683c,LEAF),miolo=mt(0xffc070,0xff8c30,GLOW,1,0,1);std::vector<Img> v;for(int k=0;k<5;k++){f yw=dir(k);auto P=[&](f arm,f arm2,f lean,f bob,f cai,f passo){OLHOS.clear();QUAD=true;QR=rotY(-yw);Scene S;M3 R=rotY(yw);auto pd=[&](V p,V r,int m,f rot=0){S.open();V q=mul(R,p);Pr&b=S.box({q.x,q.y,q.z},r,m,.10f,.05f,mm(R,rotY(rot)));b.disp=.05f;b.dsc=4;};f y=bob*(1-cai);
+            pd({.02f+passo*.18f,.24f*(1-cai*.5f),.30f},{.22f,.26f*(1-cai*.5f),.20f},pg2);pd({.02f-passo*.18f,.24f*(1-cai*.5f),-.30f},{.22f,.26f*(1-cai*.5f),.20f},pg2);
+            pd({lean*.30f,.86f*(1-cai*.7f)+y,0},{.40f,.40f*(1-cai*.4f),.52f},pg,.12f);pd({lean*.55f+.05f,1.34f*(1-cai*.8f)+y,.02f},{.36f,.22f,.46f},pg,-.1f);S.open();{V q=mul(R,V{lean*.4f+.40f,.98f*(1-cai*.7f)+y,0});S.sph(q,.13f,miolo);}
+            f hx=lean*.8f+.18f,hy=1.72f*(1-cai*.85f)+y;pd({hx,hy,0},{.24f,.20f,.26f},pg2,.2f);if(cai<.5f)for(int z=-1;z<=1;z+=2){S.open();S.sph(mul(R,V{hx+.24f,hy+.02f,z*.10f}),.055f,miolo);}
+            for(int z=-1;z<=1;z+=2){f a=z>0?arm:arm2;f sx=lean*.5f+sinf(a)*.42f,sy=1.22f*(1-cai*.8f)+y-cosf(a)*.34f;pd({lean*.4f+.02f,1.30f*(1-cai*.8f)+y,z*.62f},{.22f,.20f,.20f},pg2,z*.3f);pd({sx,std::max(.14f,sy),z*.70f},{.20f,.28f,.20f},pg,z*.2f);pd({lean*.5f+sinf(a)*.80f,std::max(.16f,1.18f*(1-cai*.8f)+y-cosf(a)*.74f),z*.68f},{.25f,.22f,.24f},pg2,z*.5f);}
+            S.open();for(int i=0;i<3;i++){Pr&m=S.ell(mul(R,V{lean*.5f-.12f+.14f*i,1.54f*(1-cai*.8f)+y,-.28f+.24f*i}),{.17f,.06f,.15f},mus);m.disp=.03f;m.dsc=9;}
+            S.seal();f ppm=25*Z;int w=60,h=56;gPe=lrintf(h*.5f+.80f*cosf(PIT)*ppm);Cam C{{0,.80f,0},PIT,ppm,w,h};Opt O;O.pix=true;O.edge=.09f;O.sil=.50f;O.edgeK=.55f;O.aoR=.05f;O.maxd=14;O.ss=5;v.push_back(render(S,C,O));};
+          for(int i=0;i<4;i++){f s=sinf(i*1.5708f);P(.15f+.35f*s,.15f-.35f*s,.12f,.03f*fabsf(s),0,s);}P(2.7f,2.7f,-.15f,.08f,0,0);P(2.9f,2.9f,-.2f,.12f,0,0);P(1.3f,1.3f,.5f,0,0,0);P(.9f,.9f,.6f,-.06f,0,0);P(-.5f,-.5f,-.35f,0,0,0);P(.6f,.6f,.3f,0,.35f,0);P(.8f,.8f,.4f,0,.7f,0);P(1.0f,1.0f,.4f,0,1.0f,0);}salva("golem",v);}
+    // a mascate: velha de capuz com uma trouxa enorme. 0-3 parada
+    {Look q=m;q.H=1.44f;q.headS=1.9f;q.fat=1.5f;q.skin=skin3;q.hatT=5;q.hatM=mt(0x7c5c3c,0x50381f);q.hair=hgrey;q.hairT=2;q.top=q.sleeve=mt(0x7c5c3c,0x50381f);q.trim=brass;q.legs=brown;q.cloak=-1;q.mant=-1;q.tab=-1;q.belt=leather;q.pouch=brass;q.carry=2;q.carryM=mt(0xb48c5c,0x7c5c38);q.brilho=-1;q.bottom=2;std::vector<Img> v;for(int i=0;i<4;i++){Pose p;f s=sinf(i*1.5708f);p.shR=2.4f;p.elR=.9f;p.shL=.5f+.06f*s;p.elL=1.1f;p.outL=.2f;p.lean=.20f;p.lift=-.010f*(1+cosf(i*1.5708f));p.headY=.2f*s;v.push_back(boneco(olha(p),q,dir(0),25,64,66,.72f));}salva("mascate",v);}
     // Elias, o irmão: coroa, manto azul e a espada. 0-3 parado, 4-7 andando, 8 arma, 9-11 golpe, 12 atingido, 13-15 cai, 16 ajoelhado
     int azE=mt(0x5470a0,0x34486c),capaE=mt(0x4468a0,0x284068),coroaE=mt(0xf0c058,0xac7c30,METAL),laminaE=mt(0xe8f0ff,0xb0c0e0,GLOW,1,0,.6f),prataE=mt(0xe0e4f0,0xa0a8bc,METAL);
     Look el;el.H=1.86f;el.headS=1.72f;el.fat=1.42f;el.skin=skin;el.hair=hgrey;el.hairT=2;el.beard=hgrey;el.hatT=9;el.hatM=coroaE;el.top=azE;el.sleeve=steel;el.legs=azE;el.trim=prataE;el.belt=leather;el.cloak=capaE;el.mant=steel;el.shoe=shoe;el.bottom=0;
