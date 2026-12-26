@@ -8,7 +8,7 @@ const Mt=typeof require!=='undefined'&&typeof module!=='undefined'?require('./mo
 const VIZ=[['N',0,-1],['S',0,1],['O',-1,0],['L',1,0]],OP={N:'S',S:'N',L:'O',O:'L'};
 // quem entra por onde e para onde o trecho leva. aberto = um mapa só, sem paredes
 const TRECHOS={
-  f1a:{and:0,n:7,ent:'S',sai:'N',de:'f1_corredor',para:'f1_guarda'},f1b:{and:0,n:7,ent:'O',sai:'L',de:'f1_fogo',para:'f1_deposito'},
+  f1a:{and:0,n:5,ent:'S',sai:'N',de:'f1_corredor',para:'f1_guarda'},f1b:{and:0,n:7,ent:'O',sai:'L',de:'f1_fogo',para:'f1_deposito'},
   f2a:{and:1,n:8,ent:'S',sai:'N',de:'f2_canal',para:'f2_ponte'},f2b:{and:1,n:7,ent:'O',sai:'L',de:'f2_fogo',para:'f2_poco'},
   f3c:{and:2,aberto:1,tema:5,ent:'S',sai:'N',de:'f3_ceu',para:'f3_fornos'},
   f3a:{and:2,n:8,ent:'S',sai:'N',de:'f3_fornos',para:'f3_muro'},f3b:{and:2,n:7,ent:'O',sai:'L',de:'f3_fogo',para:'f3_arsenal'},
