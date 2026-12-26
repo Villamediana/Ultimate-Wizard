@@ -255,7 +255,7 @@ class Luta{
     const l=[];for(let k=0,n=c;k<16&&d[n]>0;k++){for(const v of [n-1,n+1,n-w,n+w])if(v>=0&&v<w*h&&d[v]===d[n]-1){n=v;break;}l.push(n);}
     for(let k=l.length-1;k>0;k--){const X2=(l[k]%w)*Q+C-m.x,Y2=(l[k]/w|0)*Q+C-m.y;if(this.reto(m,X2,Y2,1.2))return[X2,Y2];}
     // passagem justa: primeiro centraliza no quadrado, depois anda para o vizinho
-    const n=l[0],ox=X*Q+C-m.x,oy=Y*Q+C-m.y,vert=Math.abs(n-c)===w;if(vert&&Math.abs(ox)>.6)return[ox,0];if(!vert&&Math.abs(oy)>.6)return[0,oy];return[(n%w)*Q+C-m.x,(n/w|0)*Q+C-m.y];}
+    const n=l[0],ox=X*Q+C-m.x,oy=Y*Q+C-m.y,vert=Math.abs(n-c)===w,X2=(n%w)*Q+C-m.x,Y2=(n/w|0)*Q+C-m.y;if(vert&&Math.abs(ox)>.6)return this.livre(m.x,m.y+Math.sign(Y2)*1.1,m)?[0,Y2]:[ox,0];if(!vert&&Math.abs(oy)>.6)return this.livre(m.x+Math.sign(X2)*1.1,m.y,m)?[X2,0]:[0,oy];return[(n%w)*Q+C-m.x,(n/w|0)*Q+C-m.y];}
   soma(){let h=2166136261;const m=a=>{const b=new Int32Array(a.buffer);for(let i=0;i<b.length;i++){h^=b[i];h=Math.imul(h,16777619);}};m(this.f.u);m(this.f.v);for(const q of this.f.q)m(q);m(new Float32Array(this.blocos.flatMap(b=>[b.x,b.y,b.hp])));m(new Float32Array(this.m.flatMap(a=>[a.x,a.y,a.hp,a.fol,a.queima,a.molhado,a.gelo])));return(h>>>0).toString(16).padStart(8,'0');}
 }
 // ---------- cabeças: devolvem o mesmo comando de 3 bytes que um jogador ----------

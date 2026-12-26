@@ -64,6 +64,8 @@ function tenta(r,tema,portas,papel,simples){const ri=n=>(r()*n)|0,W=[11,13,13,15
   // onde aparecem inimigos e o que a sala guarda
   const l=[];for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)if(g[y][x]==='.'&&!portas.some(d=>{const X=d==='O'?0:d==='L'?W-1:cx,Y=d==='N'?0:d==='S'?H-1:cy;return Math.abs(x-X)+Math.abs(y-Y)<5;}))l.push([x,y]);if(l.length<6)return null;const usa=n=>{const [x,y]=l.splice((r()*l.length)|0,1)[0];g[y][x]=n;for(let i=l.length;i--;)if(Math.abs(l[i][0]-x)+Math.abs(l[i][1]-y)<2&&l.length>4)l.splice(i,1);};
   if(papel==='tesouro'||papel==='bilhete'){l.sort((a,b)=>Math.abs(a[0]-cx)+Math.abs(a[1]-cy)-Math.abs(b[0]-cx)-Math.abs(b[1]-cy));const [x,y]=l.shift();g[y][x]='7';}for(const n of ['3','4','5','6'])if(l.length)usa(n);else return null;
+  // confere de novo com os móveis no lugar: braseiro ou caixote não pode fechar a passagem
+  const pisa=c=>!!c&&'.NSLO34567smo'.includes(c),q2=[],v2=new Set();for(let y=0;y<H&&!q2.length;y++)for(let x=0;x<W;x++)if('NSLO'.includes(g[y][x])){q2.push([x,y]);v2.add(x+','+y);break;}for(const [a,b] of q2)for(const [,dx,dy] of VIZ){const x=a+dx,y=b+dy,k=x+','+y;if(g[y]&&pisa(g[y][x])&&!v2.has(k)){v2.add(k);q2.push([x,y]);}}for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(pisa(g[y][x])&&!v2.has(x+','+y))return null;
   return g.map(a=>a.join(''));}
 // ---------- montagem: junta as peças esculpidas numa imagem de sala ----------
 const cache=[];
