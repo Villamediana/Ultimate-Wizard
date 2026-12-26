@@ -482,6 +482,6 @@ const MOINHO=`
 ###.....1.....###
 ####....,....####
 #################`;
-p('e7_moinho',6,MOINHO,{casas:[['moinho',8,5]]});p('e8_lia',6,MOINHO,{casas:[['moinho',8,5]]});
+p('e7_moinho',6,MOINHO,{casas:[['moinho',8,4]]});p('e8_lia',6,MOINHO,{casas:[['moinho',8,4]]});
 raiz.Plantas=T;if(typeof module!=='undefined')module.exports=T;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -3,7 +3,7 @@
 'use strict';
 const N=window.Nucleo,G=window.Progresso,{SALAS,GENTE}=window.Roteiro,{E,TX,TY,alto,AL}=window.Sala,{T,COR,COR8}=window.Tema,X_=window.Textos,R=Math.random,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,um=l=>l[(R()*l.length)|0];
 const OPOSTA={N:'S',S:'N',L:'O',O:'L'},BARRA=['espinho','fogo','nevoa','racha'];
-const FORCA=[1,1.3,1.6,1.95,2.25,2.6],DOR=[1,1.15,1.32,1.5,1.68,1.85],ALMA={sombra:1,brasa:1,morcego:1,arqueira:2,lodo:2,armadura:3,golem:5,invocador:4};
+const {FORCA,DOR}=G,ALMA={sombra:1,brasa:1,morcego:1,arqueira:2,lodo:2,armadura:3,golem:5,invocador:4};
 const PASSAGEIRO='PcbeJB"E'; // o que volta ao lugar quando se descansa
 class Jornada{
   constructor(app){this.app=app;this.P=app.P;this.U=app.U;this.C=app.C;this.V=new Vista(app.P,app.U);this.conv=null;this.fio=null;this.tr=null;this.hud=0;this.el=app.s.els[0]||0;this.risco=new Traco(app.U);this.licao=null;this.memo=new Map();this.saindo=[];}
@@ -18,18 +18,20 @@ class Jornada{
     const me=this.memo.get(uid);if(me)M.marcas_=me.m;const ob=s.obj[uid]=s.obj[uid]||{},coisas=M.coisas(ob,s.els.length?s.els:[0]);
     if(d.barra!=null&&M.x&&!s.f['b_'+nome]){const el=s.els[Math.min(d.barra,s.els.length-1)]??0;coisas.push({id:'barra',tipo:BARRA[el],quer:el,x:M.x.x,y:M.x.y,w:Math.round(M.x.n*TX/2),h:4,r:12,solida:1});}
     if(!M.img)for(const p in M.portas){const q=M.portas[p],h=p==='N'||p==='S';coisas.push({id:'p'+p,porta:p,tipo:'porta',quer:-1,x:q.x,y:q.y,w:h?Math.round(q.n*TX/2):4,h:h?4:Math.round(q.n*TY/2),r:9,solida:1});}
-    const L=this.L=M.luta(coisas);L.gesto=1;if(me&&me.q.length===L.f.quei.length){L.f.quei.set(me.q);L.f.umi.set(me.u);L.f.trin.set(me.t);}for(const c of L.coisas)if(c.tipo==='pilar'&&c.vale<=0)L.f.trinca(c.x,c.y,10,.7);this.V.sala(M);
+    const L=this.L=M.luta(coisas);L.gesto=1;L.juntos=99;if(me&&me.q.length===L.f.quei.length){L.f.quei.set(me.q);L.f.umi.set(me.u);L.f.trin.set(me.t);}for(const c of L.coisas)if(c.tipo==='pilar'&&c.vale<=0)L.f.trinca(c.x,c.y,10,.7);this.V.sala(M);
     let x,y;if(op.ponto&&M.p[op.ponto])[x,y]=M.p[op.ponto];else if(op.fogo&&M.p[1]){[x,y]=M.p[5]||M.p[1];}else if(vem&&M.portas[vem])[x,y]=M.dentro(vem);else if(M.p[1])[x,y]=M.p[1];else{const S=d.trecho,q=S&&d.sorte===S.entrada?S.ent:Object.keys(M.portas)[0];[x,y]=M.dentro(q);}
     const cin=!s.els.length,mo=d.modelo||(cin?'cinza':s.mestre?7:s.adulto?6:0);this.eu=L.entra({x,y,time:0,modelo:mo,fixa:mo==='cinza'?4:s.mestre?8:undefined,els:cin?[0]:s.els,T:G.talentos(s),mag:s.mag,don:s.don,mira:vem==='N'?16:vem==='O'?0:vem==='L'?32:48,fica:0});if(!s.els.includes(this.el))this.el=s.els[0]||0;const eu=this.eu;eu.el=this.el;eu.t=eu.T[this.el];eu.eu_=1;if(d.semmagia)eu.els=[0];
     if(this.mao_&&!cin&&!d.semmagia){eu.mao=this.mao_;eu.el=this.el=this.mao_.el;eu.t=eu.T[this.el];}if(s.hp!=null&&!op.fogo)eu.hp=cl(s.hp,1,eu.max);else s.hp=eu.max;if(this.fol_!=null)eu.fol=Math.min(eu.mfol,this.fol_);
     this.and=d.and??({p:0,f:+nome[1]-1,v:3,e:3}[nome[0]]??0);if(nome[0]==='f'&&this.and>2)this.and=+nome[1];
-    this.gente=(d.gente?d.gente(s):[]).map(([id,p])=>this.novaGente(id,M.p[p]||p));this.pecas=[];for(const v of M.viv){const id=v.c+v.tx+'_'+v.ty;if(v.c==='C')this.pecas.push({n:ob[id]?'bau1':'bau0',x:v.x,y:v.y,bau:1,id,aberto:ob[id],tranca:d.papel==='enigma'&&!ob.ok?1:0});if(v.c==='Y'&&!ob[id])this.pecas.push({n:'caco',x:v.x,y:v.y,flutua:1,mem:1,id});if(v.c==='I'&&!ob[id])this.pecas.push({pao:1,x:v.x,y:v.y,id});}
+    L.juntos=G.JUNTOS[this.and]??3;this.gente=(d.gente?d.gente(s):[]).map(([id,p])=>this.novaGente(id,M.p[p]||p));this.pecas=[];for(const v of M.viv){const id=v.c+v.tx+'_'+v.ty;if(v.c==='C')this.pecas.push({n:ob[id]?'bau1':'bau0',x:v.x,y:v.y,bau:1,id,aberto:ob[id],tranca:d.papel==='enigma'&&!ob.ok?1:0});if(v.c==='Y'&&!ob[id])this.pecas.push({n:'caco',x:v.x,y:v.y,flutua:1,mem:1,id});if(v.c==='I'&&!ob[id])this.pecas.push({pao:1,x:v.x,y:v.y,id});}
     if(M.p[7]&&d.papel==='bilhete')this.pecas.push({n:'altar',x:M.p[7][0],y:M.p[7][1],le:1});if(d.pecas)for(const q of d.pecas(s,M))this.pecas.push(q);
     if(d.inim&&!s.limpas[uid])for(const [tp,p,af,eli] of d.inim){const q=typeof p==='string'||typeof p==='number'?M.p[p]:[(p[0]+.5)*TX,(24+(p[1]+.5)*13)/E];if(q)this.nasce(tp,q,af,eli);}this.portas();
-    this.abreCena();this.app.salva();}
+    // chegar numa fogueira já marca o lugar de volta; encher a vida continua sendo sentar nela
+    if(M.f&&!d.trecho&&SALAS[nome]&&s.els.length&&nome[0]!=='e')s.fog=nome;this.abreCena();this.portas();this.app.salva();}
   abreCena(){const s=this.s,d=this.def,f=d.fase?d.fase(s):'';if(d.cena&&f!=null&&!s.f['c_'+this.nome+f]){this.cenaK=this.nome+f;this.fio=this.guia(d.cena(this,f),this.cenaK);}}
   *guia(g,nome){yield*g;this.s.f['c_'+nome]=1;this.trava=0;this.portas();this.app.salva();}
-  nasce(tipo,[x,y],af,eli){const a=this.and,k=(eli?1.9:1)*FORCA[a],m=this.L.entra({x:x+(R()-.5)*7,y:y+(R()-.5)*5,tipo,time:1,hp:Math.round(N.TIPOS[tipo].hp*k),dano:N.TIPOS[tipo].d*DOR[a]*(eli?1.25:1),vel:1+a*.045,mira:16,...(af>=0?{afe:af}:{})});if(!this.L.livre(m.x,m.y,m)){m.x=x;m.y=y;}m.ia=N.instinto((R()*1e9)|0);m.vale=ALMA[tipo]*(1+a*.6)*(eli?3:1)|0;if(eli){m.elite=1;m.r+=1;}m.vista=this.def.aberto?66:88;return m;}
+  // com um elemento só, ninguém pode se curar com ele: a luta não teria saída
+  nasce(tipo,[x,y],af,eli){const so=this.s.els.length===1?this.s.els[0]:-1,na=N.TIPOS[tipo].afe??-1;if(so>=0&&(af>=0?af:na)===so)af=-9;const a=this.and,k=(eli?1.9:1)*FORCA[a],m=this.L.entra({x:x+(R()-.5)*7,y:y+(R()-.5)*5,tipo,time:1,hp:Math.round(N.TIPOS[tipo].hp*k),dano:N.TIPOS[tipo].d*DOR[a]*(eli?1.25:1),vel:1+a*.045,mira:16,...(af>=0?{afe:af}:af===-9?{afe:-1}:{})});if(!this.L.livre(m.x,m.y,m)){m.x=x;m.y=y;}m.ia=N.instinto((R()*1e9)|0);m.vale=ALMA[tipo]*(1+a*.6)*(eli?3:1)|0;if(eli){m.elite=1;m.r+=1;}m.vista=this.def.aberto?66:88;return m;}
   novaGente(id,[x,y]){const g=GENTE[id],el=id==='guardiao'?this.elGuarda():id==='eco'?this.el:g.el??0;return{id,x,y,vx:0,vy:0,mira:16,anda:0,conj:0,golpe:0,lanc:0,girou:0,segt:0,esq:0,hp:1,max:1,cai:0,tipo:'mago',z:0,tonto:0,molhado:0,poeira:0,queima:0,gelo:0,arma:0,cego:0,preso:0,casca:0,afe:-1,aura:-1,r:6,fala_:0,x0:x,y0:y,...g,el};}
   elGuarda(){const s=this.s;for(let i=1;i<4;i++){const e=((s.els[0]||0)+i)%4;if(!s.els.includes(e))return e;}return 0;}
   g(id){return this.gente.find(g=>g.id===id);}
@@ -150,7 +152,7 @@ class Jornada{
     if(v.t==='mistura'&&v.i===0&&!s.fus[v.k]){s.fus[v.k]=1;const F=N.FUSOES[v.k];this.nova={n:F.n,a:F.a,b:F.b,t:110};this.app.som?.toca('nivel');this.app.salva();}}
   // o que está por perto: gente, fogueira, bilhete, baú, memória, pão, móveis para olhar
   sala_(pode){const {M,L,eu:m,s,V}=this;this.perto=null;const calmo=!L.m.some(q=>q.time===1&&q.hp>0&&!q.fora&&(!this.def.aberto||(q.x-m.x)**2+(q.y-m.y)**2<9000));
-    if(pode&&calmo){let b=330;const quer=(x,y,k,o)=>{const d=(x-m.x)**2+(y-m.y)**2;if(d<b*k){b=d/k;this.perto=o;}};for(const g of this.gente)if(this.def.papo?.[g.id]&&!this.fio)quer(g.x,g.y,1.1,{t:'fala',g});if(M.f)quer(M.f[0],M.f[1],.85,{t:'fogo'});for(const p of this.pecas)if(p.le||p.usa)quer(p.x,p.y,.9,{t:p.usa?'usa':'le',p});if(!this.fio)for(const o of M.olha)if(!this.def.semolhar)quer(o.x,o.y+2,o.c==='T'||o.c==='H'?1:.62,{t:'olha',o});}
+    if(pode&&calmo){let b=330;const quer=(x,y,k,o)=>{const d=(x-m.x)**2+(y-m.y)**2;if(d<b*k){b=d/k;this.perto=o;}};for(const g of this.gente)if(this.def.papo?.[g.id]&&!this.fio)quer(g.x,g.y,1.1,{t:'fala',g});if(M.f)quer(M.f[0],M.f[1],.85,{t:'fogo'});for(const p of this.pecas)if(p.le||p.usa&&!this.fio)quer(p.x,p.y,.9,{t:p.usa?'usa':'le',p});if(!this.fio)for(const o of M.olha)if(!this.def.semolhar)quer(o.x,o.y+2,o.c==='T'||o.c==='H'?1:.62,{t:'olha',o});}
     if(pode)for(const p of this.pecas){const d=(p.x-m.x)**2+(p.y-m.y)**2;if(p.bau&&!p.aberto&&!p.tranca&&d<230&&calmo)this.abreBau(p);else if(p.mem&&d<120&&calmo){this.lembra(p);break;}else if(p.pao&&!p.foi&&d<110&&this.ganhaPao()){p.foi=1;if(p.id)s.obj[this.uid][p.id]=1;}}
     this.pecas=this.pecas.filter(p=>!p.foi);
     // emboscada: as portas batem quando se chega ao meio da sala
@@ -168,9 +170,9 @@ class Jornada{
   alcanca(){const L=this.L,m=this.eu,l=L.m.filter(q=>q.time===1&&q.hp>0&&!q.fora&&(!this.def.aberto||q.viu));if(!l.length||m.hp<=0)return;const {d,w,h}=L.rota(m.x,m.y,0);for(const q of l){let ok=N.TIPOS[q.tipo].voa||q.tipo==='lodo';const X=q.x/4|0,Y=q.y/4|0;for(let j=-3;j<=3&&!ok;j++)for(let i=-3;i<=3;i++)if(X+i>=0&&X+i<w&&Y+j>=0&&Y+j<h&&d[(Y+j)*w+X+i]>=0)ok=true;q.longe=ok?0:(q.longe||0)+1;if(q.longe<6)continue;let b=1e9,x=0,y=0;for(let c=0;c<w*h;c++){if(d[c]<0)continue;const px=(c%w)*4+2.5,py=(c/w|0)*4+2.5,a=Math.hypot(px-m.x,py-m.y);if(a<30)continue;const p=Math.hypot(px-q.x,py-q.y);if(p<b&&L.livre(px,py,q)){b=p;x=px;y=py;}}if(b<1e9){q.x=q.sx=x;q.y=q.sy=y;q.longe=0;this.V.fx.anel(x*E,y*E-6,20,[.7,.45,1],.5);}}}
   usa(){const p=this.perto,s=this.s,eu=this.eu;if(!p)return false;const vira=o=>{eu.mira=N.angulo(o.x-eu.x,o.y-eu.y);};
     if(p.t==='le'){const k='bl'+this.and;vira(p.p);if(s.f['l_'+this.uid]==null){s.f['l_'+this.uid]=(s.f[k]||0)%X_.BILHETES[this.and].length;s.f[k]=(s.f[k]||0)+1;}const c=this.conv=new Conversa([[{n:'Bilhete',c:[214,190,150]},X_.BILHETES[this.and][s.f['l_'+this.uid]]]],()=>{if(this.conv===c)this.conv=null;});return true;}
-    if(p.t==='usa'){vira(p.p);p.p.usa(this);return true;}
+    if(p.t==='usa'){vira(p.p);const r=p.p.usa(this);if(r&&r.next){this.fio=this.guia2(r);this.esp=null;this.trava=1;}return true;}
     if(p.t==='olha'){vira(p.o);this.olhar(p.o);return true;}
-    if(p.t==='fala'){vira(p.g);p.g.mira=N.angulo(eu.x-p.g.x,eu.y-p.g.y);p.g.anda=0;if(p.g.id==='mascate'){this.app.vai('mascate');return true;}const f=this.def.papo[p.g.id],r=typeof f==='function'?f(s,this):f;if(r&&r.next){this.fio=this.guia2(r);this.trava=0;}else this.fala(Array.isArray(r)?r:[[p.g.id,r]]);return true;}
+    if(p.t==='fala'){vira(p.g);p.g.mira=N.angulo(eu.x-p.g.x,eu.y-p.g.y);p.g.anda=0;if(p.g.id==='mascate'){this.app.vai('mascate');return true;}const f=this.def.papo[p.g.id],r=typeof f==='function'?f(s,this):f;if(r&&r.next){this.fio=this.guia2(r);this.esp=null;this.trava=1;}else this.fala(Array.isArray(r)?r:[[p.g.id,r]]);return true;}
     this.descansa();return true;}
   *guia2(g){yield*g;this.trava=0;this.portas();this.app.salva();}
   // descansar enche tudo, mas quem morava nas salas também volta
@@ -194,7 +196,7 @@ class Jornada{
     if(this.orbes){const o=this.orbes,x=this.eu.x*E-P.cam[0],y=this.eu.y*E-P.cam[1]-8,g=o.t<2?o.t*o.t*2.4:9.6+(1-Math.pow(1-Math.min(1,(o.t-2)/1),2))*2.6,v=Math.min(1,o.t*1.6);for(let i=0;i<4;i++){if(o.t>2.9&&i!==o.el)continue;const r=o.t>3?Math.max(0,1-(o.t-3)*3):1;if(r<=0)continue;const a=g+i*Math.PI/2;P.carimbo('pedras',i,x+Math.cos(a)*26*v*r,y+Math.sin(a)*17*v*r,{cor:COR[i],e:1.2,m:1.1});}}
     if(this.eu.hp>0&&this.eu.hp/this.eu.max<.3&&!this.conv&&!this.def.semmagia)this.perigo();
     U.novo();if(this.conv){this.conv.desenha(U);}else{app.deck(this.eu,this);U.botao('pausa',W-17,3+app.topo,14,14,'',{f:T.fundo,ic:'eng',icc:T.fraco});this.placas();}
-    if(!this.conv)this.riscos();if(this.nova&&!this.conv){const n=this.nova,a=Math.min(1,n.t/12,(110-n.t)/8+.1),y=H*.20|0;if(--n.t<=0)this.nova=null;U.painel(10,y,W-20,30,{b:COR8[n.b&3],a:.94*a});this.risco.marca(n.a,16,y+8,14,COR8[n.a&3]);U.txt('+',33,y+12,T.claro);this.risco.marca(n.b,40,y+8,14,COR8[n.b&3]);U.txt('Mistura nova',60,y+5,T.fraco);U.txt(n.n,60,y+16,T.ouro);}
+    if(!this.conv)this.riscos();if(this.nova&&!this.conv){const n=this.nova,a=Math.min(1,n.t/12,(110-n.t)/8+.1),w=U.larg(n.n)+38,x=(W-w)/2|0,y=(H-this.app.DECK-17)|0;if(--n.t<=0)this.nova=null;U.painel(x,y,w,15,{b:COR8[n.b&3],a:.94*a});this.risco.marca(n.a,x+4,y+3,9,COR8[n.a&3]);this.risco.marca(n.b,x+17,y+3,9,COR8[n.b&3]);U.txt(n.n,x+32,y+5,T.ouro,{a});}
     if(this.tr){const t=this.tr.t;P.apaga(t<9?t/8:(18-t)/9);}}
   riscos(){const {P,U,C,risco:Z}=this,{W,H}=P,L=this.licao;if(L){const S=Simbolos.S[L.s],a=Math.min(1,L.t/8)*(L.ok?Math.max(0,1-L.ok/14):1);U.ret(0,0,W,H,[9,5,15],.74*a);if(a>.5&&!L.ok){const cy=H*.42;U.txt(S.n,W/2,cy-46,COR8[S.el],{meio:1});if(!C.tr||C.tr.len<4)Z.guia(L.s,W/2,cy,52,Math.max(0,L.t-8)/30);else Z.marca(L.s,W/2-26,cy-26,53,COR8[S.el].map(v=>v*.35),{n:1.1});}}
     const t=C.tr;if(t&&!t.modo&&t.len>2){const el=t.vivo!=null?t.vivo&3:-1;Z.linha(t.p,el);Z.ponta(t.x,t.y,el);}Z.desenha();}

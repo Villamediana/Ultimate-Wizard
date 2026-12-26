@@ -100,8 +100,8 @@ function le(b){return{des:b[0]>>6|(b[1]>>6)<<2,mov:b[0]&31,dev:b[0]>>5&1,mira:b[
 // Cada elemento tem um corpo: v velocidade, i embalo, p quanto é empurrado, en/ef/ec esquiva (duração, força, custo)
 const CORPO=[{v:1.02,i:.46,p:1,en:8,ef:4.5,ec:18},{v:.94,i:.72,p:.85,en:12,ef:3.5,ec:16},{v:1.12,i:.78,p:1.3,en:11,ef:4.1,ec:16},{v:.86,i:.36,p:.55,en:10,ef:3.5,ec:22}];
 // toque: velocidade, alcance, dano, empurrão | segurar: alcance, largura, dano e empurrão a cada 3 quadros
-const RAJ=[{v:3.7,l:40,d:9,k:1.3},{v:3.6,l:42,d:10,k:3},{v:5.3,l:28,d:12,k:4.4},{v:3.1,l:46,d:17,k:2.4},{v:2.9,l:46,d:9,k:1.2}]; // 4 = seta de sombra, sem elemento
-const JATO=[{l:32,w:6,d:2.5,k:.12,m:.16},{l:42,w:5.5,d:2.1,k:.42,m:.14},{l:38,w:9,d:2.0,k:.85,m:.14},{l:0,w:0,d:0,k:0,m:0}];
+const RAJ=[{v:3.7,l:40,d:8,k:1.3},{v:3.6,l:42,d:11,k:3},{v:5.3,l:33,d:15,k:4.4},{v:3.7,l:46,d:25,k:2.4},{v:2.9,l:46,d:9,k:1.2}]; // 4 = seta de sombra, sem elemento
+const JATO=[{l:32,w:6,d:2.15,k:.12,m:.16},{l:42,w:5.5,d:2.2,k:.42,m:.14},{l:38,w:9,d:2.75,k:.85,m:.14},{l:0,w:0,d:0,k:0,m:0}];
 const TAL={vida:0,fol:0,regen:1,vel:1,dano:1,res:1,empurra:1,custo:1,esq:1,queima:1,bloco:1,raj:1};
 // Inimigos: fr = quanto cada elemento machuca | afe = elemento de que é feito (o mesmo cura, o oposto fere mais)
 // arma = aviso antes do golpe | bote = investida | tiro = atira de longe | pancada = bate no chão em volta
@@ -179,9 +179,9 @@ class Luta{
     if(!ar&&m.gelo<=0){const g=.055*(m.tipo==='mago'?CORPO[m.el].p:TIPOS[m.tipo].p)*(m.esq>0?.2:1);m.vx+=U*g;m.vy+=Y*g;}
     let d=0;const lava=f.lava[c]>.2&&!ar&&!TIPOS[m.tipo].voa&&!(m.tipo==='mago'&&m.el===FOGO);
     if(this.quieto)return;const pega=(v,lim,k,dano,mk)=>{if(v<=lim)return;const a=this.afim(m,k)*(m.afe>=0?1:fr[k]);if(a<0){this.bebe(m,v*dano*-a,k,1);return;}d+=v*dano*a*meu(k);this.marcar(m,k,v*mk*meu(k));};
-    pega(F,.20,FOGO,.32,.05);pega(A,.20,AGUA,.12,.05);pega(R,.22,AR,.10,.05);pega(T,.26,TERRA,.22,.04);
+    pega(F,.20,FOGO,m.time===0?.17:.32,.05);pega(A,.20,AGUA,.12,.05);pega(R,.22,AR,.10,.05);pega(T,.26,TERRA,.22,.04);
     if(V>.25){d+=V*.10;if(m.cego<12)m.cego=12;}if(lava){const a=this.afim(m,FOGO);if(a<0)this.bebe(m,.3,FOGO,1);else{d+=.55*a;m.queima=Math.max(m.queima,24);}}
-    if(m.queima>0){m.queima--;if(this.afim(m,FOGO)<0)m.queima=0;else d+=.10*this.afim(m,FOGO);if(this.t%3===0)f.sopra(m.x,m.y,3,m.vx,-.2,FOGO,.16,.1);}
+    if(m.queima>0){m.queima--;if(this.afim(m,FOGO)<0)m.queima=0;else d+=(m.time===0?.065:.10)*this.afim(m,FOGO);if(this.t%3===0)f.sopra(m.x,m.y,3,m.vx,-.2,FOGO,.16,.1);}
     m.molhado=Math.max(0,m.molhado-.0035);m.poeira=Math.max(0,m.poeira-.0045);for(let k=0;k<4;k++)m.ac[k]*=.96;
     if(d>0)this.fere(m,d*(m.gelo>0?.4:1),F>.1||lava||m.queima>0?FOGO:A>.1?AGUA:T>.18?TERRA:AR,1);}
   // marca do elemento no corpo; quando já existe outra marca, as duas reagem
@@ -311,7 +311,7 @@ class Luta{
     if(p.b>=0){const k=PAR[p.el][p.b];this.ev('fusao',{k,a:p.el,b:p.b,x,y});f.sopra(x,y,10,p.vx*.3,p.vy*.3,p.b,1,.25);for(const o of this.m)if(o===alvo||perto(o,p.de.don.mare?620:300)){this.acerta(o,r.d*1.3,p.el,{kx:X*r.k,ky:Y*r.k,de:p.de,marca:0});if(this.vivo(o)&&o.reac<=0)this.reage(o,k,p.de);}for(const k of this.coisas)if(k.vale>0&&!k.porta&&(k.x-x)*(k.x-x)+(k.y-y)*(k.y-y)<(k.r+12)*(k.r+12))this.mexe(k,k.quer===p.b?p.b:p.el,.7,p.de);return;}
     if(alvo){if(neu){this.acerta(alvo,r.d*D,p.el,{kx:X*r.k,ky:Y*r.k,de:p.de});}else this.toca_(p,alvo);}
     if(p.bola&&p.de.don.lasca&&!p.lascou){p.lascou=1;const g=p.lasca;p.lasca=2;this.lasca_(p,alvo);p.lasca=g;}
-    if(!neu)for(const o of this.m)if(o!==alvo&&!p.ja.includes(o)&&perto(o,130*T*T))this.acerta(o,r.d*.5*fo*D,p.el,{kx:X*r.k*.5,ky:Y*r.k*.5,de:p.de,marca:.25});
+    if(!neu)for(const o of this.m)if(o!==alvo&&!(p.ja||[]).includes(o)&&perto(o,130*T*T))this.acerta(o,r.d*.5*fo*D,p.el,{kx:X*r.k*.5,ky:Y*r.k*.5,de:p.de,marca:.25});
     for(const b of this.blocos)if((b.x-x)*(b.x-x)+(b.y-y)*(b.y-y)<120)b.hp-=[.45,.25,.35,.6,.2][p.el];for(const k of this.coisas)if(k.vale>0&&!k.porta&&(k.x-x)*(k.x-x)+(k.y-y)*(k.y-y)<(k.r+9)*(k.r+9))this.mexe(k,p.el,.4*D,p.de);}
   giros(){const f=this.f,W=this.W;for(const w of this.vort){w.vida--;const R=w.r||1,D=w.d||1,bat=(x,y)=>f.sol[((w.y+y)|0)*W+((w.x+x)|0)];
       if(w.segue){let b=null,g=7000;for(const q of this.m)if(q.time!==w.de.time&&this.vivo(q)&&!q.calmo){const d=(q.x-w.x)*(q.x-w.x)+(q.y-w.y)*(q.y-w.y);if(d<g&&this.linha(w.x,w.y,q.x,q.y)){g=d;b=q;}}if(b){const X=b.x-w.x,Y=b.y-w.y,l=Math.sqrt(X*X+Y*Y)+.1;w.vx=w.vx*.93+X/l*.085;w.vy=w.vy*.93+Y/l*.085;}}

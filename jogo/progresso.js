@@ -22,7 +22,9 @@ function perde(s,n){let cai=0;const min=piso(s.nivel);while(n>0){if(s.ped>=n){s.
 // alma que dá para gastar sem perder nível
 const PESO=[.80,1,.95,.86];                     // rival só de fogo ou só de terra pega mais leve
 const forca=n=>.42+.075*n;                       // quanto o golpe de um rival de perícia n machuca
+// criaturas por andar: vida, dor e quantas atacam ao mesmo tempo (as outras cercam e esperam a vez)
+const FORCA=[.9,1.15,1.35,1.75,2.15,2.5],DOR=[.70,.90,1.02,1.35,1.65,1.85],JUNTOS=[1,2,2,2,3,3];
 const queda=s=>3+(s.nivel>>1);
-const api={PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,gasta,custoMag,sobeMag,ganha,perde,queda};
+const api={FORCA,DOR,JUNTOS,PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,gasta,custoMag,sobeMag,ganha,perde,queda};
 if(typeof module!=='undefined')module.exports=api;raiz.Progresso=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
