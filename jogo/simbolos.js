@@ -32,12 +32,14 @@ const roda=(p,a)=>{const c=Math.cos(a),s=Math.sin(a);return p.map(([x,y])=>[x*c-
 const MOLDE=[];for(const s of S)for(const f of s.f){const v=[f,[...f].reverse()];for(const q of v){if(s.gira){const d=divide(q,NP);for(let k=0;k<12;k++){const c=Math.round(k*(NP-1)/12),g=[...d.slice(c,NP-1),...d.slice(0,c+1)],n=normal(divide(g));MOLDE.push({s,p:n,r:rumo(n)});}}else{const n=normal(divide(q));MOLDE.push({s,p:n,r:rumo(n)});}}}
 // giro total do traço, em voltas: separa círculo, espiral e oito
 const voltas=p=>{let t=0,a=0;const r=rumo(p);for(let i=1;i<r.length;i++){const g=Math.atan2(r[i-1][0]*r[i][1]-r[i-1][1]*r[i][0],r[i-1][0]*r[i][0]+r[i-1][1]*r[i][1]);t+=g;a+=Math.abs(g);}return[Math.abs(t)/TAU,a/TAU];};
+// quinas vivas: estrela tem, espiral não
+const quinas=p=>{const r=rumo(p);let n=0;for(let i=2;i<r.length;i++)if(r[i][0]*r[i-2][0]+r[i][1]*r[i-2][1]<.1){n++;i+=2;}return n;};
 // desenho → {s, nota 0..1, folga}. sabe = quais símbolos valem
-function reconhece(pts,sabe){if(pts.length<3)return null;const L=comp(pts),[,,w,h]=caixa(pts);if(L<10||Math.max(w,h)<6)return null;const d=divide(pts),[lv]=voltas(d),ch=Math.hypot(d[0][0]-d[NP-1][0],d[0][1]-d[NP-1][1])/L,asp=h/(w||1);if(ch>.93)return null;const nota={};
+function reconhece(pts,sabe){if(pts.length<3)return null;const L=comp(pts),[,,w,h]=caixa(pts);if(L<10||Math.max(w,h)<6)return null;const d=divide(pts),[lv]=voltas(d),ch=Math.hypot(d[0][0]-d[NP-1][0],d[0][1]-d[NP-1][1])/L,asp=h/(w||1),qn=quinas(d);if(ch>.93)return null;const nota={};
   const cand=[-.36,-.18,0,.18,.36].map(a=>{const n=normal(roda(d,a));return{n,r:rumo(n),a};});
   for(const m of MOLDE){const i=m.s.i;if(sabe&&!sabe(i))continue;let b=0;for(const c of cand){let q=0,g=0;for(let k=0;k<NP;k++)q+=Math.hypot(c.n[k][0]-m.p[k][0],c.n[k][1]-m.p[k][1]);for(let k=0;k<NP-1;k++)g+=c.r[k][0]*m.r[k][0]+c.r[k][1]*m.r[k][1];const v=1-q/NP*1.55-(1-g/(NP-1))*.26-Math.abs(c.a)*.06;if(v>b)b=v;}
     if(m.s.chato&&asp>.72)b-=(asp-.72)*.6;if(m.s.alto&&asp<.42)b-=(.42-asp)*1.2;
-    if(i===2)b-=Math.max(0,lv-1.38)*.8+Math.max(0,.72-lv)*.8;if(i===6)b-=Math.max(0,1.45-lv)*.9;if(i===5)b-=Math.max(0,lv-.62)*.8;
+    if(i===2)b-=Math.max(0,lv-1.38)*.8+Math.max(0,.72-lv)*.8;if(i===6)b-=Math.max(0,1.45-lv)*.9+(qn>2?.22:0);if(i===8)b+=qn>=3?.06:-.12;if(i===5)b-=Math.max(0,lv-.62)*.8;
     if(!(nota[i]>b))nota[i]=b;}
   const l=Object.entries(nota).sort((a,b)=>b[1]-a[1]);if(!l.length)return null;return{s:+l[0][0],nota:l[0][1],folga:l[0][1]-(l[1]?l[1][1]:0)};}
 const reta=pts=>{const L=comp(pts);return L>0?Math.hypot(pts[0][0]-pts[pts.length-1][0],pts[0][1]-pts[pts.length-1][1])/L:1;};

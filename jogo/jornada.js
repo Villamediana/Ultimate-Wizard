@@ -53,12 +53,12 @@ class Jornada{
   frente(){return this.M.portas.N&&this.def.N?'N':null;}
   abre(p){const c=this.L.coisas.find(c=>c.porta===p);if(c&&c.vale){c.vale=0;this.L.marca();}}
   // ---------- cada instante ----------
-  comandos(){const D=this.L,m=this.eu,C=this.C,K=this.app.teclas,e=N.nada();let x=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),y=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0);const p=C.pad;if(p){x=p.x-p.x0;y=p.y-p.y0;const l=Math.hypot(x,y);if(l<3.2)x=y=0;else e.dev=l<8?1:0;}if(x||y)e.mov=(((N.angulo(x,y)+2)>>2)%16)+1;e.el=this.el;
+  comandos(){this.C.canto();const D=this.L,m=this.eu,C=this.C,K=this.app.teclas,e=N.nada();let x=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),y=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0);const p=C.pad;if(p){x=p.x-p.x0;y=p.y-p.y0;const l=Math.hypot(x,y);if(l<3.2)x=y=0;else e.dev=l<8?1:0;}if(x||y)e.mov=(((N.angulo(x,y)+2)>>2)%16)+1;e.el=this.el;
     // quem não aponta acerta o inimigo mais perto; quem desliza ou arrasta manda
     let alvo=null,b=1e9;for(const q of D.m)if(q.time===1&&q.hp>0&&!q.fora){const d=(q.x-m.x)**2+(q.y-m.y)**2;if(d<b){b=d;alvo=q;}}const h=m.mao;if(!alvo)for(const c of D.coisas)if(c.vale>0&&(h?c.quer===h.el||c.quer===h.b:c.quer>=0)){const d=(c.x-m.x)**2+(c.y-m.y)**2;if(d<b&&d<4900){b=d;alvo=c;}}
     let mira=e.mov?((e.mov-1)*4)&63:m.mira,al=null;if(alvo){const d=Math.sqrt(b),t=d/(N.RAJ[m.el].v*1.05);al=N.angulo(alvo.x+(alvo.vx||0)*t*.8-m.x,alvo.y+(alvo.vy||0)*t*.8-m.y-(alvo.quer!=null?2:0));mira=al;}
     const gruda=k=>al!=null&&Math.abs(((k-al+96)%64)-32)<=4?al:k,ate=(x,y)=>N.angulo((x+this.P.cam[0])/E-m.x,(y+this.P.cam[1])/E-(m.y-6)),agora=performance.now(),puro=h&&!h.tipo&&h.b<0;this.mirando=0;if(this.fixa_&&--this.fixa_.t>0)mira=this.fixa_.k;
-    const tr=C.tr;if(tr){const parado=agora-tr.uq;
+    const tr=C.tr;if(tr&&!tr.bot){const parado=agora-tr.uq;
       if(!tr.modo){if(h&&tr.mx<5&&agora-tr.q>130){tr.modo='mira';tr.x0=tr.x;tr.y0=tr.y;}else if(tr.len>12){this.ve(tr);if(tr.vivo!=null&&parado>260&&!e.des){e.des=this.pega(tr.p,tr.vivo,tr.nota);tr.modo='mira';tr.x0=tr.x;tr.y0=tr.y;}}}
       if(tr.modo==='mira'){const dx=tr.x-tr.x0,dy=tr.y-tr.y0;if(tr.mouse)mira=gruda(ate(tr.x,tr.y));else if(Math.hypot(dx,dy)>4)mira=gruda(N.angulo(dx,dy));if(h){this.mirando=puro?2:1;if(puro)e.seg=1;}}}
     for(const o of C.fim){const u=o.p[0],w=[o.x,o.y];
