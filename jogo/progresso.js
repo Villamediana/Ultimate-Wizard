@@ -1,24 +1,28 @@
-// PROGRESSO — níveis feitos de pedaços de alma e pontos de habilidade. Só regras, sem tela.
+// PROGRESSO — níveis feitos de pedaços de alma, pontos no corpo e nos feitiços, e os dons dos santuários. Só regras, sem tela.
 (function(raiz){
 'use strict';
 const N=typeof require!=='undefined'&&typeof module!=='undefined'?require('./nucleo.js'):raiz.Nucleo;
 const MAX=40,precisa=n=>10+2*n,PISOS=[0,3,7,11,15,20,26,33,40];     // pisos: chegou aqui, não cai mais abaixo
 const piso=n=>{let p=0;for(const x of PISOS)if(n>=x)p=x;return p;};
+// corpo: pequenos ganhos que valem para tudo
 const HAB=[
- ['casca',-1,'Casca grossa',5,'+5 de vida',(t,r)=>t.vida+=5*r],['pulmao',-1,'Pulmão',5,'+5 de fôlego',(t,r)=>t.fol+=5*r],['calma',-1,'Calma',5,'+4% de recuperação',(t,r)=>t.regen*=1+.04*r],['passo',-1,'Pé leve',4,'+2% de velocidade',(t,r)=>t.vel*=1+.02*r],
- ['brasa',0,'Brasa teimosa',4,'+6% de dano',(t,r)=>t.dano*=1+.06*r],['soco',0,'Soco quente',4,'+6% na rajada',(t,r)=>t.raj*=1+.06*r],['arranque',0,'Arranque',3,'+7% de esquiva',(t,r)=>t.esq*=1+.07*r],
- ['corrente',1,'Correnteza',4,'+10% de empurrão',(t,r)=>t.empurra*=1+.10*r],['mare',1,'Maré',4,'-4% de gasto',(t,r)=>t.custo*=1-.04*r],['onda',1,'Onda longa',3,'+7% de esquiva',(t,r)=>t.esq*=1+.07*r],
- ['assobio',2,'Assobio',4,'+6% na rajada',(t,r)=>t.raj*=1+.06*r],['pluma',2,'Pluma',4,'+3% de velocidade',(t,r)=>t.vel*=1+.03*r],['salto',2,'Salto alto',3,'+7% de esquiva',(t,r)=>t.esq*=1+.07*r],
- ['pedra',3,'Pedra velha',4,'+20% de dureza',(t,r)=>t.bloco*=1+.20*r],['calo',3,'Calo',4,'-3% de dano sofrido',(t,r)=>t.res*=1-.03*r],['punho',3,'Punho pesado',3,'+5% de dano',(t,r)=>t.dano*=1+.05*r],
-].map(([id,el,nome,max,txt,f])=>({id,el,nome,max,txt,f}));
-const novo=()=>({v:2,hist:0,sala:'f1_cela',fog:null,nivel:0,ped:0,topo:0,pts:0,hab:{},els:[],sim:{},vida:0,sombra:0,salvos:0,f:{},limpas:{},tre:{},vis:{},fim:null,cfg:{som:1,vibra:1,canhoto:0}});
-function talentos(s){return[0,1,2,3].map(e=>{const t={...N.TAL};t.vida=s.vida+3*s.nivel;t.dano=1+.025*s.nivel;for(const h of HAB)if((h.el===-1||h.el===e)&&s.hab[h.id])h.f(t,s.hab[h.id]);return t;});}
-function gasta(s,id){const h=HAB.find(h=>h.id===id);if(!h||s.pts<=0||(s.hab[id]||0)>=h.max||(h.el>=0&&!s.els.includes(h.el)))return false;s.hab[id]=(s.hab[id]||0)+1;s.pts--;return true;}
-function ganha(s,n){let sobe=0;s.ped+=n;while(s.nivel<MAX&&s.ped>=precisa(s.nivel)){s.ped-=precisa(s.nivel);s.nivel++;sobe++;if(s.nivel>s.topo){s.topo=s.nivel;s.pts++;}}if(s.nivel>=MAX)s.ped=0;return sobe;}
+ ['casca','Casca grossa',5,'+7 de vida',(t,r)=>t.vida+=7*r],['pulmao','Poço fundo',5,'+7 de mana',(t,r)=>t.fol+=7*r],['calma','Calma',5,'Mana volta 6% mais rápido',(t,r)=>t.regen*=1+.06*r],
+ ['passo','Pé leve',4,'Anda 3% mais rápido',(t,r)=>t.vel*=1+.03*r],['calo','Calo',4,'-3% de dano sofrido',(t,r)=>t.res*=1-.03*r],['punho','Mão firme',4,'+4% de dano em tudo',(t,r)=>t.dano*=1+.04*r],['salto','Salto alto',3,'Esquiva 7% mais longe',(t,r)=>t.esq*=1+.07*r]
+].map(([id,nome,max,txt,f])=>({id,nome,max,txt,f}));
+// dons: um por santuário, mudam o jeito de jogar
+const DONS={quarta:['Mão cheia','Todo símbolo acende uma carga a mais'],longo:['Fôlego de fole','Jatos vão mais longe e duram mais'],leve:['Pés soltos','Soltar jato não te deixa mais lento'],sangue:['Sede de sombra','Cada inimigo vencido devolve um pouco de vida'],lasca:['Estilhaço','Disparos se partem em dois quando acertam'],ricochete:['Teimosia','Disparos quicam uma vez na parede'],selo2:['Mão certeira','O selo fecha com dois acertos, não três'],manto:['Contragolpe','Depois de esquivar, o próximo disparo bate dobrado'],folego:['Ainda não','Uma vez por descanso, um golpe fatal não te derruba'],mare:['Mistura larga','Misturas de disparo pegam uma área maior'],bolsa:['Bolsa funda','Cabem cinco pães'],forno:['Pão de casa','Pão cura metade da vida'],migalha:['Migalhas','Inimigos deixam pão com mais frequência']};
+const novo=()=>({v:3,hist:0,sala:'p0_feira',fog:null,nivel:0,ped:0,topo:0,pts:0,hab:{},mag:{},don:{},els:[],sim:{},fus:{},vida:0,hp:null,sombra:0,salvos:0,pao:0,mem:{},f:{},limpas:{},obj:{},tre:{},vis:{},adulto:0,mestre:0,mortes:0,fim:null,cfg:{som:1,vibra:1,canhoto:0}});
+function talentos(s){return[0,1,2,3].map(()=>{const t={...N.TAL};t.vida=s.vida+3*s.nivel;t.dano=1+.025*s.nivel;for(const h of HAB)if(s.hab[h.id])h.f(t,s.hab[h.id]);return t;});}
+function gasta(s,id){const h=HAB.find(h=>h.id===id);if(!h||s.pts<=0||(s.hab[id]||0)>=h.max)return false;s.hab[id]=(s.hab[id]||0)+1;s.pts--;return true;}
+// pontos no feitiço: os dois primeiros passos custam 1, os dois últimos 2
+const custoMag=n=>n<3?1:2;
+function sobeMag(s,i){const n=s.mag[i]||1;if(!s.sim[i]||!s.els.includes(i&3)||n>=5||s.pts<custoMag(n))return false;s.pts-=custoMag(n);s.mag[i]=n+1;return true;}
+function ganha(s,n){let sobe=0;s.ped+=n;while(s.nivel<MAX&&s.ped>=precisa(s.nivel)){s.ped-=precisa(s.nivel);s.nivel++;sobe++;if(s.nivel>s.topo){s.topo=s.nivel;s.pts+=s.nivel%4===0?2:1;}}if(s.nivel>=MAX)s.ped=0;return sobe;}
 function perde(s,n){let cai=0;const min=piso(s.nivel);while(n>0){if(s.ped>=n){s.ped-=n;break;}n-=s.ped;s.ped=0;if(s.nivel<=min)break;s.nivel--;cai++;s.ped=precisa(s.nivel);}return cai;}
-const forca=n=>.34+.05*n;                       // quanto o golpe de um rival de perícia n machuca
-const PESO=[.78,1,.95,.84];                       // rival só de fogo ou só de terra pega mais leve
+// alma que dá para gastar sem perder nível
+const PESO=[.80,1,.95,.86];                     // rival só de fogo ou só de terra pega mais leve
+const forca=n=>.42+.075*n;                       // quanto o golpe de um rival de perícia n machuca
 const queda=s=>3+(s.nivel>>1);
-const api={PESO,forca,MAX,PISOS,HAB,precisa,piso,novo,talentos,gasta,ganha,perde,queda};
+const api={PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,gasta,custoMag,sobeMag,ganha,perde,queda};
 if(typeof module!=='undefined')module.exports=api;raiz.Progresso=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
