@@ -55,6 +55,6 @@ const META=s=>{const f=s.f;if(!s.els.length&&s.sala[0]==='p')return'Entregar o p
   if(!f.c_f3_ceu)return'Ver o que tem depois do portão';if(!f.g3)return f.tome?(s.nivel<11?'Ficar mais forte na escória da forja':'Passar pelo guardião da forja'):'Atravessar o bosque e a forja';if(!f.ficou)return'A porta de casa';
   if(!f.lia)return'Ver o que está assustando as pessoas nos campos';if(!f.baile)return'Voltar para a vila';if(!f.lago)return'Ir com Lia até o lago, a leste';if(!f.hugo)return'Voltar para casa';if(!f.bento)return'Achar a biblioteca, para lá das cinzas';
   if(!f.corvo2)return s.nivel<16?'Ficar mais forte nas catacumbas':'Encontrar Corvo';if(!f.eco)return'Atravessar os espelhos';if(!f.elias)return'Subir até a porta do irmão';return'Terminar isto';};
-const MASCATE=['Olha só, freguês novo. Eu compro alma e vendo o resto.','De novo você? Que bom. Os outros esquecem o caminho.','Não me pergunte de que ano eu sou. É falta de educação.','Pão? Tenho. Não pergunte de quem.','Um dia eu vendi um nome. Me arrependi. O dono nunca mais voltou para buscar.','Você tem cara de quem está atrasado, menino.'];
+const MASCATE=['Olha só, freguês novo. O ouro daqui nunca esquece quem é.','De novo você? Que bom. Os outros esquecem o caminho.','Não me pergunte de que ano eu sou. É falta de educação.','Pão? Tenho. Não pergunte de quem.','Um dia eu vendi um nome. Me arrependi. O dono nunca mais voltou para buscar.','Você tem cara de quem está atrasado, menino.'];
 window.Textos={RITUAL,MEMORIAS,BILHETES,OLHAR,porta,META,MASCATE};
 })();

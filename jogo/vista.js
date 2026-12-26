@@ -131,7 +131,7 @@ function pose(m,t){const dx=N.DX[m.mira],dy=N.DY[m.mira],anda=m.anda&&(m.vx*m.vx
   else if(anda){const r=m.vx*m.vx+m.vy*m.vy;q=4+((t*PASSO[el]*(r<.12?.6:1)|0)&7);vv();}
   // parado: com feitiço aceso fica em guarda; sem nada na mão, descansa, respira e às vezes olha em volta
   else{vira(dx,dy);if(m.mao||m.traco)q=(t>>3)&3;else{const u=(t+(m.x*7|0))%430;q=u>300&&u<340?27:u>345&&u<380?28:23+((t>>4)&3);}}
-  return{n:'mago'+mo+'_'+(m.hp<=0||m.rende?0:m.esq>0?m.eel:el),q:k*NQ+q,esp,z};}
+  return{n:(m.roupa&&(mo===0||mo===6||mo===undefined)?(mo===6?'vesta':'veste')+m.roupa:'mago'+mo)+'_'+(m.hp<=0||m.rende?0:m.esq>0?m.eel:el),q:k*NQ+q,esp,z};}
 const alto=m=>m.tipo==='lodo'?12:m.tipo==='golem'?30:m.tipo==='morcego'?22:m.modelo==='guarda'||m.modelo==='malaquias'?34:m.modelo==='elias'||m.modelo===6||m.modelo===7?30:m.tipo==='brasa'?14:25;
 const BASEC={bianca:{0:'mago4_0'}};
 // chefes enormes: corpo no fundo da sala e duas mãos soltas
