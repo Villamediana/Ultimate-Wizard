@@ -140,7 +140,11 @@ class App{
   // ---------- pausa e ajustes ----------
   des_pausa(){const P=this.P,U=this.U,{W,H}=this,s=this.s,jogo=this.d.de!=='titulo';P.Hy=H;P.chapado([16,10,22]);U.novo();let y=14+this.topo;if(jogo&&s.els.length&&!this.Jn?.def.semmagia){U.botao('arvore',10,y,100,19,'Poderes'+(s.pts?' +'+s.pts:''),{pri:1});y+=24;}if(jogo&&!this.Jn?.def.semmapa){U.botao('mapa',10,y,100,17,'Mapa');y+=26;}for(const [k,n] of [['som','Som'],['vibra','Vibração'],['canhoto','Canhoto']]){U.txt(n,10,y+5,T.claro);U.botao('cfg:'+k,72,y,38,17,s.cfg[k]?'Sim':'Não',{pri:!!s.cfg[k]});y+=24;}y+=6;if(jogo)U.botao('titulo',10,y,100,17,'Sair para o início');U.botao('volta',30,H-26,60,17,'Voltar',{pri:1});}
   // ---------- volta principal ----------
-  passo(){this.t++;this.tt++;this.som?.passo();this['passa_'+this.tela]?.();}
+  // a trilha acompanha o lugar, a luta e a cena
+  trilha(){const m=this.som?.mus;if(!m)return;const J=this.Jn,t=this.tela;if(t==='titulo'||t==='partidas')return m.pede('titulo',0);if(t==='historia'){const q=this.H_?.qual;return m.pede({abertura:'feira',cedo:'fim',anos:'saudade',luz:'fim',fim58:'fim',ficar:'amor',sombra:'trono'}[q]||'sonho',0);}if(!J||!J.def)return;if(t!=='jogo'&&t!=='fogueira')return;
+    if(J.trilha_)return m.pede(J.trilha_,0);const n=J.nome,te=J.M.tema,ch=J.chefe&&J.chefe.m;if(ch&&ch.hp>0)return m.pede(ch.tipo==='gigante'?'gigante':'chefe',1);const lu=J.lutando||J.L.m.some(q=>q.time===1&&q.hp>0&&!q.fora&&q.viu&&!q.calmo&&(q.x-J.eu.x)**2+(q.y-J.eu.y)**2<16000);
+    const k=n[0]==='p'||n==='e7_feira'?'feira':n==='e7_moinho'||n==='e8_lia'?'fim':n==='e7_beco'?'saudade':n==='f5_portas'?'saudade':n==='v4_telhado'?'amor':n==='v4_vila'?(J.M.clima&&J.M.clima[3][2]===22?'amor':'vila'):n==='arena'?'ceu':['celas','cisterna','forja','biblioteca','trono','bosque','campos','neve','cinzas','ceu'][te]||'celas';m.pede(k,lu?1:0);}
+  passo(){this.t++;this.tt++;if(this.t%8===0)this.trilha();this.som?.passo();this['passa_'+this.tela]?.();}
   desenha(){this['des_'+this.tela]();if(this.tt<8&&this.tela!=='jogo')this.P.apaga(1-this.tt/8);this.P.mostra();}
   volta(){const t=this.tela;if(t==='historia'){this.H_.pula();return true;}if(t==='jogo'){const c=this.Jn.conv;if(c){if(!c.o.ops)c.toque();return true;}this.vai('pausa',{de:'jogo'});return true;}if(t==='fogueira'||t==='mascate'){this.vai('jogo');return true;}if(t==='santuario')return true;if(['pausa','arvore','corpo','mapa','partidas','viajar','roupas'].includes(t)){this.clica('volta');return true;}return false;}
 }

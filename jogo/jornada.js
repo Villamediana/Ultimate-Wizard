@@ -14,7 +14,7 @@ class Jornada{
     return[l.id,{...l.lig,inim:l.papel==='emboscada'?null:l.inim,onda_:l.papel==='emboscada'?l.inim:null,papel:l.papel,aberto:S.aberto,sorte:i,trecho:S,and:S.and,gente:l.papel==='mascate'?()=>[['mascate',2]]:null,papo:l.papel==='mascate'?{mascate:1}:null},uid,{l:l.plano,t:S.tema,casas:l.casas||[]}];}
   entra(alvo,vem,op={}){const s=this.s;if(alvo==='f5_trono'&&!s.f.malaquias&&!s.fim)this.app.marcaTrono();if(this.L&&this.uid){const f=this.L.f;this.memo.set(this.uid,{q:f.quei,u:f.umi,t:f.trin,m:this.M.marcas_});if(this.memo.size>14)this.memo.delete(this.memo.keys().next().value);}
     const [nome,d,uid,pl]=this.acha(alvo,vem),M=this.M=new Mapa(nome,pl,uid);this.def=d;this.uid=uid;this.nome=nome;s.sala=nome;M.clima=d.clima;M.escuro=d.escuro;if(d.trecho)s.vis[uid]=1;else{s.vis[nome]=1;for(const k in Sorteio.TRECHOS)if(Sorteio.TRECHOS[k].para===nome)s.f['x_'+k]=1;}
-    this.trava=0;this.fio=null;this.esp=null;this.conv=null;this.perto=null;this.lutando=0;this.chefe=null;this.dica=null;this.bonde=0;this.chove=0;this.risco58=0;this.morto=0;this.amigos=0;this.saindo=[];this.licao=null;this.fixa_=null;this.C.zera();this.papel=d.papel;this.armou=0;
+    this.trava=0;this.fio=null;this.esp=null;this.conv=null;this.perto=null;this.lutando=0;this.chefe=null;this.dica=null;this.trilha_=null;this.bonde=0;this.chove=0;this.risco58=0;this.morto=0;this.amigos=0;this.saindo=[];this.licao=null;this.fixa_=null;this.C.zera();this.papel=d.papel;this.armou=0;
     const me=this.memo.get(uid);if(me)M.marcas_=me.m;const ob=s.obj[uid]=s.obj[uid]||{},coisas=M.coisas(ob,s.els.length?s.els:[0]);
     if(d.barra!=null&&M.x&&!s.f['b_'+nome]){const el=s.els[Math.min(d.barra,s.els.length-1)]??0;coisas.push({id:'barra',tipo:BARRA[el],quer:el,x:M.x.x,y:M.x.y,w:Math.round(M.x.n*TX/2),h:4,r:12,solida:1});}
     if(!M.img)for(const p in M.portas){const q=M.portas[p],h=p==='N'||p==='S';coisas.push({id:'p'+p,porta:p,tipo:'porta',quer:-1,x:q.x,y:q.y,w:h?Math.round(q.n*TX/2):4,h:h?4:Math.round(q.n*TY/2),r:9,solida:1});}
@@ -142,7 +142,7 @@ class Jornada{
     if(m.hp<=0&&!this.morto)this.morto=1;if(this.morto){this.morto++;if(this.morto===70)this.cai();return;}
     if(L.sempreGelo&&L.agua)for(let c=0;c<L.f.n;c++)if(L.agua[c])L.f.gelo[c]=1;
     s.hp=m.hp;this.mao_=m.mao;this.fol_=m.fol;if(this.amigos)this.ajuda();
-    this.ouro_();s.tempo=(s.tempo||0)+1;
+    this.ouro_();s.tempo=(s.tempo||0)+1;if(m.anda&&m.esq<=0&&!(m.voo>0)&&(m.vx*m.vx+m.vy*m.vy)>.15&&(this.pt_=(this.pt_||0)+1)%9===0)this.app.som?.pisa(this.M.tema===7?2:this.M.tema>4?1:0);
     if(this.saindo.length)this.saindo=this.saindo.filter(f=>!f());
     // cenas
     if(this.fio&&(!this.esp||this.esp())){const r=this.fio.next(this.ret);this.ret=undefined;if(r.done){this.fio=null;this.esp=null;}else this.esp=r.value;}
