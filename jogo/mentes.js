@@ -36,7 +36,8 @@ function instinto(s){const r=sorteio(s);let t=0,lado=r()<.5?1:-1,mov=0,esp=20+r(
     // bate em sequência enquanto o alvo continua ao alcance
     if(T.combo&&m.rec>2&&m.rec<T.rec&&(m.cb||0)<T.combo-1&&d<T.al+16&&L.ve(m,o)&&r()<.55){m.cb=(m.cb||0)+1;m.rec=0;m.arma=Math.max(5,T.arma*.55|0);m.gx=DX[e.mira];m.gy=DY[e.mira];L.ev('arma',{i,x:m.x,y:m.y});return e;}if(T.combo&&m.rec<=0&&m.arma<=0&&m.bote<=0)m.cb=0;
     // levanta a guarda quando o outro está com magia na mão
-    if(T.guarda&&m.arma<=0&&m.bote<=0&&m.rec<=0&&!(m.quebrada>0)){if(o.segt>2&&d<96||o.mao&&d<84&&d>T.al+4&&r()<.10)m.guarda=Math.max(m.guarda|0,16);if(m.guarda>0){e.mov=ag(dx,dy);e.dev=1;if(d<T.al)m.guarda=0;return e;}}
+    // a guarda cansa: segura pouco mais de um segundo e abre uma brecha maior que isso
+    if(T.guarda&&m.arma<=0&&m.bote<=0&&m.rec<=0&&!(m.quebrada>0)){if(!(m.guarda>0)&&L.t>(m.cdg||0)&&(o.segt>2&&d<96||o.mao&&d<84&&d>T.al+4&&r()<.06)){m.guarda=36;m.cdg=L.t+36+62;}if(m.guarda>0){e.mov=ag(dx,dy);e.dev=1;if(d<T.al)m.guarda=0;return e;}}
     if(T.sumir&&d>34&&d<120&&m.arma<=0&&m.rec<=0&&L.t>(m.cds||0)&&L.ve(m,o)&&r()<.05){m.cds=L.t+190;L.surge(m,o);t=0;return e;}
     if(T.carga&&d>38&&d<118&&m.arma<=0&&m.rec<=0&&m.bote<=0&&L.t>(m.cdc_||0)&&L.ve(m,o)&&r()<.05){m.cdc_=L.t+170;const ux=dx/d,uy=dy/d;L.avisa({tipo:'linha',x:m.x,y:m.y,dx:ux,dy:uy,l:L.raio_(m.x,m.y,ux,uy,110),w:9,t:20,so:1,de:m});m.rec=20;L.agenda.push({t:20,f:()=>{if(!L.vivo(m)||m.gelo>0||m.tonto>0||m.preso>0)return;m.gx=ux;m.gy=uy;m.bote=24;m.bateu=0;m.rec=0;L.ev('bote',{i,x:m.x,y:m.y});}});return e;}
     // a turma ataca por vez: quem não tem a vez cerca e espera
