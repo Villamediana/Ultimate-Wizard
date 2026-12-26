@@ -18,12 +18,12 @@ const TRECHOS={
 // [tipo, elemento de que é feito (-1 nenhum)]
 const BANDO=[
  [['sombra',-1],['sombra',-1],['sombra',-1],['morcego',-1],['morcego',-1],['armadura',-1]],
- [['sombra',1],['brasa',0],['lodo',1],['arqueira',-1],['morcego',-1],['brasa',0],['lodo',1]],
- [['armadura',0],['golem',3],['brasa',0],['arqueira',0],['sombra',3],['morcego',2]],
- [['sombra',2],['arqueira',2],['lodo',3],['golem',3],['morcego',2],['invocador',-1],['sombra',1]],
- [['sombra',0],['sombra',1],['arqueira',2],['invocador',-1],['armadura',3],['morcego',-1],['lodo',1]],
- [['golem',2],['arqueira',0],['sombra',3],['invocador',-1],['armadura',1],['morcego',2],['brasa',0]]];
-const BANDOT={7:[['golem',1],['sombra',1],['arqueira',1],['morcego',2],['lodo',1]],8:[['brasa',0],['armadura',0],['golem',0],['arqueira',0],['sombra',3]],5:[['morcego',-1],['sombra',3],['lodo',3],['arqueira',-1],['golem',3]]};
+ [['sombra',1],['brasa',0],['lodo',1],['arqueira',-1],['morcego',-1],['cavaleiro',-1],['lobo',-1]],
+ [['armadura',0],['golem',3],['brasa',0],['arqueira',0],['cavaleiro',0],['xama',-1],['assassino',-1],['sombra',3]],
+ [['lobo',2],['arqueira',2],['bruto',3],['golem',3],['cavaleiro',-1],['xama',-1],['sombra',1]],
+ [['sombra',0],['assassino',2],['arqueira',2],['invocador',-1],['cavaleiro',3],['xama',-1],['lodo',1]],
+ [['golem',2],['arqueira',0],['cavaleiro',1],['invocador',-1],['bruto',3],['assassino',2],['xama',-1],['brasa',0]]];
+const BANDOT={7:[['lobo',1],['lobo',1],['sombra',1],['arqueira',1],['bruto',1],['xama',1]],8:[['brasa',0],['cavaleiro',0],['golem',0],['arqueira',0],['bruto',3],['assassino',3]],5:[['lobo',-1],['lobo',3],['sombra',3],['arqueira',-1],['bruto',3],['xama',-1]]};
 function trecho(id,sem){const T=TRECHOS[id],r=semente(sem),tema=T.tema??T.and,chave=(x,y)=>x+','+y;
   if(T.aberto){for(let t=0;t<30;t++){const c=campo(r,tema,T);if(!c)continue;const s={x:0,y:0,portas:{},id:'t:'+id+':0',prof:0,papel:'campo',lig:{[T.ent]:T.de,[T.sai]:T.para},plano:c.l,inim:c.inim(BANDOT[tema]||BANDO[T.and],r,T.and),tema,casas:[]};return{...T,id,salas:[s],entrada:0,saida:0,tema};}throw new Error('campo '+id);}
   for(let tent=0;tent<80;tent++){
@@ -41,8 +41,8 @@ function trecho(id,sem){const T=TRECHOS[id],r=semente(sem),tema=T.tema??T.and,ch
     const meio=mistura(S.filter(s=>s.papel==='luta')),PAP=['bilhete',r()<.5?'armadilha':'enigma','emboscada','luta','armadilha'];meio.forEach((s,i)=>{if(i<PAP.length&&(i||meio.length>1))s.papel=PAP[i];});if(!S.some(s=>s.papel==='bilhete')&&meio[0])meio[0].papel='bilhete';
     const seg=mistura(S.filter(s=>['luta','emboscada','bilhete','elite'].includes(s.papel)))[0];if(seg)seg.segredo=1;
     let falha=0;S.forEach((s,i)=>{s.lig={};for(const d in s.portas)s.lig[d]='t:'+id+':'+s.portas[d];if(i===0)s.lig[T.ent]=T.de;if(i===sai)s.lig[T.sai]=T.para;const p=planta(semente((r()*1e9)|0),tema,Object.keys(s.lig),s.papel,s.segredo);if(!p){falha=1;return;}s.plano=p;
-      const B=BANDO[T.and],n={entrada:1+(r()*2|0),luta:3+(r()*2|0),elite:5,tesouro:3,armadilha:2,emboscada:4,enigma:0,bilhete:0,santuario:0,mascate:0}[s.papel]+((p.length>14?1:0)-(T.and===2?1:0))*(['luta','elite','emboscada'].includes(s.papel)?1:0);s.inim=[];const pes={},teto=T.and?T.and>3?3:2:s.papel==='elite'?0:1;for(let k=0;k<n;k++){let b=B[(r()*B.length)|0];for(let q=0;q<12&&['armadura','golem','invocador'].includes(b[0])&&(pes.t||0)>=teto;q++)b=B[(r()*B.length)|0];if(['armadura','golem','invocador'].includes(b[0]))pes.t=(pes.t||0)+1;if(b[0]==='golem'&&s.papel==='entrada')continue;s.inim.push([b[0],String(3+k%4),b[1]]);if(b[0]==='morcego')s.inim.push(['morcego',String(3+k%4),b[1]]);}
-      if(s.papel==='elite'){const c=[['armadura','golem'],['golem','invocador'],['golem','invocador'],['golem','invocador'],['golem','invocador'],['golem','invocador']][T.and];s.inim[0]=[c[r()<.6?0:1],'3',(r()*4)|0,1];}s.tema=tema;});
+      const B=BANDO[T.and],n={entrada:1+(r()*2|0),luta:3+(r()*2|0),elite:5,tesouro:3,armadilha:2,emboscada:4,enigma:0,bilhete:0,santuario:0,mascate:0}[s.papel]+((p.length>14?1:0)-(T.and===2?1:0))*(['luta','elite','emboscada'].includes(s.papel)?1:0);s.inim=[];const pes={},teto=T.and?T.and>3?3:2:s.papel==='elite'?0:1;for(let k=0;k<n;k++){let b=B[(r()*B.length)|0];for(let q=0;q<12&&['armadura','golem','invocador','cavaleiro','bruto','xama','assassino'].includes(b[0])&&(pes.t||0)>=teto;q++)b=B[(r()*B.length)|0];if(['armadura','golem','invocador','cavaleiro','bruto','xama','assassino'].includes(b[0]))pes.t=(pes.t||0)+1;if(b[0]==='golem'&&s.papel==='entrada')continue;s.inim.push([b[0],String(3+k%4),b[1]]);if(b[0]==='morcego')s.inim.push(['morcego',String(3+k%4),b[1]]);}
+      if(s.papel==='elite'){const c=[['armadura','sombra'],['cavaleiro','golem'],['cavaleiro','bruto'],['bruto','golem'],['assassino','cavaleiro'],['bruto','cavaleiro']][T.and];s.inim[0]=[c[r()<.6?0:1],'3',(r()*4)|0,1];}s.tema=tema;});
     if(falha)continue;return{id,salas:S,entrada:0,saida:sai,bilhete:(r()*4)|0,...T,tema};}
   throw new Error('trecho '+id);}
 // ---------- planta de uma sala ----------
