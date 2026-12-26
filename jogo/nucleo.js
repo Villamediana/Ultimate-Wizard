@@ -126,6 +126,7 @@ const TIPOS={
   invocador:{r:6,hp:30,v:.46,i:.6,p:1.1,fr:[1.2,1,1,1],al:90,arma:58,bote:0,bv:0,d:0,rec:120,longe:66,chama:1}};
 const PAR=[[-1,0,1,2],[0,-1,3,4],[1,3,-1,5],[2,4,5,-1]],COMBOS=['vapor','fornalha','lava','gelo','lama','areia'];
 
+const JUNTA=60;
 class Luta{
   // op: {W,H,parede,agua,semente,coisas}
   constructor(op){const W=this.W=op.W,H=this.H=op.H,n=W*H;this.f=new Fluido(W,H);this.f.it=8;this.t=0;this.gesto=op.gesto|0;this.quedas=[];this.avisos=[];this.zonas=[];this.agenda=[];this.orb=[];this.auras=[];this.feixes=[];this.quieto=0;this.abrigos=op.abrigos||[];this.rnd=sorteio(this.semente=(op.semente|0)||7);
@@ -148,7 +149,7 @@ class Luta{
   corpo(m,o,i){const f=this.f,W=this.W;
     if(m.hp<=0){m.cai++;m.conj=0;m.kx*=.8;m.ky*=.8;this.anda(m,m.kx,m.ky);return;}
     const T=TIPOS[m.tipo],mago=m.tipo==='mago',C=mago?CORPO[m.el]:T,c=(m.y|0)*W+(m.x|0);
-    for(const k of ['reac','golpe','raj','lanc','girou','seco','erec','rec','cego','lento','preso','tonto','cdc','cascat','selt','forte','veloz','bolha','espelho','colosso','tita','voo','barato','quebrada','vela','salto_','guarda','oculto','cdp','mexido'])if(m[k]>0)m[k]--;if(m.selt<=0&&(m.sel[0]|m.sel[1]|m.sel[2]|m.sel[3]))m.sel=[0,0,0,0];if(m.casca>0&&m.cascat<=0)this.soltaCasca(m);
+    for(const k of ['reac','golpe','raj','lanc','girou','seco','erec','rec','cego','lento','preso','tonto','cdc','cascat','selt','forte','veloz','bolha','espelho','colosso','tita','voo','barato','quebrada','vela','salto_','guarda','oculto','cdp','mexido','junta'])if(m[k]>0)m[k]--;if(m.selt<=0&&(m.sel[0]|m.sel[1]|m.sel[2]|m.sel[3]))m.sel=[0,0,0,0];if(m.casca>0&&m.cascat<=0)this.soltaCasca(m);
     // congelado: não faz nada até o gelo quebrar; esquivar ajuda a sair
     if(m.gelo>0){m.gelo-=o.esq&&m.time===0?7:1;if(m.gelo<=0){m.gelo=0;this.ev('solta',{i,x:m.x,y:m.y});}}
     const para=m.gelo>0||m.tonto>0;
@@ -216,7 +217,7 @@ class Luta{
     else if(el===AR){const X=m.x-de.x,Y=m.y-de.y,l=Math.sqrt(X*X+Y*Y)+.1;this.acerta(m,9*cu,AR,{de,marca:0,selo:1,kx:X/l*9*cu,ky:Y/l*9*cu});m.tonto=Math.max(m.tonto,m.chefe?0:14);this.f.empurra(m.x,m.y,22,6);}
     else{m.preso=Math.max(m.preso,Math.round(70*cu));this.acerta(m,14*cu,TERRA,{de,marca:0,selo:1});for(let k=0;k<6;k++)this.pedra(m.x+Math.round(DX[k*11&63]*11),m.y+Math.round(DY[k*11&63]*9),de);}}
   // golpe direto: rajada, jato, pedra ou corpo
-  so(m){return m.time!==0&&m.tipo!=='mago'&&!(m.mexido>0);} // criatura em que ninguém mexeu: o cenário não a machuca, para ela não morrer sozinha
+  so(m){return m.time!==0&&m.tipo!=='mago'&&!TIPOS[m.tipo].enorme&&!(m.mexido>0);} // criatura em que ninguém mexeu: o cenário não a machuca, para ela não morrer sozinha
   acerta(m,d,el,o={}){const i=this.m.indexOf(m),T=TIPOS[m.tipo],de=o.de;if(de&&de.time!==m.time)m.mexido=90;if(m.fechado){d*=.10;o={...o,marca:0};if(!(o.jato&&this.t%10))this.ev('resiste',{i,x:m.x,y:m.y});}if(m.esc&&!o.selo&&m.hp>0&&!this.quieto){const q=this.segura(m,el,o);if(!q)return 2;d*=q;}if(de)d*=(de.forca||1)*de.t.dano;if(de&&m.casca>0&&m.cesp&&!o.jato&&o.corpo){this.fere(de,9,TERRA);if(m.cel===FOGO){de.queima=70;}if(m.cel===AGUA&&de.reac<=0)this.reage(de,3,m);}if(m.tita>0&&m.casca>0&&!o.jato&&!o.selo){this.avisa({tipo:'onda',x:m.x,y:m.y,r:6,v:3,max:34,t:1,d:14,k:6,el:FOGO,de:m});}
     if(m.esq>0&&m.eel!==TERRA&&!o.jato){this.ev('escapou',{i,x:m.x,y:m.y});return false;}
     if((T.escudo||m.guarda>0)&&!(m.quebrada>0)&&m.gelo<=0&&m.tonto<=0&&m.preso<=0&&el!==TERRA&&de&&m.bote<=0){const X=de.x-m.x,Y=de.y-m.y,l=Math.sqrt(X*X+Y*Y)+.1;if((X*DX[m.mira]+Y*DY[m.mira])/l>.35){if(!o.selo)d*=.2;if(!(o.jato&&this.t%9))this.ev('bloqueia',{i,x:m.x,y:m.y});}}
@@ -227,12 +228,13 @@ class Luta{
   nv(m,s){const v=m.mag==null?(this.gesto?1:2):typeof m.mag==='number'?m.mag:m.mag[s]||1;return v<1?1:v>5?5:v|0;}
   lv(m,s){return MAG[s][this.nv(m,s)-1];}
   // desenhar custa mana e acende cargas na mão. um elemento desenhado por cima de outro funde os dois
-  acende(m,s,i){const el=s&3,tipo=s>11?4:s>>2;if(!m.els.includes(el))return;const h=m.mao||(m.eco&&m.eco.t>this.t?m.eco:null),V=this.lv(m,s),fus=h&&h.s2==null&&h.s!==s&&!m.semfus,cu=(fus?16:CUSTO[Math.min(3,tipo)])*m.t.custo*(m.barato>0?.45:1);if(m.fol<cu){this.ev('semmana',{i,s,x:m.x,y:m.y});return;}
-    if(fus){m.fol-=cu;m.eco=null;const L=Math.min(this.nv(m,h.s),this.nv(m,s)),c=L>3?2:1,k=1+.11*(this.nv(m,h.s)+this.nv(m,s)-2),base=h.tipo===0&&tipo===0;m.mao={s:h.s,s2:s,el:h.el,tipo:base?0:3,b:el,c,cm:c,j:0,t:700,fk:k};m.conj=10;this.ev('acende',{i,s,el:h.el,b:el,x:m.x,y:m.y,nv:L,fus:N_.chaveFusao(h.s,s)});
+  // o segundo desenho tem de vir logo depois do primeiro (JUNTA quadros); passado o tempo, ele só troca o que estava na mão
+  acende(m,s,i){const el=s&3,tipo=s>11?4:s>>2;if(!m.els.includes(el))return;const h=m.time!==0||m.junta>0?m.mao||m.eco:null,V=this.lv(m,s),fus=h&&h.s2==null&&h.s!==s&&!m.semfus,cu=(fus?16:CUSTO[Math.min(3,tipo)])*m.t.custo*(m.barato>0?.45:1);if(m.fol<cu){this.ev('semmana',{i,s,x:m.x,y:m.y});return;}
+    if(fus){m.fol-=cu;m.eco=null;m.junta=0;const L=Math.min(this.nv(m,h.s),this.nv(m,s)),c=L>3?2:1,k=1+.11*(this.nv(m,h.s)+this.nv(m,s)-2),base=h.tipo===0&&tipo===0;m.mao={s:h.s,s2:s,el:h.el,tipo:base?0:3,b:el,c,cm:c,j:0,t:700,fk:k};m.conj=10;this.ev('acende',{i,s,el:h.el,b:el,x:m.x,y:m.y,nv:L,fus:N_.chaveFusao(h.s,s)});
       // mistura de defesa ou cura, que não precisa de mira, também sai na hora
       if(N_.FUSOES[N_.chaveFusao(h.s,s)].si)this.lanca_(m,i);return;}
-    if((tipo===2&&(el===AGUA||el===TERRA)||tipo===4&&el!==TERRA)&&!m.guarda_){if(s===9&&m.cdc>0){this.ev('falha',{i,s,x:m.x,y:m.y});m.eco={s,el,tipo,b:-1,t:this.t+50};return;}m.fol-=cu;m.mao=null;m.conj=12;m.raj=Math.max(m.raj,10);this.ev('acende',{i,s,el,b:-1,x:m.x,y:m.y,nv:this.nv(m,s)});this.ev('gasta',{i,el});this.emsi(m,i,el,s);m.eco={s,el,tipo,b:-1,t:this.t+50};return;}
-    m.fol-=cu;const c=V.c+(m.don.quarta?1:0);m.mao={s,el,tipo,b:-1,c,cm:c,j:0,t:700};m.conj=10;this.ev('acende',{i,s,el,b:-1,x:m.x,y:m.y,nv:this.nv(m,s)});}
+    if((tipo===2&&(el===AGUA||el===TERRA)||tipo===4&&el!==TERRA)&&!m.guarda_){if(s===9&&m.cdc>0){this.ev('falha',{i,s,x:m.x,y:m.y});m.eco={s,el,tipo,b:-1};m.junta=JUNTA;return;}m.fol-=cu;m.mao=null;m.conj=12;m.raj=Math.max(m.raj,10);this.ev('acende',{i,s,el,b:-1,x:m.x,y:m.y,nv:this.nv(m,s)});this.ev('gasta',{i,el});this.emsi(m,i,el,s);m.eco={s,el,tipo,b:-1};m.junta=JUNTA;return;}
+    m.fol-=cu;const c=V.c+(m.don.quarta?1:0);m.mao={s,el,tipo,b:-1,c,cm:c,j:0,t:700};m.eco=null;m.junta=JUNTA;m.conj=10;this.ev('acende',{i,s,el,b:-1,x:m.x,y:m.y,nv:this.nv(m,s)});}
   // solta a mistura que está na mão
   lanca_(m,i){const h=m.mao;m.mao=null;this.ev('gasta',{i,el:m.el});m.quis=0;m.raj=Math.max(m.raj,14);m.conj=12;m.girou=14;this.funde(m,i,DX[m.mira],DY[m.mira],h);}
   // cura e casca agem em quem conjura
@@ -400,6 +402,6 @@ class Luta{
   soma(){let h=2166136261;const m=a=>{const b=new Int32Array(a.buffer);for(let i=0;i<b.length;i++){h^=b[i];h=Math.imul(h,16777619);}};m(this.f.u);m(this.f.v);for(const q of this.f.q)m(q);m(new Float32Array(this.blocos.flatMap(b=>[b.x,b.y,b.hp])));m(new Float32Array(this.m.flatMap(a=>[a.x,a.y,a.hp,a.fol,a.queima,a.molhado,a.gelo])));return(h>>>0).toString(16).padStart(8,'0');}
 }
 // ---------- cabeças: devolvem o mesmo comando de 3 bytes que um jogador ----------
-const api={Fluido,Luta,FOGO,AGUA,AR,TERRA,VAPOR,FUMACA,COMBOS,PAR,CORPO,RAJ,JATO,TIPOS,TAL,OPOSTO,DX,DY,angulo,sorteio,nada,grava,le};
+const api={JUNTA,Fluido,Luta,FOGO,AGUA,AR,TERRA,VAPOR,FUMACA,COMBOS,PAR,CORPO,RAJ,JATO,TIPOS,TAL,OPOSTO,DX,DY,angulo,sorteio,nada,grava,le};
 raiz.Nucleo=N_=api;if(typeof module!=='undefined'){module.exports=api;require('./mentes.js');require('./fusoes.js');}
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -24,7 +24,7 @@ S.f1_fogo={S:'f1_guarda',N:'f1_portao',L:'t:f1b',porta:{N:3},gente:s=>s.f.ficou?
 S.f1_deposito={O:'t:f1b',inim:[['sombra','3'],['sombra','4'],['armadura','5'],['morcego','6'],['morcego','6']],*cena(j){yield j.limpou();}};
 S.f1_portao={S:'f1_fogo',N:'f2_canal',gente:s=>s.f.g1?[]:[['guardiao','2']],*cena(j){const g=j.g('guardiao');yield j.espera(.5);
   if(!j.viu('g1_a'))yield j.fala([['guardiao','Volta, menino.'],[N,'Eu só quero passar.'],['guardiao','Eu sei. Mas eu não posso deixar.']]);
-  yield j.duelo(g,{hp:265,n:1.6,forca:.74,chefe:1,nome:'Guardião das Celas',golpes:['pancada','investida','leque'],chama:[0,2,2],vira:{em:.5,golpes:['corte','salto','guarda','pancada'],vel:1.45,forca:.92}});
+  yield j.duelo(g,{hp:200,n:1.2,forca:.62,chefe:1,nome:'Guardião das Celas',golpes:['pancada','investida']});
   yield j.fala([['guardiao','Desculpa, Elias.']]);yield j.absorve(g,0,()=>{j.s.f.g1=1;});
   yield*j.aprendeTudo(j.eu.el);yield j.fala([[N,'Elias? Quem é Elias?']]);}};
 // ================= 2. A CISTERNA =================
@@ -47,9 +47,7 @@ S.f2_ruina={L:'f2_fogo',gente:s=>s.f.bianca?[]:[['bianca','2']],*cena(j){const b
   yield j.espera(.6);}};
 S.f2_portao={S:'f2_fogo',N:'f3_ceu',gente:s=>s.f.g2?[]:[['guardiao','2']],*cena(j){const g=j.g('guardiao');yield j.espera(.5);
   if(!j.viu('g2_a'))yield j.fala([['guardiao','Mais um?'],[N,'Mais um o quê?'],['guardiao','Já vieram uns quarenta.'],[N,'E cadê eles?'],['guardiao','Você brigou com alguns lá em cima.']]);
-  if(!j.s.f.fas_f2){yield j.duelo(g,{hp:215,n:2,forca:.70,chefe:1,nome:'Guardião das Águas',golpes:['onda','pancada','raiz','leque','guarda'],auras:[g.el,j.s.els[0],g.el],chama:[0,1,2]});j.s.f.fas_f2=1;j.app.salva();
-    yield j.fala([['guardiao','Não… ela acordou.'],['guardiao','Sai daí, menino!'],[N,'Ela quem?!']]);}
-  yield*j.enorme(g,{gigante:'leviata',nome:'Leviatã',afe:g.el===1?1:1,els:[1,2,1],hp:430,mao:65,forca:.50,golpes:['soco','sopro','cuspe','varre'],vira:['mergulha','dois','sopro','chuva','varre','palmas']});
+  yield j.duelo(g,{hp:270,n:1.6,forca:.68,chefe:1,nome:'Guardião das Águas',golpes:['onda','leque','pancada'],auras:[g.el,g.el,g.el],vira:{em:.5,golpes:['investida','pancada','raiz','leque'],vel:1.25,forca:.74,aura:g.el}});
   yield j.fala([['guardiao','Se encontrar o Elias, conversa com ele antes.']]);yield j.absorve(g,0,()=>{j.s.f.g2=1;});yield*j.aprendeTudo(j.eu.el);}};
 // ================= 3. O BOSQUE VIRADO E A FORJA =================
 S.f3_ceu={S:'f2_portao',N:'t:f3c',*cena(j){yield j.espera(1);yield j.fala([[N,'Isso é céu?']]);yield()=>j.eu.y*1.625<150;yield j.fala([[N,'Tem uma vila lá em cima. De cabeça pra baixo.'],[N,'É a minha vila! Olha a feira!']]);
@@ -69,9 +67,9 @@ S.f3_arsenal={O:'t:f3b',inim:[['armadura','3',0],['armadura','4',3],['golem','5'
 S.f3_patio={S:'f3_fogo',N:'f3_portao',*cena(j){yield j.espera(.5);yield j.onda([['armadura','3',0],['sombra','4',3],['sombra','5',3],['arqueira','6']]);yield j.espera(.7);yield j.onda([['brasa','3'],['brasa','4'],['golem','6'],['arqueira','5',0]]);yield j.espera(.7);yield j.onda([['armadura','3',1],['armadura','6',2],['invocador','4']]);yield j.espera(.7);}};
 S.f3_portao={S:'f3_patio',N:'f3_saida',gente:s=>s.f.g3?[]:[['guardiao','2']],*cena(j){const g=j.g('guardiao');yield j.espera(.5);
   if(!j.viu('g3_a'))yield j.fala([['guardiao','Eu te conheço. Você fala dormindo.'],[N,'Eu? O que eu falo?'],['guardiao','Que quer ir pra casa.'],['guardiao','A porta tá aqui atrás.'],[N,'Então me deixa passar!'],['guardiao','Ela só abre se eu cair. Vem.']]);
-  if(!j.s.f.fas_f3){yield j.duelo(g,{hp:400,n:2.4,forca:.88,chefe:1,nome:'Guardião da Forja',golpes:['investida','chuva','raiz','pancada','guarda'],auras:[g.el,j.s.els[1],g.el],chama:[0,1,2]});j.s.f.fas_f3=1;j.app.salva();
+  if(!j.s.f.fas_f3){yield j.duelo(g,{hp:300,n:2,forca:.78,chefe:1,nome:'Guardião da Forja',barra:[.5,1],golpes:['investida','chuva','raiz','pancada'],auras:[g.el,j.s.els[1],g.el],chama:[0,1,1]});j.s.f.fas_f3=1;j.app.salva();
     yield j.fala([['guardiao','Ainda não acabou.'],['guardiao','Corre!']]);}
-  yield*j.enorme(g,{gigante:'colosso',nome:'Colosso da Forja',afe:0,els:[0,3,0],hp:620,mao:85,forca:.56,golpes:['soco','palmas','sopro','dois'],vira:['dois','chuva','varre','sopro','palmas','raiz'],chama:[0,2,2]});
+  yield*j.enorme(g,{gigante:'colosso',nome:'Colosso da Forja',afe:0,els:[0,3,0],hp:340,mao:55,forca:.50,barra:[0,.5],golpes:['soco','palmas'],vira:['soco','sopro','palmas','dois'],chama:[0,1,1]});
   yield j.fala([['guardiao','Obrigado.']]);yield j.absorve(g,0,()=>{j.s.f.g3=1;});yield*j.aprendeTudo(j.eu.el);yield j.fala([[N,'Abriu!']]);}};
 S.f3_saida={S:'f3_portao',gente:s=>s.f.ficou?[]:[['ysolda','4'],['corvo','5'],...(s.f.bianca==='poupada'?[['bianca','3']]:[]),...(s.f.tome==='poupado'?[['tome','6']]:[])],pinta(j){const P=j.P,q=j.M.p[2],x=q[0]*1.625,y=q[1]*1.625-14,t=j.V.t;for(let i=-11;i<=11;i++)for(let k=0;k<30;k++){const d=(i/11)**2+((k-15)/15)**2;if(d>1)continue;const w=.5+.5*Math.sin(i*.5+k*.3+t*2);P.pontoD(x+i,y+8-k,d>.82?[1,.96,.8]:k<10?[.52+.1*w,.48+.08*w,.52]:[.66+.12*w,.44+.1*w,.34],.95,y+10);}for(let i=0;i<7;i++)P.pontoD(x-3+i,y+3,[.93,.68,.34],1,y+10);for(let i=0;i<5;i++)P.pontoD(x-2+i,y+2,[1,.84,.5],1,y+10);P.luz(x,y,2.4,1.7,.9,2.4);if(Math.random()<.4)P.solta({x:x+(Math.random()-.5)*6,y:y,vx:0,vy:-8,v:1,r:.95,gg:.92,b:.9,f:1.2});},
   *cena(j){const s=j.s;j.trava=1;yield j.espera(.8);yield j.anda(j.eu,[j.M.p[2][0],j.M.p[2][1]+22],26);yield j.espera(.5);
@@ -112,7 +110,8 @@ const bonde=j=>{const P=j.P,q=j.M.p[2],t=j.V.t,x0=q[0]*1.625,y0=q[1]*1.625+30,k=
   const u=(t*.09)%1,X=x0-92+u*184;for(let i=0;i<40;i++)for(let h=0;h<15;h++){const f=Math.max(0,1-((X+i-x0)/80)**2);if((h===0||h===14)&&(i<2||i>37))continue;const jan=h>2&&h<8&&i%7>1&&i>1&&i<38;pt(X+i,y0-3+h,jan?[1,.90,.56]:h===9?[.96,.86,.60]:h<2?[.30,.16,.18]:[.72,.24,.22],f);}for(const i of [8,30])for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(a*a+b*b<6)pt(X+i+a,y0+13+b,[.08,.10,.18],1);P.luz(X+20,y0+4,.5,.42,.22,.9);};
 S.v4_lago={pinta(j){if(j.bonde)bonde(j);},O:'t:v4b',gente:s=>s.f.lago?[]:[['lia','1'],['vigia','2']],*cena(j){const l=j.g('lia'),v=j.g('vigia'),s=j.s,f=j.L.f;for(let c=0;c<f.n;c++)if(j.L.agua&&j.L.agua[c])f.gelo[c]=1;j.L.sempreGelo=1;l.x=j.eu.x+12;l.y=j.eu.y+4;yield j.espera(.6);
   if(!j.viu('lago_a'))yield j.fala([['lia','Tá congelado! Dá pra andar em cima!'],[N,'Espera. Tem alguém ali.'],['vigia','Daqui não passa.'],['lia','Por quê?'],['vigia','Tem coisa aí embaixo que é melhor não ver.']]);
-  yield j.duelo(v,{hp:760,n:2.7,forca:.90,chefe:1,nome:'Vigia do Lago',golpes:['onda','raiz','chuva','investida','leque'],auras:[1,2,1],chama:[0,2,3],vira:{em:.5,golpes:['sumir','corte','onda','guarda','salto'],vel:1.5,forca:.95,aura:2}});yield j.fala([['vigia','Tá bom. Olhem.']]);yield j.absorve(v,0);
+  if(!s.f.fas_v4){yield j.duelo(v,{hp:380,n:2.5,forca:.84,chefe:1,nome:'Vigia do Lago',barra:[.5,1],golpes:['onda','raiz','investida','leque','corte'],auras:[1,2,1]});s.f.fas_v4=1;j.app.salva();yield j.fala([['vigia','Eu avisei.']]);}
+  j.trava=1;yield j.anda(j.eu,[j.M.p[2][0],j.M.p[2][1]+22],70);yield*j.enorme(v,{gigante:'leviata',nome:'Leviatã',em:[j.M.p[2][0],j.M.p[2][1]-28],afe:1,els:[1,2,1],hp:400,mao:60,forca:.56,barra:[0,.5],golpes:['soco','cuspe','sopro'],vira:['mergulha','dois','sopro','chuva','palmas']});yield j.fala([['vigia','Tá bom. Olhem.']]);yield j.absorve(v,0);
   j.trava=1;const c=j.M.p[2];yield todos(j.anda(j.eu,[c[0]-7,c[1]+4],30),j.anda(l,[c[0]+7,c[1]+4],30));j.bonde=.01;j.trilha_='amor';l.mira=48;j.eu.mira=48;yield j.espera(.8);
   yield j.fala([['lia','É a minha rua! Olha o bonde!'],[N,'Isso anda?'],['lia','Anda! E olha o jornal ali no chão. Dá pra ver a data.'],[N,'Mil novecentos e cinquenta e oito?'],['lia','É o meu ano.']]);yield j.espera(.8);
   yield j.fala([['lia','E o seu?'],[N,'Eu…'],[N,'Eu não sei.'],['lia','Como assim, não sabe?'],[N,'Eu não lembro, Lia.'],['lia','Ei. Vem cá.']]);
@@ -130,13 +129,13 @@ S.f4_fogo={S:'f4_leitura',N:'f4_vigia',O:'t:f4b',porta:{N:16},gente:s=>[['lia','
 S.f4_tumbas={L:'t:f4b',inim:[['sombra','3',0],['sombra','4',1],['invocador','5'],['armadura','3',2],['golem','6',0],['arqueira','4']]};
 S.f4_vigia={S:'f4_fogo',N:'f4_espelho',gente:s=>s.f.corvo2?[]:[['corvo','2']],*cena(j){const c=j.g('corvo'),s=j.s;yield j.espera(.5);
   if(!j.viu('c2_a'))yield j.fala([['corvo','Você leu.'],[N,'Cadê o Corvo?'],['corvo','Morreu no segundo dia. Faz trezentos anos.'],[N,'E você é o Malaquias.'],[V,'Sou.'],[N,'Doze anos, cara.'],[V,'Eu precisava que você ficasse forte.'],[V,'Mas eu gostava de você. Isso era verdade.'],[N,'Tira a cara dele.'],[V,'Vem tirar.']]);c.fixa=7;
-  yield j.duelo(c,{hp:480,n:2.1,estilo:'feroz',els:[0,2,3]});c.fixa=6;c.semsombra=0;
+  yield j.duelo(c,{hp:430,n:2.1,estilo:'feroz',els:[0,2,3]});c.fixa=6;c.semsombra=0;
   yield j.fala([['corvo','…Oi?'],['corvo','Quem é você?'],[N,'Corvo?'],['corvo','É. Onde eu tô? Eu tava indo pra casa jantar.']]);
   if((yield j.escolhe(['Deixar ele ir','Tomar a alma']))===0){yield j.fala([[N,'Pode ir. Já acabou.'],['corvo','Acabou?'],['corvo','Então tá. A minha mãe deve estar preocupada.'],[N,'Vai lá.'],['corvo','Tchau, moço.']]);s.salvos++;s.f.corvo2='livre';yield j.some(c,2.4);j.alma(30,c);yield j.espera(.8);yield j.fala([[N,'Tchau, Corvo.']]);}
   else{yield j.fala([['corvo','Ué. Ficou escuro.']]);j.alma(60,c);yield j.absorve(c,1,()=>{s.f.corvo2='tomado';s.sombra++;});yield j.fala([[V,'Nossa, Nico.']]);}}};
 S.f4_espelho={S:'f4_vigia',N:'f5_ilhas',gente:s=>s.f.eco?[]:[['eco','2']],*cena(j){const e=j.g('eco'),s=j.s;yield j.espera(.6);
   if(!j.viu('e_a'))yield j.fala([['eco','Oi, Nico.'],[N,'Quem é você?'],['eco','Você. Eu vou sair no seu lugar.'],['eco','Volto pra vila, durmo na sua cama. Ninguém vai notar.'],[N,'Que vila?'],['eco','Viu? Você nem lembra.']]);
-  yield j.duelo(e,{hp:480,n:2.9,estilo:'equilibrado',els:s.els});e.rende=0;yield j.espera(.8);
+  yield j.duelo(e,{hp:360,n:2.6,estilo:'equilibrado',els:s.els});e.rende=0;yield j.espera(.8);
   yield j.fala([['eco','Tá bom! Tá bom. Olha no espelho.'],[N,'É uma feira…'],['eco','Quem é aquela ali?'],[N,'É a Dona Berta.'],['eco','E quem é a Dona Berta?']]);yield j.espera(1.6);
   yield j.fala([[N,'É a minha mãe.'],[N,'Ela tá com a mão levantada. Ela tá me dando tchau.'],['eco','Ela ainda tá esperando.'],[N,'Eu preciso ir pra casa.'],['eco','Então vai.']]);
   yield j.fala([[N,'E você?'],['eco','Me leva junto.']]);yield j.absorve(e,1);s.vida+=20;j.cura(1);s.f.eco=1;}};
@@ -147,13 +146,13 @@ S.f5_escada={S:'t:f5a',N:'f5_elias',*cena(j){yield j.espera(.5);yield j.onda([['
 S.f5_elias={S:'f5_escada',N:'f5_trono',gente:s=>s.f.elias?[]:[['elias','2']],*cena(j){const e=j.g('elias'),s=j.s;e.ajoelha=1;yield j.espera(.8);
   if(!j.viu('el_a'))yield j.fala([['elias','Vai embora. Eu não deixo ninguém passar.'],['elias','…'],['elias','Espera. Você é gente?'],[N,'Sou. Nico.'],['elias','Elias. É o meu irmão que tá lá dentro.'],[N,'Ele quer o meu corpo pra sair daqui.'],['elias','Eu sei. Por isso eu tô na porta.']]);
   if(!s.f.v_el_b){yield j.espera(1.4);s.f.v_el_b=1;yield j.fala([[N,'Por que o senhor não acabou com ele?'],['elias','Porque ele é meu irmão.'],[N,'Me deixa passar.'],['elias','Se você perder, ele sai. Então me mostra que você não perde.']]);}
-  e.ajoelha=0;yield j.espera(.6);yield j.duelo(e,{hp:980,n:3.2,chefe:1,nome:'Elias',golpes:['investida','leque','raiz','pancada','onda'],auras:[2,3,2],forca:1.0,vira:{em:.52,golpes:['corte','salto','sumir','leque','guarda','raiz'],vel:1.4,forca:1.05,aura:3}});
+  e.ajoelha=0;yield j.espera(.6);yield j.duelo(e,{hp:800,n:3,chefe:1,nome:'Elias',golpes:['investida','leque','raiz','pancada','onda'],auras:[2,3,2],forca:1.0,vira:{em:.52,golpes:['corte','salto','sumir','leque','guarda','raiz'],vel:1.4,forca:1.05,aura:3}});
   yield j.fala([['elias','Tá bom, tá bom. Ai, as minhas costas.'],[N,'O senhor tá bem?'],['elias','Tô. Vai na frente. Eu preciso buscar uma coisa.']]);s.f.elias='livre';j.feito();j.parte(e,'S');}};
 S.f5_trono={S:'f5_elias',N:null,gente:s=>s.f.malaquias?[]:[['malaquias','2']],*cena(j){const m=j.g('malaquias'),s=j.s;yield j.espera(.8);
   if(!j.viu('m_a')){yield j.anda(j.eu,'3',30);yield j.fala([['malaquias','Nico. Você demorou.'],[N,'Solta todo mundo.'],['malaquias','Solto. É só você me dar o seu corpo.'],[N,'Não.'],['malaquias','Eu tô aqui faz trezentos anos, Nico. Eu não aguento mais.'],['malaquias','A Lia volta pra casa. Todo mundo volta. Só você fica.']]);yield j.espera(.6);yield j.fala([[N,'E você vai pra minha casa?'],['malaquias','Vou.'],[N,'Não vai, não.']]);}
-  if(!s.f.fas_f5){yield j.duelo(m,{hp:680,n:3.5,chefe:1,nome:'Malaquias',golpes:['chuva','leque','raiz','onda','jato','pancada','guarda'],auras:[0,1,3],chama:[0,2,3],amigos:1,forca:.98,vira:{em:.45,golpes:['sumir','corte','chuva','jato','guarda'],vel:1.35,forca:1}});s.f.fas_f5=1;j.app.salva();
+  if(!s.f.fas_f5){yield j.duelo(m,{hp:560,n:3.2,chefe:1,nome:'Malaquias',barra:[.5,1],golpes:['chuva','leque','raiz','onda','jato','pancada','guarda'],auras:[0,1,3],chama:[0,1,2],amigos:1,forca:.96,vira:{em:.45,golpes:['sumir','corte','chuva','jato','guarda'],vel:1.35,forca:1}});s.f.fas_f5=1;j.app.salva();
     m.hp=1;m.cai=0;yield j.fala([['malaquias','Eu não vou ficar aqui!'],['malaquias','Eu não vou ficar aqui sozinho!'],[N,'Malaquias! Para!'],['malaquias','Quem é Malaquias?']]);}
-  yield*j.enorme(m,{gigante:'rei',nome:'O Rei Oco',afe:0,els:[0,1,3],hp:980,mao:130,forca:.70,amigos:1,golpes:['soco','sopro','palmas','cuspe','dois'],vira:['varre','dois','chuva','sopro','raiz','palmas','chama'],chama:[0,2,3]});m.cai=8;m.hp=1;m.rende=0;
+  yield*j.enorme(m,{gigante:'rei',nome:'O Rei Oco',afe:0,els:[0,1,3],hp:620,mao:80,forca:.66,barra:[0,.5],amigos:1,golpes:['soco','sopro','palmas','cuspe'],vira:['varre','dois','chuva','sopro','raiz','palmas'],chama:[0,1,2]});m.cai=8;m.hp=1;m.rende=0;
   yield j.fala([['malaquias','Tá frio.'],['malaquias','Cadê o meu irmão?']]);
   j.trilha_='saudade';const op=['Ajudar ele','Ficar no Avesso',...(s.sombra>=2?['Sentar no trono']:[])],r=yield j.escolhe(op);
   if(r===1){yield j.fala([[N,'Eu não vou embora.'],[N,'A Lia tá aqui. Eu fico.'],['malaquias','Você vai esquecer tudo.'],[N,'Eu sei.']]);yield j.fim('ficar');return;}

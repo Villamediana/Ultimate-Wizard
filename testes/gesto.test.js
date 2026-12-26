@@ -23,6 +23,12 @@ test('durante conversa ninguém se machuca',()=>{const {L,a,b}=sala();b.ia=N.cab
 
 test('escudo sai na hora, ainda mistura logo depois, e o ativo vive de mana',()=>{
  {const {L,a}=sala({mag:2});roda(L,2,k=>({des:k===0?13:0}));A.ok(a.esc&&!a.esc.ativo,'escudo básico');roda(L,14,k=>({des:k===10?16:0}));A.ok(a.esc&&a.esc.ativo&&a.esc.rev==='punho','virou contra-ataque');}
- {const {L,a}=sala({mag:2});roda(L,2,k=>({des:k===0?13:0}));a.fol=100;roda(L,70,()=>({}));A.ok(a.fol>=99,'básico não gasta mana');a.eco=null;}
+ {const {L,a}=sala({mag:2});roda(L,2,k=>({des:k===0?13:0}));a.fol=100;roda(L,70,()=>({}));A.ok(a.fol>=99,'básico não gasta mana');}
  {const {L,a}=sala({mag:2});a.fol=100;roda(L,12,k=>({des:k===0?13:k===8?16:0}));const f0=a.fol;roda(L,60,()=>({}));A.ok(a.fol<f0-8,'gasta '+f0+' '+a.fol);const f1=a.fol;L.acerta(a,10,0,{de:L.m[1],voa:1});A.ok(a.fol<f1-4,'cada resposta gasta');let n=0;while(a.esc&&n++<900)roda(L,1,()=>({}));A.ok(n<900&&a.fol<3,'acaba com a mana, '+n);}
+});
+
+test('mistura tem hora: dentro da janela junta, depois dela só troca',()=>{
+ {const {L,a}=sala({mag:2});roda(L,N.JUNTA-6,k=>({des:k===0?1:k===40?2:0}));A.ok(a.mao&&a.mao.s2===1,'dentro da janela mistura');}
+ {const {L,a}=sala({mag:2});a.fol=100;roda(L,N.JUNTA+20,k=>({des:k===0?1:k===N.JUNTA+10?2:0}));A.ok(a.mao&&a.mao.s2==null&&a.mao.s===1,'fora da janela troca');}
+ {const {L,a}=sala({mag:2});a.fol=100;roda(L,N.JUNTA+20,k=>({des:k===0?13:k===N.JUNTA+10?16:0}));A.ok(a.esc&&!a.esc.ativo&&a.mao&&a.mao.s===15,'escudo continua e o punho fica na mão');}
 });
