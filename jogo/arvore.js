@@ -22,7 +22,7 @@ Object.assign(A,{
   passa_arvore(){if(this.voltaF>0&&--this.voltaF===0&&this.abaA>3&&this.sel?.b!=null)this.sel=this.par_(this.sel.i,this.sel.b);const s=this.sel;if(!s)return;const mi=this.abaA>3,vis=this.H-FH-this.topoA();this.rolaAM=Math.max(0,4*LIN+2-vis);this.rolaA=cl(this.rolaA||0,0,this.rolaAM);if(this.selR!==s){this.selR=s;const l=mi?(s.b??s.i??0)>>2:s.i>>2;this.rolaA=cl(this.rolaA||0,Math.max(0,(l+1)*LIN-vis),Math.min(this.rolaAM,l*LIN));}
     const k=mi?this.achou_(s.i,s.b)?'f'+chave(s.i,s.b)+'n'+s.n:'':this.sabeA(s.i)?'s'+s.i+'n'+s.n:'';if(k!==this.cenaK){this.cenaK=k;this.volA=0;this.cena.id='';}if(!k)return;this.filma_();this.cena.passo();if(this.cena.t===0)this.volA++;},
   // o vídeo mostra a forma escolhida; nas de lançar, uma volta com toque e outra segurando o dedo
-  filma_(){const s=this.s,q=this.sel,op={mag:s.mag,modelo:s.on?1+s.cara:s.adulto?6:0,fixa:s.on&&s.cor?3+s.cor:undefined};if(this.abaA>3){const a=Math.min(q.i,q.b),b=Math.max(q.i,q.b),f=this.fichaF_(chave(a,b),q.n);this.cena.poe({a,b},{...op,fn:q.n,dura:cl((f.t||0)*30+20,96,210)|0});return;}
+  filma_(){const s=this.s,q=this.sel,op={mag:s.mag,modelo:s.on?8+s.cara:s.adulto?6:0,fixa:s.on&&s.cor?3+s.cor:undefined};if(this.abaA>3){const a=Math.min(q.i,q.b),b=Math.max(q.i,q.b),f=this.fichaF_(chave(a,b),q.n);this.cena.poe({a,b},{...op,fn:q.n,dura:cl((f.t||0)*30+20,96,210)|0});return;}
     const i=q.i,f=FI.s[i]||{};this.fase=i<4&&this.volA%2?'jato':'';this.cena.poe({s:i,...(this.fase?{jato:1}:{})},{...op,nv:q.n,dura:this.fase?96:cl((f.t||0)*30,84,170)|0});},
   fichaF_(k,n){return(n>1&&FI.g&&FI.g[k]?FI.g[k][n-2]:FI.f[k])||{};},
   // ---------- desenho ----------

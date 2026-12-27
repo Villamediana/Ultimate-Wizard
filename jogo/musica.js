@@ -9,6 +9,7 @@ const NICO=['0 2 4- 5 4 2-','3 2 1- 2---','0 2 4- 7- 6 5','4-------','5 4 5- 7 5
 // bpm, raiz (nota midi), escala, colcheias por compasso, acordes, melodia, quem toca, arpejo, baixo, batida
 const T={
  titulo:{b:76,r:50,e:'dor',n:8,ac:[0,3,5,4,3,1,4,0],mel:NICO,ins:'flauta',v:.8,arp:[0,2,4,7,4,2,4,2],ai:'harpa',cor:1,bx:[0,,,,4,,,]},
+ praia:{b:92,r:52,e:'mai',n:8,ac:[0,3,0,4,5,3,4,0],mel:NICO2,ins:'flauta',v:.7,arp:[0,4,7,9,7,4,2,4],ai:'alaude',bx:[0,,,4,,,,],cor:.5},
  feira:{b:126,r:55,e:'mix',n:8,ac:[0,0,3,4,0,3,4,0],mel:NICO,ins:'alaude',v:1,arp:[0,4,2,4,0,4,2,4],ai:'alaude',bx:[0,,4,,0,,4,],bat:{b:'x...x...',p:'..x...x.',c:'xxxxxxxx'},fl:1},
  celas:{b:62,r:45,e:'eol',n:8,ac:[0,0,5,4,0,3,4,0],mel:NICO2,ins:'cello',v:.8,arp:[0,,,4,,,2,],ai:'harpa',cor:.5,go:1},
  cisterna:{b:72,r:47,e:'dor',n:8,ac:[0,3,0,6,3,5,4,0],mel:NICO2,ins:'sino',v:.8,arp:[0,2,4,6,7,6,4,2],ai:'sino',cor:.6,bx:[0,,,,,,,],go:1},

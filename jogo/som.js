@@ -22,6 +22,9 @@ class Som{
   volume(v){this.v=v;if(this.c)this.g.gain.setTargetAtTime(v?.8:0,this.c.currentTime,.05);}
   pausa(p){if(this.c)p?this.c.suspend():this.c.resume();}
   cena(t){this.modo=t;if(this.c&&t!=='luta'&&t!=='jogo')this.el.forEach(e=>e.a.gain.setTargetAtTime(0,this.c.currentTime,.2));}
+  // mar: um leito grave que nunca para e o chiado da espuma, que sobe e desce junto com a onda da tela
+  mar(s,v){if(!this.c||!this.v)return;const t=this.c.currentTime,[f,a,r]=this.el;a.a.gain.setTargetAtTime(v*(.05+.26*s*s),t,.22);a.fl.frequency.setTargetAtTime(700+1500*s,t,.25);r.a.gain.setTargetAtTime(v*(.05+.10*s),t,.4);r.fl.frequency.setTargetAtTime(380+260*s,t,.4);void f;}
+  gaivota(){if(!this.c)return;const g=.86+R()*.3,n=2+(R()*3|0);for(let i=0;i<n;i++){const t=i*.24;this.tom(1500*g,2150*g,.07,.035,{t,onda:'sawtooth',lp:3200,eco:1});this.tom(2150*g,1250*g,.15,.04,{t:t+.07,onda:'sawtooth',lp:3000,eco:1});}}
   // sopro de ruído filtrado
   ch(f0,f1,d,v,o={}){if(!this.c||!this.v||!this.cabe(v))return;const c=this.c,t=(o.t||0)+c.currentTime,s=c.createBufferSource();this.conta(s);s.buffer=this.ru;const f=filtro(c);f.type=o.tipo||'bandpass';f.Q.value=o.q??1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);const a=c.createGain();a.gain.setValueAtTime(0.0001,t);v*=o.tipo==='lowpass'?1.5:3.4;a.gain.linearRampToValueAtTime(v,t+(o.a??.008));a.gain.setTargetAtTime(0,t+(o.a??.008),d/3.2);s.connect(f);f.connect(a);a.connect(this.g);if(o.eco)a.connect(this.eco);s.start(t,R()*.9,d*1.6+.05);}
   // tom com queda
