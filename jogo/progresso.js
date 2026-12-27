@@ -61,7 +61,7 @@ const forca=n=>.42+.075*n;                       // quanto o golpe de um rival d
 const CORPOV=[1.01,1.04,1.08,1.12,1.12,1.12],CORPOD=[1.01,1.04,1.08,1.12,1.14,1.14];
 const FORCA=CT.NIVEIS.map((n,i)=>CT.vidaIn(n)*CORPOV[i]),DOR=CT.NIVEIS.map((n,i)=>CT.golpeIn(n)*CORPOD[i]),JUNTOS=[1,2,2,3,3,4];
 // os chefes acompanham quem evolui magias e misturas: vida e golpe, por parte da história
-const CHEFEV=[1.10,1.28,1.38,1.62,1.62,1.68],CHEFED=[1.05,1.13,1.15,1.20,1.20,1.22];
+const CHEFEV=[1.12,1.36,1.60,1.74,1.74,1.70],CHEFED=[1.06,1.18,1.26,1.28,1.28,1.24];
 const queda=s=>3+(s.nivel>>1);
 const api={FORCA,DOR,CHEFEV,CHEFED,JUNTOS,PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,corpo,gasta,F1,NIVEL,passos,pontos,falta,nasce,cresce,ALMAS,ESCRITOS,FORCAP,pedeMag,pedeHab,sobeMag,base,maisF,NIVELF,TODASF,formaDe,sabeFus,pedeFus,podeFus,sobeFus,faltaF,ganha,perde,queda};
 if(typeof module!=='undefined')module.exports=api;raiz.Progresso=api;
