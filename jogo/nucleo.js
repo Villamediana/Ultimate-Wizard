@@ -26,7 +26,7 @@ class Fluido{
   sopra(x,y,r,vx,vy,k=-1,qt=0,mix=1){
     const W=this.W,H=this.H,ir=1/(r*r);this.acorda(x,y,r+2);
     const X0=Math.max(1,Math.ceil(x-r)),X1=Math.min(W-2,Math.floor(x+r)),Y0=Math.max(1,Math.ceil(y-r)),Y1=Math.min(H-2,Math.floor(y+r));
-    for(let j=Y0;j<=Y1;j++)for(let i=X0;i<=X1;i++){const d=((i-x)*(i-x)+(j-y)*(j-y))*ir;if(d>1)continue;const c=j*W+i;if(this.sol[c])continue;const w=(1-d)*(1-d)*mix;if(k>=0)this.tem[c]=1;
+    for(let j=Y0;j<=Y1;j++)for(let i=X0;i<=X1;i++){const d=((i-x)*(i-x)+(j-y)*(j-y))*ir;if(d>1)continue;const c=j*W+i;if(this.sol[c])continue;const w=(1-d)*(1-d)*mix;if(k>=0)this.tem[c]|=1<<k;
       this.u[c]+=(vx-this.u[c])*w;this.v[c]+=(vy-this.v[c])*w;if(k>=0){const q=this.q[k];q[c]=Math.min(k===0?Math.max(q[c],1.02):1.5,q[c]+qt*(1-d));}}
   }
   // o chão guarda o que aconteceu: queimado, molhado, trincado. o vento varre as marcas soltas
@@ -51,11 +51,11 @@ class Fluido{
       const w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy,d1=d+1,d2=d+W,d3=d2+1;
       const nu=(u0[d]*w00+u0[d1]*w10+u0[d2]*w01+u0[d3]*w11)*at,nv=(v0[d]*w00+v0[d1]*w10+v0[d2]*w01+v0[d3]*w11)*at;
       u[c]=nu;v[c]=nv;
-      if(!(tem0[d]|tem0[d1]|tem0[d2]|tem0[d3])){if(tem0[c]){b0[c]=b1[c]=b2[c]=b3[c]=b4[c]=b5[c]=0;}tem[c]=0;if(nu>.03||nu<-.03||nv>.03||nv<-.03){if(i<nx0)nx0=i;if(i>nx1)nx1=i;if(j<ny0)ny0=j;if(j>ny1)ny1=j;}continue;}
-      const f=(a0[d]*w00+a0[d1]*w10+a0[d2]*w01+a0[d3]*w11)*k0-.004,g=(a1[d]*w00+a1[d1]*w10+a1[d2]*w01+a1[d3]*w11)*k1-.003,h=(a2[d]*w00+a2[d1]*w10+a2[d2]*w01+a2[d3]*w11)*k2-.003,t=(a3[d]*w00+a3[d1]*w10+a3[d2]*w01+a3[d3]*w11)*k3-.003,s=(a4[d]*w00+a4[d1]*w10+a4[d2]*w01+a4[d3]*w11)*k4-.002,m=(a5[d]*w00+a5[d1]*w10+a5[d2]*w01+a5[d3]*w11)*k5-.002;
+      const ha=tem0[d]|tem0[d1]|tem0[d2]|tem0[d3];if(!ha){if(tem0[c]){b0[c]=b1[c]=b2[c]=b3[c]=b4[c]=b5[c]=0;}tem[c]=0;if(nu>.03||nu<-.03||nv>.03||nv<-.03){if(i<nx0)nx0=i;if(i>nx1)nx1=i;if(j<ny0)ny0=j;if(j>ny1)ny1=j;}continue;}
+      const f=ha&1?(a0[d]*w00+a0[d1]*w10+a0[d2]*w01+a0[d3]*w11)*k0-.004:0,g=ha&2?(a1[d]*w00+a1[d1]*w10+a1[d2]*w01+a1[d3]*w11)*k1-.003:0,h=ha&4?(a2[d]*w00+a2[d1]*w10+a2[d2]*w01+a2[d3]*w11)*k2-.003:0,t=ha&8?(a3[d]*w00+a3[d1]*w10+a3[d2]*w01+a3[d3]*w11)*k3-.003:0,s=ha&16?(a4[d]*w00+a4[d1]*w10+a4[d2]*w01+a4[d3]*w11)*k4-.002:0,m=ha&32?(a5[d]*w00+a5[d1]*w10+a5[d2]*w01+a5[d3]*w11)*k5-.002:0;
       if(g>.02){const w=1-.20*(g>1?1:g);u[c]=nu*w;v[c]=nv*w;}
       b0[c]=f>0?f:0;b1[c]=g>0?g:0;b2[c]=h>0?h:0;b3[c]=t>0?t:0;b4[c]=s>0?s:0;b5[c]=m>0?m:0;
-      const vv=f>0||g>0||h>0||t>0||s>0||m>0;tem[c]=vv?1:0;if(vv||nu>.03||nu<-.03||nv>.03||nv<-.03){if(i<nx0)nx0=i;if(i>nx1)nx1=i;if(j<ny0)ny0=j;if(j>ny1)ny1=j;}
+      const vv=(f>0?1:0)|(g>0?2:0)|(h>0?4:0)|(t>0?8:0)|(s>0?16:0)|(m>0?32:0);tem[c]=vv;if(vv||nu>.03||nu<-.03||nv>.03||nv<-.03){if(i<nx0)nx0=i;if(i>nx1)nx1=i;if(j<ny0)ny0=j;if(j>ny1)ny1=j;}
     }
     this.x0=nx0;this.y0=ny0;this.x1=nx1+1;this.y1=ny1+1;if(nx1<nx0)return;
     if(this.reage)this.reacoes(X0,Y0,X1,Y1);
@@ -64,10 +64,10 @@ class Fluido{
     const g=this.giro;if(g>0){for(let j=Y0;j<Y1;j++)for(let i=X0,c=j*W+X0;i<X1;i++,c++)rot[c]=(v[c+1]-v[c-1]-u[c+W]+u[c-W])*.5;
       for(let j=Y0+1;j<Y1-1;j++)for(let i=X0+1,c=j*W+X0+1;i<X1-1;i++,c++){if(sol[c])continue;const r=rot[c]*(b1[c]>.04?0:1);if(r<.01&&r>-.01)continue;const A=rot[c-1],B=rot[c+1],C=rot[c-W],D=rot[c+W];const gx=((B<0?-B:B)-(A<0?-A:A)),gy=((D<0?-D:D)-(C<0?-C:C)),l=Math.sqrt(gx*gx+gy*gy)+1e-4;u[c]+=gy/l*r*g;v[c]-=gx/l*r*g;}}
     // 2. equilibrar: onde entra mais do que sai, o quadrado empurra de volta
-    const ex=this.exp;for(let j=Y0;j<Y1;j++)for(let i=X0,c=j*W+X0;i<X1;i++,c++){div[c]=sol[c]?0:(u[c+1]-u[c-1]+v[c+W]-v[c-W])*.5-ex[c];ex[c]=0;p[c]*=.7;}
+    const ex=this.exp,liv=this.liv||(this.liv=new Uint8Array(this.n)),fr=Math.fround;for(let j=Y0;j<Y1;j++)for(let i=X0,c=j*W+X0;i<X1;i++,c++){if(sol[c]){div[c]=0;liv[c]=0;}else{div[c]=(u[c+1]-u[c-1]+v[c+W]-v[c-W])*.5-ex[c];liv[c]=sol[c-1]|sol[c+1]|sol[c-W]|sol[c+W]?1:2;}ex[c]=0;/* número minúsculo é lento de calcular em celular: vira zero */const z=p[c]*.7;p[c]=z<1e-7&&z>-1e-7?0:z;}
     if(!this.aberto){}
-    const om=1.6;for(let it=this.it;it--;)for(let j=Y0;j<Y1;j++)for(let i=X0,c=j*W+X0;i<X1;i++,c++){if(sol[c])continue;const pc=p[c];const s=(sol[c-1]?pc:p[c-1])+(sol[c+1]?pc:p[c+1])+(sol[c-W]?pc:p[c-W])+(sol[c+W]?pc:p[c+W]);p[c]=pc+om*((s-div[c])*.25-pc);}
-    for(let j=Y0;j<Y1;j++)for(let i=X0,c=j*W+X0;i<X1;i++,c++){if(sol[c])continue;const pc=p[c];u[c]-=((sol[c+1]?pc:p[c+1])-(sol[c-1]?pc:p[c-1]))*.5;v[c]-=((sol[c+W]?pc:p[c+W])-(sol[c-W]?pc:p[c-W]))*.5;}
+    const om=1.6;for(let it=this.it;it--;)for(let j=Y0;j<Y1;j++){let c=j*W+X0,es=p[c-1],pc=p[c];const fim=j*W+X1;for(;c<fim;c++){const di=p[c+1],l=liv[c];if(l===2){es=p[c]=fr(pc+om*((es+di+p[c-W]+p[c+W]-div[c])*.25-pc));}else if(l){const s=(sol[c-1]?pc:es)+(sol[c+1]?pc:di)+(sol[c-W]?pc:p[c-W])+(sol[c+W]?pc:p[c+W]);es=p[c]=fr(pc+om*((s-div[c])*.25-pc));}else es=pc;pc=di;}}
+    for(let j=Y0;j<Y1;j++)for(let i=X0,c=j*W+X0;i<X1;i++,c++){const l=liv[c];if(!l)continue;if(l===2){u[c]-=(p[c+1]-p[c-1])*.5;v[c]-=(p[c+W]-p[c-W])*.5;continue;}const pc=p[c];u[c]-=((sol[c+1]?pc:p[c+1])-(sol[c-1]?pc:p[c-1]))*.5;v[c]-=((sol[c+W]?pc:p[c+W])-(sol[c-W]?pc:p[c-W]))*.5;}
   }
   reacoes(X0,Y0,X1,Y1){
     const W=this.W,[f,a,r,t,s]=this.q,tem=this.tem,{exp,lava,lama,gelo,poca,cinza,u,v,sol,conta}=this;
@@ -84,7 +84,7 @@ class Fluido{
       if(this.agua&&this.agua[c]&&R>.06)gelo[c]=Math.min(1,gelo[c]+R*.12); // vento sobre água parada vira gelo
       if(lava[c]>0){if(A>.05){const m=Math.min(lava[c],A*.4);lava[c]-=m;A-=m*.6;s[c]=Math.min(1.6,s[c]+m);exp[c]+=m*.3;}else if(lava[c]>.25&&F<.16)F=.16;}
       if(gelo[c]>0&&F>.06){const m=Math.min(gelo[c],F*.25);gelo[c]-=m;F-=m*.4;poca[c]=Math.min(1,poca[c]+m);}
-      f[c]=F>0?F:0;a[c]=A>0?A:0;r[c]=R>0?R:0;t[c]=T>0?T:0;if(F>0||s[c]>0)tem[c]=1;}
+      f[c]=F>0?F:0;a[c]=A>0?A:0;r[c]=R>0?R:0;t[c]=T>0?T:0;if(F>0||s[c]>0)tem[c]|=17;}
   }
   chao(){const n=this.n,{lava,lama,gelo,poca,cinza,umi}=this;for(let c=0;c<n;c++){if(lava[c]>0){lava[c]-=.0042;if(lava[c]<=0){lava[c]=0;cinza[c]=1;this.quei[c]=.85;}else if(lava[c]>.1)this.acorda(c%W0(this),(c/this.W)|0,1);}if(lama[c]>0)lama[c]=Math.max(0,lama[c]-.0026);if(gelo[c]>0)gelo[c]=Math.max(0,gelo[c]-(this.agua&&this.agua[c]?.0016:.0030));if(poca[c]>0)poca[c]=Math.max(0,poca[c]-.0035);if(cinza[c]>0)cinza[c]=Math.max(0,cinza[c]-.0012);if(umi[c]>0)umi[c]=Math.max(0,umi[c]-.00055);}}
 }

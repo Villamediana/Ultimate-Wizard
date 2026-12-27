@@ -83,7 +83,7 @@ class Palco{
   aro(x,y,rx,ry,v,c,k=1){const n=Math.round(rx*4.6);for(let i=0;i<n;i++){const a=-Math.PI/2+i/n*6.2832,X=x+Math.cos(a)*rx,Y=y+Math.sin(a)*ry;if(!this.livre(X,Y))continue;this.ponto(X,Y,i/n<=v?c:[.10,.07,.12],i/n<=v?k:.55*k);}}
   // desfaz um boneco em pontos de luz
   esfarela(s,q,x,y,a,b,fn,o={}){const S=ART.s[s],f=S.f[q],X=x-(S.w>>1),Y=y-S.pe-(o.z||0);for(let c=0;c<f.a.length;c++){const g=f.a[c];if(!g)continue;const h=RU[(c*7+q*13)&4095];if(h>=a&&h<b){const i=c%f.w,j=(c/f.w)|0,k=g>=224?g+256+(o.cor||0)*32-224:g;fn(X+f.x+i,Y+f.y+j,CR[k],CG[k],CB[k]);}}}
-  solta(p){if(this.part.length<1100)this.part.push(p);}
+  solta(p){if(this.part.length<(this.leve?420:1100))this.part.push(p);}
   luz(x,y,r,g,b,i=1){this.luzes.push([x,y,r*i,g*i,b*i]);}
   ilumina(fl,fs=.5,rampa){const {W,H,w,h,A,K,I,L,T}=this,[cx,cy]=this.cam,cl=CORLUZ[rampa||'fogo'],eb=this.brilho,pu=this.pulso;for(const a of I)a.fill(0);
     for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){let e=0;const p=(y*4+1)*W+x*4+1;if(p+W+2<A.length)e=(K[p]&7)+(K[p+2]&7)+(K[p+W+1]&7);const c=y*w+x;if(e&&A[p]){e*=.040*pu;I[0][c]+=e*eb[0];I[1][c]+=e*eb[1];I[2][c]+=e*eb[2];}
