@@ -19,8 +19,10 @@ const PODERN=.030,poder=(nivel,mais=0)=>Math.round(100*(1+PODERN*nivel)*(1+mais)
 // ---------- quem apanha: o inimigo tem nível, e vida e golpe crescem por ele ----------
 // multiplica passo a passo, sem Math.pow: a conta tem de dar igual em qualquer aparelho. nível quebrado fica no meio dos dois
 const sobe=(v,k,n)=>{n=Math.max(0,n);const i=Math.floor(n);for(let q=0;q<i;q++)v*=k;return v*(1+(k-1)*(n-i));},vidaIn=n=>sobe(.77,1.0925,n),golpeIn=n=>sobe(.545,1.073,n);
+// no duelo, um contra um, fogo e vento perdem o que valem contra grupo, e pedra acerta quase sempre. medido por testes/robos/duelo.js
+const DUELOEL=[1.45,.95,1.35,.78];
 // nível dos inimigos em cada parte da história: celas, cisterna, bosque e forja, Avesso, biblioteca, trono
 const NIVEIS=[2,6,10,15,18,21];
-const api={RARIDADE,CORR,DAS,rarMagia,rarMistura,ORCM,ORCF,CRESCE,CRESCEF,FORMAF,CONTROLE,alvoMagia,alvoMistura,PODERN,poder,vidaIn,golpeIn,NIVEIS};
+const api={RARIDADE,CORR,DAS,rarMagia,rarMistura,ORCM,ORCF,CRESCE,CRESCEF,FORMAF,CONTROLE,alvoMagia,alvoMistura,PODERN,poder,vidaIn,golpeIn,DUELOEL,NIVEIS};
 if(typeof module!=='undefined')module.exports=api;raiz.Conta=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
