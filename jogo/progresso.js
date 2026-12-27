@@ -63,6 +63,8 @@ const FORCA=CT.NIVEIS.map((n,i)=>CT.vidaIn(n)*CORPOV[i]),DOR=CT.NIVEIS.map((n,i)
 // os chefes acompanham quem evolui magias e misturas: vida e golpe, por parte da história
 const CHEFEV=[1.12,1.36,1.60,1.74,1.74,1.70],CHEFED=[1.06,1.18,1.26,1.28,1.28,1.24];
 const queda=s=>3+(s.nivel>>1);
-const api={FORCA,DOR,CHEFEV,CHEFED,JUNTOS,PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,corpo,gasta,F1,NIVEL,passos,pontos,falta,nasce,cresce,ALMAS,ESCRITOS,FORCAP,pedeMag,pedeHab,sobeMag,base,maisF,NIVELF,TODASF,formaDe,sabeFus,pedeFus,podeFus,sobeFus,faltaF,ganha,perde,queda};
+// cada chefe por cima disso: [vida, golpe]. acertado por robôs para a luta passar de três minutos (testes/robos/chefes.js acerta)
+const CHEFE={'Guardião das Celas':[6,.6],'Bianca':[3,.7],'Guardião 2':[7,.55],'Tomé':[3,.7],'Guardião 3':[3.4,.6],'Colosso da Forja':[6.5,.55],'Sala da vila':[2.6,.7],'Vigia do Lago':[3.2,.6],'Leviatã':[6,.55],'Corvo':[3,.7],'Elias':[5.4,.5],'Malaquias':[6,.55],'O Rei Oco':[4.6,.55]};
+const api={CHEFE,FORCA,DOR,CHEFEV,CHEFED,JUNTOS,PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,corpo,gasta,F1,NIVEL,passos,pontos,falta,nasce,cresce,ALMAS,ESCRITOS,FORCAP,pedeMag,pedeHab,sobeMag,base,maisF,NIVELF,TODASF,formaDe,sabeFus,pedeFus,podeFus,sobeFus,faltaF,ganha,perde,queda};
 if(typeof module!=='undefined')module.exports=api;raiz.Progresso=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

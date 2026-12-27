@@ -171,7 +171,7 @@ class Vista{
   diz(m,t,c){this.pal=this.pal.filter(p=>p.m!==m);this.pal.push({m,t,c,v:34});}
   estilha(X,Y,n,c,f=1){for(let i=0;i<n;i++){const a=R()*6.28,s=(30+R()*80)*f;this.P.solta({x:X+(R()-.5)*8,y:Y-R()*8,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.7-26*f,g:170,v:.4+R()*.45,r:c[0],gg:c[1],b:c[2],f:4,s:R()<.45?2:1});}}
   // cada acontecimento da luta vira algo que se vê, se ouve e se sente
-  conta(L,ev,eu,som,vibra){const {P,fx}=this;for(const v of ev){const X=v.x*E,Y=v.y*E-({estoura:AL,fusao:AL,gira:AL,bate:AL}[v.t]||0),m=v.i!=null?L.m[v.i]:null,meu=m===eu;
+  conta(L,ev,eu,som,vibra){const {P,fx}=this;for(const v of ev){window.Marcas.evento(this,v,L);const X=v.x*E,Y=v.y*E-({estoura:AL,fusao:AL,gira:AL,bate:AL}[v.t]||0),m=v.i!=null?L.m[v.i]:null,meu=m===eu;
     if(v.t==='dano'){let n=this.num.get(m);/* soma só o que vem junto: passou um instante, começa outro número */if(!n||this.t-n.i>.55)n={v:0,m,i:this.t};n.v+=v.d;n.t=v.leve?12:20;n.f=v.leve?n.f||0:5;n.meu=meu;this.num.set(m,n);m.visto=70;if(!v.leve){const c=CORX(v.el);for(let i=0;i<9;i++){const a=R()*6.28,s=40+R()*70;P.solta({x:X,y:Y-9,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.8,v:.18+R()*.25,r:c[0],gg:c[1],b:c[2],f:6,risco:.05});}this.pausa=Math.max(this.pausa,v.d>12?3:1);this.treme=Math.max(this.treme,meu?4:v.d>12?3.5:2);if(meu)vibra?.(Math.min(60,16+v.d*2));}}
     else if(v.t==='cinzas'){if(m)(this.cinz=this.cinz||[]).push({m,t:0,f:156});}
     else if(v.t==='estoura'&&v.el===1){const T=(v.nv?.7+.12*v.nv:1)*(v.leve?.6:1),y0=Y+AL;(this.coroas=this.coroas||[]).push({x:X,y:y0,t:0,T:T*1.15,k:R()*6});this.roda_(X,y0,15*T);this.roda_(X,y0,24*T,-5);
@@ -322,7 +322,7 @@ class Vista{
       if(m.aura>=0){const c=COR[m.aura],r=m.chefe?17:13;P.luz(x,y-10,c[0]*1.5,c[1]*1.5,c[2]*1.5,1);for(let i=0;i<34;i++){const a=i/34*6.283+this.t*1.6;P.pontoC(x+Math.cos(a)*r,y+Math.sin(a)*r*.7,i%4?c:[1,1,1],.8);}if(R()<.6){const a=R()*6.28;P.solta({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r*.7,vx:0,vy:-22-R()*20,v:.5,r:c[0],gg:c[1],b:c[2],f:3,s:R()<.3?2:1});}}
       // selo: uma marca por disparo certeiro
       if(m.selt>0){const el=m.sel.findIndex(v=>v>0);if(el>=0)for(let i=0;i<3;i++){const on=i<m.sel[el],X=x-6+i*6,Y=y-h-10;for(const [u,v] of EST)P.ponto(X+u,Y+v,on?COR[el]:[.22,.17,.26],on?1:.8);if(on)P.ponto(X,Y,[1,1,.94]);}}
-      if(m.bolha>0||m.espelho>0)Encanto.bolha(this,m,x,y,h);Encanto.corpo(this,m,x,y,h);if(m.casca>0&&m.cel!==1)Encanto.casca(this,m,x,y);
+      if(m.bolha>0||m.espelho>0)Encanto.bolha(this,m,x,y,h);Encanto.corpo(this,m,x,y,h);if(m.cipo>0||m.cipo0||m.blinda>=0||m.bomba||m.suga||m.gemeo)window.Marcas.corpo(this,m,x,y,h);if(m.casca>0&&m.cel!==1)Encanto.casca(this,m,x,y);
       if(m!==o.eu&&m.visto>0&&!m.chefe&&!m.salvo){m.visto--;const w=16,v=cl(m.hp/m.max);m.vv=m.vv==null?v:Math.max(v,m.vv-.012);for(let i=-1;i<=w;i++)for(let j=-1;j<=2;j++){const b=i<0||j<0||i===w||j===2;P.ponto(x-w/2+i,y-h-5+j,b?[.07,.04,.09]:i<w*v?[.93,.30,.24]:i<w*m.vv?[1,.92,.8]:[.26,.16,.26]);}if(m.afe>=0)for(const [u,v] of EST)P.ponto(x-w/2-4+u,y-h-5+v,COR[m.afe]);}}
     // vida em verde por fora, mana em azul por dentro
     const eu=o.eu;if(eu&&eu.hp>0&&o.aros){const v=eu.hp/eu.max,c=v>.28?[.52,1,.56]:(L.t>>2)&1?[1,.28,.22]:[1,.62,.5];P.aro(eu.x*E,eu.y*E,14,9,v,c,1);P.aro(eu.x*E,eu.y*E,13.2,8.4,v,c.map(q=>q*.72),1);P.aro(eu.x*E,eu.y*E,10.6,6.4,eu.fol/eu.mfol,[.46,.80,1],.95);}
