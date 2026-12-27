@@ -21,10 +21,11 @@ const corpo=s=>{const c={};for(const h of HAB){const r=(s.hab[h.id]||0)-F1;if(r>
 // dons: um por santuário, mudam o jeito de jogar
 const DONS={quarta:['Mão cheia','Todo símbolo acende uma carga a mais'],longo:['Fôlego de fole','Jatos vão mais longe e duram mais'],leve:['Pés soltos','Soltar jato não te deixa mais lento'],sangue:['Sede de sombra','Cada inimigo vencido devolve um pouco de vida'],lasca:['Estilhaço','Disparos se partem em dois quando acertam'],ricochete:['Teimosia','Disparos quicam uma vez na parede'],selo2:['Mão certeira','O selo fecha com dois acertos, não três'],manto:['Contragolpe','Depois de esquivar, o próximo disparo bate dobrado'],folego:['Ainda não','Uma vez por descanso, um golpe fatal não te derruba'],mare:['Mistura larga','Misturas de disparo pegam uma área maior'],bolsa:['Bolsa funda','Cabem cinco poções'],forno:['Poção forte','Poção cura metade da vida'],migalha:['Garimpo','Inimigos deixam poção com mais frequência']};
 const novo=()=>({v:3,f16:1,fogs:{},horda:1,tempo:0,hist:0,sala:'f1_cela',fog:null,nivel:0,vidas:3,ped:0,topo:0,pts:0,eco:2,almas:{},junto:[],lidos:{},livros:0,hab:{},mag:{},mp:{},don:{},els:[],sim:{},fus:{},fm:{},vida:0,hp:null,sombra:0,salvos:0,pao:0,mem:{},f:{},limpas:{},obj:{},tre:{},vis:{},adulto:0,mestre:0,mortes:0,fim:null,cfg:{som:1,vibra:1,canhoto:0}});
-function talentos(s){return[0,1,2,3].map(()=>{const t={...N.TAL};t.vida=s.vida+4*s.nivel;t.dano=1+CT.PODERN*s.nivel;t.res*=1-.006*s.nivel;for(const h of HAB)if(s.hab[h.id])h.f(t,Math.min(F1,s.hab[h.id]));return t;});}
+// o personagem do online cresce por outra conta (mago.js), sem teto
+function talentos(s){if(s.on)return raiz.Mago.talentos(s);return[0,1,2,3].map(()=>{const t={...N.TAL};t.vida=s.vida+4*s.nivel;t.dano=1+CT.PODERN*s.nivel;t.res*=1-.006*s.nivel;for(const h of HAB)if(s.hab[h.id])h.f(t,Math.min(F1,s.hab[h.id]));return t;});}
 // o corpo também acompanha o jogo: fase 2 a partir do nível 6, e o fim dela só do nível 11 em diante
-const tetoHab=n=>n<6?F1:n<11?F1+2:F1+5,pedeHab=(s,id)=>{const r=s.hab[id]||0;return r<tetoHab(s.nivel)?0:r<F1+2?6:11;};
-function gasta(s,id){const h=HAB.find(h=>h.id===id);if(!h||s.pts<=0||(s.hab[id]||0)>=h.max||pedeHab(s,id))return false;s.hab[id]=(s.hab[id]||0)+1;s.pts--;return true;}
+const tetoHab=n=>n<6?F1:n<11?F1+2:F1+5,pedeHab=(s,id)=>{if(s.on)return 0;const r=s.hab[id]||0;return r<tetoHab(s.nivel)?0:r<F1+2?6:11;};
+function gasta(s,id){if(s.on)return raiz.Mago.gasta(s,id);const h=HAB.find(h=>h.id===id);if(!h||s.pts<=0||(s.hab[id]||0)>=h.max||pedeHab(s,id))return false;s.hab[id]=(s.hab[id]||0)+1;s.pts--;return true;}
 // pontos no feitiço: cada um é um passo pequeno. juntando PASSOS[n-1] deles, a magia muda de forma
 const PASSOS=[2,3,4,5],passos=n=>PASSOS[n-1]||0,FORCAP=.08;
 // cada nível dá mais pontos que o anterior: devagar no começo, e no fim dá para completar tudo antes do trono
@@ -50,7 +51,7 @@ const pedeFus=(s,k)=>{const n=formaDe(s,k);return n<3&&s.nivel<NIVELF[n]?NIVELF[
 function sobeFus(s,k){if(!podeFus(s,k))return 0;s.pts--;return s.fm[k]=formaDe(s,k)+1;}
 // quantos pontos ainda faltam para ter na última forma todas as misturas que ele consegue desenhar
 const faltaF=s=>TODASF.reduce((t,k)=>t+(podeJuntar(s,k)?3-formaDe(s,k):0),0);
-function ganha(s,n){let sobe=0;s.ped+=n;while(s.nivel<MAX&&s.ped>=precisa(s.nivel)){s.ped-=precisa(s.nivel);s.nivel++;sobe++;if(s.nivel>s.topo){s.topo=s.nivel;s.pts+=pontos(s.nivel);}}if(s.nivel>=MAX)s.ped=0;return sobe;}
+function ganha(s,n){if(s.on)return raiz.Mago.ganha(s,n);let sobe=0;s.ped+=n;while(s.nivel<MAX&&s.ped>=precisa(s.nivel)){s.ped-=precisa(s.nivel);s.nivel++;sobe++;if(s.nivel>s.topo){s.topo=s.nivel;s.pts+=pontos(s.nivel);}}if(s.nivel>=MAX)s.ped=0;return sobe;}
 function perde(s,n){let cai=0;const min=piso(s.nivel);while(n>0){if(s.ped>=n){s.ped-=n;break;}n-=s.ped;s.ped=0;if(s.nivel<=min)break;s.nivel--;cai++;s.ped=precisa(s.nivel);}return cai;}
 // alma que dá para gastar sem perder nível
 const PESO=[.80,1,.95,.86];                     // rival só de fogo ou só de terra pega mais leve

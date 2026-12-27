@@ -171,10 +171,10 @@ class Jornada{
   // ---------- cada instante ----------
   comandos(){this.C.canto();const D=this.L,m=this.eu,C=this.C,K=this.app.teclas,e=N.nada();let x=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),y=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0);const p=C.pad;if(p){x=p.x-p.x0;y=p.y-p.y0;const l=Math.hypot(x,y);if(l<3.2)x=y=0;else e.dev=l<8?1:0;}if(x||y)e.mov=(((N.angulo(x,y)+2)>>2)%16)+1;e.el=this.el;
     // quem não aponta acerta o inimigo mais perto que dá para ver; quem desliza ou arrasta manda
-    let alvo=null,b=1e9;for(const q of D.m)if(q.time===1&&q.hp>0&&!q.fora){const d=((q.x-m.x)**2+(q.y-m.y)**2)*(D.ve(m,q)?1:4);if(d<b){b=d;alvo=q;}}const h=m.mao;if(!alvo||b>9000)for(const c of D.coisas)if(c.vale>0&&!c.porta&&(h?c.quer===h.el||c.quer===h.b&&h.b>=0:c.quer>=0)){const d=(c.x-m.x)**2+(c.y-m.y)**2;if(d<b&&d<4900){b=d;alvo=c;}}
+    let alvo=null,b=1e9;for(const q of D.m)if(q.time!==m.time&&q.hp>0&&!q.fora){const d=((q.x-m.x)**2+(q.y-m.y)**2)*(D.ve(m,q)?1:4);if(d<b){b=d;alvo=q;}}const h=m.mao;if(!alvo||b>9000)for(const c of D.coisas)if(c.vale>0&&!c.porta&&(h?c.quer===h.el||c.quer===h.b&&h.b>=0:c.quer>=0)){const d=(c.x-m.x)**2+(c.y-m.y)**2;if(d<b&&d<4900){b=d;alvo=c;}}
     let mira=e.mov?((e.mov-1)*4)&63:m.mira,al=null;if(alvo){const d=Math.sqrt((alvo.x-m.x)**2+(alvo.y-m.y)**2),t=d/(N.RAJ[m.el].v*1.05);al=N.angulo(alvo.x+(alvo.vx||0)*t*.8-m.x,alvo.y+(alvo.vy||0)*t*.8-m.y);if(b<20000)mira=al;}
     const gruda=k=>al!=null&&Math.abs(((k-al+96)%64)-32)<=4?al:k,ate=(x,y)=>N.angulo((x+this.P.cam[0])/E-m.x,(y+this.P.cam[1]+AL)/E-m.y),agora=performance.now(),fu=h&&h.tipo===3?N.FUSOES[N.chaveFusao(h.s,h.s2)]:null,puro=h&&(!h.tipo&&h.b<0||fu&&fu.seg),dupla=h&&!h.tipo&&h.b>=0;this.mirando=0;if(this.fixa_&&--this.fixa_.t>0)mira=this.fixa_.k;
-    const tr=C.tr;if(tr&&!tr.modo&&tr.len>4&&m.junta>0)m.junta=Math.max(m.junta,3);if(tr&&!tr.bot){const parado=agora-tr.uq;
+    const tr=C.tr;if(tr&&!tr.modo&&tr.len>4)e.gir=1;if(tr&&!tr.bot){const parado=agora-tr.uq;
       // desliza e segura: o risco reto vira mira na hora em que o dedo para. dali em diante o dedo é a alavanca
       const re=!tr.modo&&h&&!tr.mouse&&tr.len>6?Simbolos.reta(tr.p):0,quieto=agora-tr.ut;
       if(!tr.modo){if(h&&tr.mx<5&&agora-tr.q>130){tr.modo='mira';tr.x0=tr.x;tr.y0=tr.y;}
@@ -187,13 +187,13 @@ class Jornada{
       else if(h&&Simbolos.reta(o.p)>.9){mira=gruda(N.angulo(w[0]-u[0],w[1]-u[1]));e.lan=1;}
       else{this.ve(o,1);if(o.vivo!=null)e.des=this.pega(o.p,o.vivo,o.nota);else if(h&&Simbolos.reta(o.p)>.74){mira=gruda(N.angulo(w[0]-u[0],w[1]-u[1]));e.lan=1;}else{this.risco.falha(o.p);this.app.som?.toca('apaga');}}}
     C.fim=[];if(K[' ']&&h&&!this.perto){this.kb=(this.kb||0)+1;if(this.kb>5){if(puro)e.seg=1;else if(this.kb===6)e.lan=1;}}else{if(this.kb&&this.kb<=5)e.lan=1;this.kb=0;}
-    if(e.lan)this.fixa_={k:mira,t:12};e.esq=C.esq;C.esq=0;e.mira=mira;if(!this.s.els.length||this.def.semmagia)e.lan=e.seg=e.esq=e.des=0;return e;}
+    if(e.lan)this.fixa_={k:mira,t:12};if(e.des)e.gir=this.bom_|0;e.esq=C.esq;C.esq=0;e.mira=mira;if(!this.s.els.length||this.def.semmagia)e.lan=e.seg=e.esq=e.des=0;return e;}
   // lê o risco enquanto ele nasce: assim que fica claro, a linha já pega a cor do elemento
   sabe(i){return!!this.s.sim[i]&&(i>15||this.s.els.includes(i&3));}
   ve(o,fim){if(!fim&&o.p.length===o.lido)return;if(!fim&&(o.vz=(o.vz||0)+1)%3)return;o.lido=o.p.length;const L=this.licao,g=Simbolos.reconhece(o.p,L?i=>i===L.s:i=>this.sabe(i)),corte=L?[.70,.58,.35][Math.min(2,L.err)]:fim?Simbolos.PASSA:Simbolos.VIVO,antes=o.vivo;
     if(g&&g.nota>=corte){o.vivo=g.s;o.nota=g.nota;o.onde=o.len;}else if(!(o.vivo!=null&&o.len-o.onde<o.len*.16))o.vivo=null;if(o.vivo!=null&&antes==null)this.app.som?.toca('risco');}
   mao(){const m=this.eu;return[m.x*E-this.P.cam[0]+N.DX[m.mira]*7,m.y*E-this.P.cam[1]-9+N.DY[m.mira]*4];}
-  pega(p,s,nota){const f=this.s.f,bom=nota>=Simbolos.PERFEITO,h=this.eu.mao;this.risco.pega(p,el_(s),()=>this.mao(),{perfeito:bom});f['d_'+s]=(f['d_'+s]||0)+1;if(s<16&&h&&h.s2==null&&h.s!==s){const F=N.FUSOES[N.chaveFusao(h.s,s)];this.V.diz(this.eu,F.n,COR8[s&3]);}else if(f['d_'+s]<6)this.V.diz(this.eu,Simbolos.S[s].n,COR8[el_(s)]);this.app.vibra(bom?26:14);if(bom)this.eu.fol=Math.min(this.eu.mfol,this.eu.fol+5);return s+1;}
+  pega(p,s,nota){const f=this.s.f,bom=nota>=Simbolos.PERFEITO,h=this.eu.mao;this.risco.pega(p,el_(s),()=>this.mao(),{perfeito:bom});f['d_'+s]=(f['d_'+s]||0)+1;if(s<16&&h&&h.s2==null&&h.s!==s){const F=N.FUSOES[N.chaveFusao(h.s,s)];this.V.diz(this.eu,F.n,COR8[s&3]);}else if(f['d_'+s]<6)this.V.diz(this.eu,Simbolos.S[s].n,COR8[el_(s)]);this.app.vibra(bom?26:14);this.bom_=bom?1:0;return s+1;}
   // aprender é fazer: o risco aparece no ar e só passa quem desenha
   aprende(s){let k=0;return()=>{if(!k){k=1;this.s.sim[s]=1;this.s.mag[s]=this.s.mag[s]||G.nasce(this.s,this.and);this.licao={s,t:0,err:0,ok:0};this.C.zera();return false;}return!this.licao;};}
   ensina(s){if(s>15||this.s.els.includes(s&3))return this.aprende(s);this.s.sim[s]=1;this.s.mag[s]=this.s.mag[s]||G.nasce(this.s,this.and);return()=>true;}
