@@ -12,8 +12,6 @@
 
 <br>
 
-<img src="vitrine/dedo.webp" width="290" align="right" alt="O dedo risca o símbolo da chama e o trigal pega fogo">
-
 ## Riscou, pegou fogo
 
 Aqui não tem botão de ataque. Você risca um símbolo na tela e a magia aparece na sua mão.
@@ -26,7 +24,9 @@ Aqui não tem botão de ataque. Você risca um símbolo na tela e a magia aparec
 
 E o mundo reage. O trigo queima, a água apaga o fogo, e o lago congelado vira chão.
 
-<br clear="right">
+<p align="center">
+  <img src="vitrine/dedo.webp" width="320" alt="O dedo risca o símbolo da chama e o trigal pega fogo">
+</p>
 
 ## A faísca de hoje é o dragão de amanhã
 
