@@ -16,10 +16,12 @@ const depois=(L,t,f)=>L.agenda.push({t,f});
 const perto=(L,m,q,n=99)=>L.m.filter(o=>o.time!==m.time&&L.vivo(o)&&!o.calmo&&q2(o.x-m.x)+q2(o.y-m.y)<q*q).sort((a,b)=>q2(a.x-m.x)+q2(a.y-m.y)-q2(b.x-m.x)-q2(b.y-m.y)).slice(0,n);
 // força cresce junto com as duas magias; cura cresce mais devagar
 const sua=k=>1+(k-1)*.35;
-const cura=(L,m,v)=>{m.hp=Math.min(m.max,m.hp+m.max*v*(L.her(m)?1:.3));L.ev('cura',{i:L.m.indexOf(m),x:m.x,y:m.y,nv:3});};
-const casca=(L,m,h,o={})=>{m.casca=h;m.cmk=0;m.cascat=o.t||420;m.cesp=o.esp||0;m.cfim=o.fim||0;m.cel=o.el??-1;L.ev('veste',{i:L.m.indexOf(m),x:m.x,y:m.y,nv:3});};
+const cura=(L,m,v)=>{if(L.equipe&&m.eu_)N.reparte.cura(L,m,v);m.hp=Math.min(m.max,m.hp+m.max*v*(L.her(m)?1:.3));L.ev('cura',{i:L.m.indexOf(m),x:m.x,y:m.y,nv:3});};
+const casca=(L,m,h,o={})=>{if(L.equipe&&m.eu_)N.reparte.casca(L,m,h,o.t||420,o.el??-1);m.casca=h;m.cmk=0;m.cascat=o.t||420;m.cesp=o.esp||0;m.cfim=o.fim||0;m.cel=o.el??-1;L.ev('veste',{i:L.m.indexOf(m),x:m.x,y:m.y,nv:3});};
 const pinta=(L,q,x,y,rx,v)=>{const f=L.f,W=L.W;for(let j=-rx*.7|0;j<=rx*.7;j++)for(let h=-rx|0;h<=rx;h++){const X=(x+h)|0,Y=(y+j)|0;if(X<2||Y<2||X>=W-2||Y>=L.H-2||h*h/(rx*rx)+j*j/(rx*rx*.49)>1)continue;const c=Y*W+X;if(!f.sol[c]&&!(L.agua&&L.agua[c]&&q!==f.gelo))q[c]=Math.max(q[c],v);}f.acorda(x,y,rx);};
 const area=(L,m,x,y,r,f)=>{for(const o of L.m)if(o.time!==m.time&&L.vivo(o)&&!o.calmo){const X=o.x-x,Y=(o.y-y)*1.15,d=Math.sqrt(X*X+Y*Y)+.1;if(d<r)f(o,X/d,Y/d,d);}};
+// cipó: sai do chão, enrola e não solta. chefe só fica com o pé preso, e por menos tempo
+const enrola=(L,m,e,t,d,fim=0)=>{e.cipo=Math.max(e.cipo||0,e.chefe?t*.35|0:t);e.cipd=d*L.pot(m);e.cipf=fim?m:null;e.cipe=fim;e.arma=0;e.bote=0;e.vx=e.vy=0;L.ev('cipo',{i:L.m.indexOf(e),x0:m.x,y0:m.y,x:e.x,y:e.y});};
 // ---------- lançar + lançar: a bola dupla reage no impacto
 for(const [a,b,n,x] of [[0,1,'Vapor','Nuvem quente que escalda e cega'],[0,2,'Fornalha','Explode e espalha fogo'],[0,3,'Lava','Derrete o chão embaixo de quem acertar'],[1,2,'Gelo','Congela por inteiro. O golpe seguinte quebra'],[1,3,'Lama','Prende os pés no lugar'],[2,3,'Areia','Cega por muito tempo']])def(a,b,n,x,null);
 // ---------- lançar + girar
@@ -47,7 +49,7 @@ def(3,8,'Asteroide','Deixa um círculo de rochas de pé',(L,m,i,dx,dy,k,o)=>{cai
 def(0,9,'Chama da vida','Fogo em volta de você: queima os outros e te cura',(L,m,i,dx,dy,k)=>L.aura(m,{el:F,r:20,t:200,d:3.4*k,cura:.10}));
 def(1,9,'Chuva mansa','Um lugar inteiro que cura',(L,m,i,dx,dy,k)=>poca(L,m,{x:m.x,y:m.y,r:27,el:A,t:320,cura:.13*sua(k),chuva:1}));
 def(2,9,'Brisa','Cura e deixa os pés leves',(L,m,i,dx,dy,k)=>{cura(L,m,.18*sua(k));m.veloz=300;m.lento=m.preso=0;});
-def(3,9,'Raízes','Cura e segura no chão quem estiver perto',(L,m,i,dx,dy,k)=>{cura(L,m,.20*sua(k));area(L,m,m.x,m.y,44,e=>{e.preso=Math.max(e.preso,e.chefe?40:110);L.acerta(e,6*k,T,{de:m,marca:.6});L.f.trinca(e.x,e.y,6,.8);});L.ev('raizes',{x:m.x,y:m.y,r:44});});
+def(3,9,'Raízes','Cipós enrolam e apertam os inimigos, e você se cura',(L,m,i,dx,dy,k)=>{cura(L,m,.18*sua(k));perto(L,m,66,4).forEach((e,q)=>depois(L,1+q*4,()=>{if(L.vivo(e))enrola(L,m,e,84,2.6*k);}));L.ev('raizes',{x:m.x,y:m.y,r:50});});
 def(0,10,'Raio de sol','Uma linha de luz que atravessa todos',(L,m,i,dx,dy,k)=>L.feixe(m,dx,dy,{l:130,w:6,el:F,d:30*k,t:16}));
 def(1,10,'Corrente viva','Um jato de água que caça e dá choque em quem encostar',(L,m,i,dx,dy,k)=>tiro(L,m,m.mira,{el:A,t:1.8,dano:1.1*k,fura:9,segue:1,choque:1,l:70,v:3,nv:5}));
 def(2,10,'Relâmpago','Você vira raio e aparece do outro lado',(L,m,i,dx,dy,k)=>{const l=L.raio_(m.x,m.y,dx,dy,74)-6,x0=m.x,y0=m.y;for(const e of L.m)if(e.time!==m.time&&L.vivo(e)&&!e.calmo){const X=e.x-x0,Y=e.y-y0,a=X*dx+Y*dy;if(a>0&&a<l+8&&Math.abs(X*dy-Y*dx)<12){L.acerta(e,44*k,V,{de:m,marca:0,raio:1});if(!e.chefe)e.tonto=Math.max(e.tonto,30);}}let q=Math.max(0,l);while(q>0&&!L.livre(x0+dx*q,y0+dy*q,m))q-=2;q=Math.max(0,q);m.x=x0+dx*q;m.y=y0+dy*q;m.sx=m.x;m.sy=m.y;m.esq=4;m.edur=4;m.eel=V;m.ex=dx;m.ey=dy;L.ev('raio',{i,p:[[x0,y0],[m.x,m.y]],x:m.x,y:m.y,nv:4});});
@@ -71,7 +73,7 @@ def(7,8,'Fim do mundo','O chão racha e o céu cai na mesma linha',(L,m,i,dx,dy,
 def(4,9,'Fogueira','Um fogo que cura os seus e queima os outros',(L,m,i,dx,dy,k)=>poca(L,m,{x:m.x+dx*12,y:m.y+dy*11,r:24,el:F,t:360,d:3*k,cura:.10*sua(k),fogueira:1}));
 def(5,9,'Poço dos desejos','Quanto mais inimigos dentro, mais cura',(L,m,i,dx,dy,k,o)=>{giro(L,m,{x:o.x,y:o.y,el:A,r:1.5,d:1*k,p:2,vida:130});for(let q=0;q<6;q++)depois(L,12+q*20,()=>{let n=0;area(L,m,o.x,o.y,30,e=>{n++;L.ev('fio',{x:e.x,y:e.y,X:m.x,Y:m.y,el:A});});if(n)m.hp=Math.min(m.max,m.hp+m.max*.022*n*sua(k));});});
 def(6,9,'Ventos da vida','Limpa, cura e afasta',(L,m,i,dx,dy,k)=>{cura(L,m,.22*sua(k));m.queima=m.molhado=m.preso=m.lento=m.cego=m.poeira=0;onda(L,m,{el:V,d:8*k,k:9,v:3,max:66});});
-def(7,9,'Jardim de pedra','Um muro em volta e cura do lado de dentro',(L,m,i,dx,dy,k)=>{anel(14,a=>L.pedra(m.x+DX[a]*24,m.y+DY[a]*20,m,3.5));poca(L,m,{x:m.x,y:m.y,r:21,el:A,t:260,cura:.13*sua(k),jardim:1});});
+def(7,9,'Jardim de pedra','Muro com quatro entradas: dentro, todos se curam',(L,m,i,dx,dy,k)=>{anel(16,(a,q)=>{if(q%4)L.pedra(m.x+DX[a]*31,m.y+DY[a]*26,m,3.5);});cura(L,m,.08*sua(k));poca(L,m,{x:m.x,y:m.y,r:30,el:A,t:300,cura:.12*sua(k),jardim:1});});
 def(4,10,'Roda de raios','Roda de fogo com raios nos eixos',(L,m,i,dx,dy,k)=>giro(L,m,{x:m.x+dx*18,y:m.y+dy*17,vx:dx*1.1,vy:dy*1.1,el:F,r:1.35,d:1.3*k,vida:100,choque:1,nv:5}));
 def(5,10,'Tormenta','Água que gira eletrificada',(L,m,i,dx,dy,k,o)=>{giro(L,m,{x:o.x,y:o.y,el:A,r:1.6,d:1.2*k,p:2,vida:130,choque:1,nv:5});area(L,m,o.x,o.y,40,e=>{e.molhado=1;});});
 def(6,10,'Supercélula','Um tornado que não para de soltar raio',(L,m,i,dx,dy,k)=>{giro(L,m,{x:m.x+dx*18,y:m.y+dy*17,vx:dx,vy:dy,el:V,r:1.7,d:1.3*k,vida:150,segue:1,choque:1,nv:5});for(let q=0;q<5;q++)depois(L,20+q*24,()=>{const e=perto(L,m,130,4)[q%4];if(e){L.ev('raio',{i,p:[[e.x+6,e.y-60],[e.x,e.y]],x:e.x,y:e.y,nv:3});L.acerta(e,12*k,V,{de:m,marca:0,raio:1});}});});
@@ -89,34 +91,34 @@ def(9,11,'Santuário','Uma cúpula onde nenhum disparo entra',(L,m,i,dx,dy,k)=>p
 def(10,11,'Coração de pedra','Um golem acorda para lutar do seu lado',(L,m,i,dx,dy,k,o)=>L.ev('aliado',{i,x:m.x+dx*20,y:m.y+dy*18,k}));
 // ---------- escudo de fogo com tudo
 // escudo que ataca sozinho não tem relógio: na mão do jogador, dura enquanto houver mana
-const esc=(L,m,el,o)=>L.escuda(m,el,{t:330,n:4,nv:3,...o,...(L.her(m)&&(o.rev!=null||o.pulso||o.raio)?{ativo:1,t:9e8,n:99}:{})}),chao=(L,m,q,R,v)=>{for(let a=0;a<64;a+=4){const x=m.x+DX[a]*R,y=m.y+DY[a]*R*.82;if(L.linha(m.x,m.y,x,y))pinta(L,q,x,y,4,v);}},mano=(L,m,t)=>{for(const e of L.m)if(e.time!==m.time&&L.vivo(e))e.cego=Math.max(e.cego,e.chefe?t*.4:t);};
+const esc=(L,m,el,o)=>{if(L.equipe&&m.eu_)N.reparte.escudo(L,m,el,o.b??-1);L.escuda(m,el,{t:330,n:4,nv:3,...o,...(L.her(m)&&(o.rev!=null||o.pulso||o.raio)?{ativo:1,t:9e8,n:99}:{})});},chao=(L,m,q,R,v)=>{for(let a=0;a<64;a+=4){const x=m.x+DX[a]*R,y=m.y+DY[a]*R*.82;if(L.linha(m.x,m.y,x,y))pinta(L,q,x,y,4,v);}},mano=(L,m,t)=>{for(const e of L.m)if(e.time!==m.time&&L.vivo(e))e.cego=Math.max(e.cego,e.chefe?t*.4:t);};
 def(0,12,'Dente por dente','Cada golpe segurado devolve uma chama',(L,m,i,dx,dy,k)=>esc(L,m,F,{rev:0,k,n:5}));
 def(1,12,'Sauna','Segura fogo e água. O vapor cega quem chega perto',(L,m,i,dx,dy,k)=>{esc(L,m,F,{b:A,k});for(let q=0;q<6;q++)depois(L,1+q*40,()=>{if(!m.esc)return;L.f.sopra(m.x,m.y,13,0,0,4,.8,.2);area(L,m,m.x,m.y,26,e=>{e.cego=Math.max(e.cego,40);});});});
 def(2,12,'Fole','O vento atiça o escudo e joga labaredas para fora',(L,m,i,dx,dy,k)=>esc(L,m,F,{b:V,k,pulso:55,pe:F,pr:44}));
 def(3,12,'Rocha quente','Segura qualquer coisa, mas só três vezes',(L,m,i,dx,dy,k)=>esc(L,m,F,{b:T,n:3,k,nova:1}));
-def(4,12,'Coroa solar','Uma roda de fogo gira presa no escudo',(L,m,i,dx,dy,k)=>{esc(L,m,F,{k});L.aura(m,{el:F,r:22,t:330,d:3*k});});
+def(4,12,'Coroa solar','Três sóis giram com o escudo e depois saem voando',(L,m,i,dx,dy,k)=>{esc(L,m,F,{k});L.orbita(m,{n:3,el:F,r:23,t:260,d:11*k,solta:1});});
 def(5,12,'Águas termais','Segura fogo e vai curando enquanto dura',(L,m,i,dx,dy,k)=>esc(L,m,F,{b:A,cura:.075*sua(k),n:3}));
-def(6,12,'Farol','Anéis de fogo varrem a sala, um atrás do outro',(L,m,i,dx,dy,k)=>{esc(L,m,F,{k,n:3});for(let q=0;q<4;q++)depois(L,1+q*34,()=>{if(L.vivo(m))onda(L,m,{el:F,d:11*k,max:96,v:2.6});});});
+def(6,12,'Farol','Um facho de fogo gira com você e cega',(L,m,i,dx,dy,k)=>{esc(L,m,F,{k,n:4});for(let q=0;q<52;q++)depois(L,1+q*5,()=>{if(!L.vivo(m))return;const a=(q*3)&63;L.feixe(m,DX[a],DY[a],{l:84,w:5,el:F,d:q%2?9*k:0,t:6});if(q%2)for(const e of perto(L,m,84)){const X=e.x-m.x,Y=e.y-m.y;if(X*DX[a]+Y*DY[a]>0&&Math.abs(X*DY[a]-Y*DX[a])<11)e.cego=Math.max(e.cego,e.chefe?20:70);}});});
 def(7,12,'Muralha de chamas','Um anel de lava no chão em volta de você',(L,m,i,dx,dy,k)=>{esc(L,m,F,{k,n:3});chao(L,m,L.f.lava,26,1);chao(L,m,L.f.lava,31,.9);});
 def(8,12,'Céu em guarda','Quem bater no escudo leva uma pedra em chamas',(L,m,i,dx,dy,k)=>esc(L,m,F,{rev:'pedra',k,n:5}));
 def(9,12,'Vela acesa','Enquanto estiver acesa, você não morre',(L,m)=>{esc(L,m,F,{n:2,t:420});m.vela=420;});
-def(10,12,'Cerca elétrica','Segura fogo e fulmina quem chega perto',(L,m,i,dx,dy,k)=>esc(L,m,F,{raio:1,k}));
+def(10,12,'Cerca elétrica','Quatro postes com fio: quem cruza leva choque',(L,m,i,dx,dy,k)=>{esc(L,m,F,{k,n:3});L.auras=L.auras.filter(a=>a.de!==m||!a.cerca);const x=m.x,y=m.y,R=34,P=[8,24,40,56].map(a=>[x+DX[a]*R,y+DY[a]*R*.86]);for(const [X,Y] of P)L.pedra(X,Y,m,5);for(let q=0;q<60;q++)depois(L,6+q*5,()=>{if(q%4===0){const z=(q/4|0)&3,a=P[z],b=P[(z+1)&3];L.ev('raio',{i,p:[[a[0],a[1]-9],[b[0],b[1]-9]],x:b[0],y:b[1]-6,nv:2,leve:1});}for(const e of L.m)if(e.time!==m.time&&L.vivo(e)&&!e.calmo&&(e.cdcer||0)<=L.t){const X=e.x-x,Y=(e.y-y)/.86,d=Math.max(Math.abs(X),Math.abs(Y))*1.0;if(Math.abs(d-R*.71)>5.5)continue;e.cdcer=L.t+24;L.acerta(e,17*k,V,{de:m,marca:0,raio:1,kx:X>0?3:-3,ky:Y>0?3:-3});if(!e.chefe)e.tonto=Math.max(e.tonto,26);}});});
 def(11,12,'Casca de vulcão','Rocha por dentro, fogo por fora. Explode no fim',(L,m,i,dx,dy,k)=>{casca(L,m,3,{fim:1,el:F,esp:1});esc(L,m,F,{nova:1,k,n:3});});
 // ---------- escudo de água com tudo
 def(0,13,'Bafo quente','Cada golpe segurado vira um esguicho fervente',(L,m,i,dx,dy,k)=>esc(L,m,A,{rev:'geiser',k,n:5}));
 def(1,13,'Espelho d\'água','Tudo o que atirarem volta para quem atirou',(L,m,i,dx,dy,k)=>{esc(L,m,A,{ref:1,k,n:6});m.espelho=330;});
 def(2,13,'Escudo de gelo','Quem bater congela na hora',(L,m,i,dx,dy,k)=>esc(L,m,A,{b:V,gela:1,k}));
 def(3,13,'Barro','O barro gruda quem encostar',(L,m,i,dx,dy,k)=>{esc(L,m,A,{b:T,gruda:1,k,n:4});chao(L,m,L.f.lama,18,.9);});
-def(4,13,'Eclipse','Água por dentro, fogo por fora',(L,m,i,dx,dy,k)=>{esc(L,m,A,{k});L.aura(m,{el:F,r:19,t:330,d:3.6*k});});
-def(5,13,'Maré viva','Ondas saem de você sem parar',(L,m,i,dx,dy,k)=>esc(L,m,A,{pulso:42,pr:62,k}));
+def(4,13,'Eclipse','Fogo por fora. Por dentro, cura você e os amigos',(L,m,i,dx,dy,k)=>{esc(L,m,A,{k});L.aura(m,{el:F,r:24,t:330,d:3.2*k});poca(L,m,{x:m.x,y:m.y,r:20,el:A,t:330,cura:.05*sua(k),anda:m});});
+def(5,13,'Maré viva','Ondas empurram os inimigos e curam os amigos',(L,m,i,dx,dy,k)=>{esc(L,m,A,{pulso:42,pr:62,k,mare:1});});
 def(6,13,'Monção','Uma chuva que anda com você e cura',(L,m,i,dx,dy,k)=>{esc(L,m,A,{cura:.09*sua(k),n:3});const nu={x:m.x,y:m.y,r:18,el:A,t:330,d:0,nuvem:1};poca(L,m,nu);for(let q=0;q<110;q++)depois(L,1+q*3,()=>{nu.x+=(m.x-nu.x)*.5;nu.y+=(m.y-nu.y)*.5;});});
 def(7,13,'Fosso','Um fosso de lama fechado em volta de você',(L,m,i,dx,dy,k)=>{esc(L,m,A,{k});for(const R of [22,27,32])chao(L,m,L.f.lama,R,1);area(L,m,m.x,m.y,38,(e,X,Y)=>{e.kx+=X*6;e.ky+=Y*6;e.lento=120;});});
 def(8,13,'Vapor de estrela','A estrela cai no seu escudo e vira neblina',(L,m,i,dx,dy,k)=>{esc(L,m,A,{k,n:5});cai(L,m,m.x,m.y,{t:22,r:1.1,d:.9*k});depois(L,24,()=>{L.f.sopra(m.x,m.y,22,0,0,4,1.4,.2);mano(L,m,100);});});
 def(9,13,'Casulo','Fecha você num casulo que cura muito',(L,m,i,dx,dy,k)=>{m.bolha=80;m.preso=80;esc(L,m,A,{t:80,cura:.36*sua(k),n:9});});
-def(10,13,'Água-viva','Segura água e dá choque em quem chega perto',(L,m,i,dx,dy,k)=>esc(L,m,A,{raio:1,cura:.03,k}));
+def(10,13,'Água-viva','Quem encosta fica paralisado e te dá mana',(L,m,i,dx,dy,k)=>esc(L,m,A,{medusa:1,k:1.3*k,n:7,b:V,t:400}));
 def(11,13,'Tartaruga','Casco grosso, passo lento e cura',(L,m,i,dx,dy,k)=>{casca(L,m,6,{t:420});esc(L,m,A,{t:420,cura:.05*sua(k),n:4});m.lento=120;});
 // ---------- escudo de vento com tudo
-def(0,14,'Cuspe de fogo','O tiro que o vento desvia volta em chamas',(L,m,i,dx,dy,k)=>esc(L,m,V,{rev:0,k,n:6,azul:0}));
+def(0,14,'Cuspe de fogo','Engole os golpes e, quando enche, cospe fogo',(L,m,i,dx,dy,k)=>esc(L,m,V,{engole:3,k,n:9,b:F,t:420}));
 def(1,14,'Neblina','Ninguém mais sabe onde você está',(L,m,i,dx,dy,k)=>{esc(L,m,V,{b:A,k,n:3});mano(L,m,130);for(let q=0;q<9;q++)L.f.sopra(m.x+DX[q*7]*20,m.y+DY[q*7]*17,12,0,0,4,.9,.2);});
 def(2,14,'Troco do vento','Cada golpe segurado vira uma lâmina que persegue',(L,m,i,dx,dy,k)=>esc(L,m,V,{rev:2,k,n:7}));
 def(3,14,'Chuva de cacos','As pedras param no ar e voltam',(L,m,i,dx,dy,k)=>esc(L,m,V,{rev:3,b:T,k,n:5}));
@@ -126,7 +128,7 @@ def(6,14,'Planar','Seus pés saem do chão: lava, lama e espinho não pegam',(L,
 def(7,14,'Pedras suspensas','Pedras flutuando param os golpes por você',(L,m,i,dx,dy,k)=>{esc(L,m,V,{k});L.orbita(m,{n:7,el:T,r:15,t:330,d:4*k});});
 def(8,14,'Cauda de cometa','Você corre e deixa fogo para trás',(L,m,i,dx,dy,k)=>{esc(L,m,V,{vel:1,k});m.rastro=300;});
 def(9,14,'Segundo fôlego','Enche a mana, e tudo custa a metade por um tempo',(L,m,i,dx,dy,k)=>{esc(L,m,V,{k,n:3});m.fol=m.mfol;m.barato=300;});
-def(10,14,'Gaiola de raios','Fulmina sem parar o que chegar perto',(L,m,i,dx,dy,k)=>{esc(L,m,V,{raio:1,k:1.7*k,n:5});});
+def(10,14,'Gaiola de raios','Prende o alvo numa gaiola que dá choque',(L,m,i,dx,dy,k,o)=>{const x=o.x,y=o.y,R=21;for(let q=0;q<32;q++)depois(L,1+q*4,()=>{const a=(q*9)&63,b=(a+32)&63;if(q%3===0)L.ev('raio',{i,p:[[x+DX[a]*R,y+DY[a]*R*.8-2],[x+DX[(a+16)&63]*R,y+DY[(a+16)&63]*R*.8-2]],x:x+DX[b]*R,y:y+DY[b]*R*.8,nv:2,leve:1});for(const e of L.m)if(e.time!==m.time&&L.vivo(e)&&!e.calmo){const X=e.x-x,Y=(e.y-y)*1.2,d=Math.sqrt(X*X+Y*Y)+.1;if(d>R+7)continue;if(d>R-7){const g=e.chefe?.5:2.2;e.kx-=X/d*g;e.ky-=Y/d*g;}if(q%5===4)L.acerta(e,11*k,V,{de:m,marca:0,raio:1});}});});
 def(11,14,'Pele de pena','Protege sem pesar nada',(L,m,i,dx,dy,k)=>{casca(L,m,3);esc(L,m,V,{vel:1,k,n:4,t:420});});
 // ---------- escudo com escudo
 def(12,13,'Lua e sol','Segura fogo e água e devolve os tiros',(L,m,i,dx,dy,k)=>esc(L,m,F,{b:A,ref:1,k,n:7,t:420}));
@@ -156,6 +158,6 @@ Object.assign(D[chave(0,10)],{qs:40,seg:(L,m,i,dx,dy,k,q,n=1)=>{const d=q%4===1?
 // quem protege não pode machucar como quem só ataca: freio das formas 2 e 3 de algumas defesas, medido por testes/robos/fichas.js
 const DEF={'Braços de pedra':[.8,.5],'Cata-vento':[.65,.52],'Tromba d\'água':[1,.68],'Água-viva':[1,.62],'Farol':[.8,.78],'Armadura de brasa':[.5,.62],'Gaiola de raios':[1,.62],'Fosso':[1,.6],'Aurora':[.5,.62],'Manto do vento':[1,.75],'Colosso':[1,.8],'Coração de pedra':[.72,.64]};
 // a força de cada mistura, em cada forma, foi medida por testes/robos/pesos.js
-Object.assign(N,{FUSOES:D,chaveFusao:chave,PESOS:N.PESOS||{},peso:(k,n)=>{const p=N.PESOS[k];return p?p[n-1]:1.7*[1,1.12,1.25][n-1]*(DEF[D[k].n]?.[n-2]??1);},FERRA:{anel,tiro,giro,cai,poca,onda,depois,perto,sua,cura,casca,pinta,area,esc,chao,mano,gol}});
+Object.assign(N,{FUSOES:D,chaveFusao:chave,PESOS:N.PESOS||{},peso:(k,n)=>{const p=N.PESOS[k];return p?p[n-1]:1.7*[1,1.12,1.25][n-1]*(DEF[D[k].n]?.[n-2]??1);},FERRA:{enrola,anel,tiro,giro,cai,poca,onda,depois,perto,sua,cura,casca,pinta,area,esc,chao,mano,gol}});
 if(typeof module!=='undefined')module.exports=D;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -36,3 +36,18 @@
 - O personagem mora no aparelho. O servidor só confere se os pontos gastos cabem no nível, então um nível inventado passaria.
 - Duelo: cada um manda o resultado com a soma. Iguais = vale. Diferentes, ou luta contra robô = o servidor refaz pela fita, em fila, num processo separado.
 - `online.json` na raiz do repositório: `{"url":"wss://…/ws"}`.
+
+# Mudança de rumo: o Cooperativo (pedido do Miguel em 27/12/2026, à noite)
+
+1. O modo só aparece para quem **terminou a história**. No título, "Começar" vira "História" quando os dois existem.
+2. **Duelo escondido por enquanto.** O código fica; volta depois com o mesmo personagem. (Pendência dele: no nível 1 a água ganha 92% dos duelos, e as rodadas acabam quase sempre na lava.)
+3. O nome do modo é **Cooperativo**: sozinho (sem internet, mas conta experiência) ou com amigos.
+4. Primeira vez: **cena de abertura**, parente do prólogo. Escolhe menino ou menina. Uma cidade, um ano, uma praia; a criança está com os pais e acha na beira uma pedra brilhando (ainda há pedras soltas por aí). Ondas, pássaros, som, tudo caprichado. Pega a pedra e entra. Quem fala agora é o **Nico**, não o Malaquias: voz calma, quer ajudar quem entra. Ele pergunta o nome (a pessoa escreve, pode repetir, o personagem tem ID próprio), a criação do personagem faz parte da cena e é rápida, ele dá o primeiro poder e diz que dá para sair. Aí começa.
+5. Dificuldade em grupo: **média dos níveis, puxada para cima**.
+6. **Trabalho junto:** jatos de dois magos têm física entre si. De frente um para o outro, se anulam; no mesmo sentido, vão mais longe e mais fortes; elementos diferentes se misturam (vapor, gelo…), como as misturas de um mago só.
+7. **Poderes:** escudos misturados estão repetitivos. O de raízes não se entende: tem que enrolar e prender o inimigo, como as vinhas do Clash Royale. Cura com rochas (S + W) cura também quem está perto. Rever todos com esse olhar, inclusive o que serve para os amigos.
+8. **Chefes e inimigos difíceis**, na história também: o golem gigante com bem mais vida, o Malaquias está fácil. No cooperativo tem que precisar de estratégia, não só de força.
+9. Rodada de bugs **e de desempenho**. Depois disso, publicar.
+10. **Chefe dura no mínimo 3 minutos** (nos dois modos). Hoje duram segundos: muito mais vida, golpe acertado para a luta longa.
+11. **Quadro de feitiços editável no Cooperativo:** espaço limitado, a pessoa põe o que quer lembrar (símbolo, mistura de dois ou de três). Continua podendo fazer qualquer uma; o quadro é só lembrete.
+12. **Mistura de três símbolos.** As duas primeiras fazem a mistura; a terceira muda o que ela faz. Alguns trios têm magia própria.
