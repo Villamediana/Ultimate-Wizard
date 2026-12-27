@@ -19,10 +19,18 @@
 - Servidor confere duelo refazendo a luta pela fita (mesmo motor).
 
 ## Passos
-- [ ] A conta em % e raridade, com a tela mostrando
-- [ ] Motor igual nos dois lados (duelo) e em qualquer aparelho
-- [ ] Infinito (regras puras, testável sem tela)
-- [ ] Duelo e robôs
+- [x] A conta em % e raridade, com a tela mostrando (história reequilibrada: CHEFEV/CHEFED em progresso.js)
+- [x] Motor igual nos dois lados (duelo) e em qualquer aparelho (sen, cosn, atg, q2 em nucleo.js)
+- [x] Infinito: jogo/infinito.js + jogo/mago.js (personagem, bênçãos) + jogo/campo.js. Mede com testes/robos/infinito.js
+- [x] Duelo e robôs: jogo/duelo.js. Mede com testes/robos/duelo.js
 - [ ] Telas: criar personagem, Infinito, grupo, Duelo, ranking
 - [ ] Rede e servidor
 - [ ] Rodada de bugs, 0.11.0, texto para o outro assistente
+
+## Como a rede vai funcionar (servidor/)
+- WebSocket em `/ws`, `GET /health`. Node 22+, só `ws` e o SQLite do Node, como no Mar Aberto. Porta 4970.
+- JSON para conversa; binário para a fita. `c` (celular → servidor): [1, quadro u32, n, 3 bytes por quadro]. `f` (servidor → todos): [2, quadro inicial u32, nº quadros, nº jogadores, 3 bytes por jogador por quadro].
+- O servidor anda a 30 quadros por segundo e manda a cada 2 quadros. Comando que não chegou a tempo vira o último movimento sem disparo.
+- Infinito: no fim de cada horda cada celular manda a soma e a folha da horda seguinte; vale a da maioria (empate: a do mais antigo na sala). O servidor junta as fichas novas e manda `horda` com a folha.
+- Duelo: cada um manda o resultado com a soma. Iguais = vale. Diferentes, ou luta contra robô = o servidor refaz pela fita, em fila, num processo separado.
+- `online.json` na raiz do repositório: `{"url":"wss://…/ws"}`.
