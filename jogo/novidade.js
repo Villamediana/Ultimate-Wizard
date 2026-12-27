@@ -14,9 +14,15 @@ Object.assign(A,{
   temNovidade(){const n=this.nv;return!!(n&&n.on&&n.v&&VIVA.includes(n.st));},
   // o Android só entra na frente fora da aventura: no título, nos ajustes que saem dele ou na tela da pedra
   passoNovidade(){const n=this.nv,t=this.tela;if(n&&n.confirma&&this.t%10===0&&(t==='titulo'||t==='novidade'&&this.cheia>=1||t==='pausa'&&this.d.de==='titulo'))window.Ponte?.instala?.();},
-  clicaNovidade(a){const n=this.nv,B=window.Ponte;if(!n||!B)return;if(a==='versao'&&!this.temNovidade()){if(n.st!=='checking')B.procura();return;}if(!this.temNovidade())return;if(this.tela!=='novidade')this.vai('novidade',{de:'titulo'});if(n.st==='needs_permission')B.permite();else if(n.st==='available'||n.st==='failed')B.atualiza();},
+  clicaNovidade(a){const n=this.nv,B=window.Ponte;if(a==='versao'&&!this.temNovidade()){if(n&&B&&n.st!=='checking')B.procura();this.vai('notas',{de:this.tela,d0:this.d});return;}if(!n||!B)return;if(!this.temNovidade())return;if(this.tela!=='novidade')this.vai('novidade',{de:'titulo'});if(n.st==='needs_permission')B.permite();else if(n.st==='available'||n.st==='failed')B.atualiza();},
   // a linha em Ajustes: a versão de agora, e o toque procura outra
-  linhaVersao(y){const n=this.nv,U=this.U,W=this.W;if(!n||!n.on)return;const ap=U.aperta==='versao',nova=this.temNovidade(),d=nova?'Atualizar':{checking:'Procurando',up_to_date:'Em dia',check_failed:'Sem resposta'}[n.st]||'';U.painel(6,y,W-12,22,{b:nova?T.ouro:T.borda,f:ap?[52,34,46]:nova?[74,40,28]:T.fundo2});U.txt('Versão '+n.cur,13,y+7,T.claro);if(d)U.txt(d,W-13-U.larg(d),y+7,nova?T.ouro:T.fraco);U.toca('versao',6,y,W-12,22);},
+  versao_(){return this.nv?.cur||window.Notas[0].v;},
+  linhaVersao(y){const n=this.nv,U=this.U,W=this.W,ap=U.aperta==='versao',nova=this.temNovidade(),d=nova?'Atualizar':n&&n.on?{checking:'Procurando',up_to_date:'Em dia',check_failed:'Sem resposta'}[n.st]||'':'';U.painel(6,y,W-12,22,{b:nova?T.ouro:T.borda,f:ap?[52,34,46]:nova?[74,40,28]:T.fundo2});U.txt('Versão '+this.versao_(),13,y+7,T.claro);if(d)U.txt(d,W-13-U.larg(d),y+7,nova?T.ouro:T.fraco);U.toca('versao',6,y,W-12,22);},
+  // ---------- notas: a linha do tempo das versões ----------
+  notasNovas(){try{return localStorage.uw_notas!==window.Notas[0].v;}catch{return false;}},
+  ini_notas(){this.rolaA=0;try{localStorage.uw_notas=window.Notas[0].v;}catch{}},
+  des_notas(){const P=this.P,U=this.U,{W,H}=this,y0=this.topo+4,top=y0+20,atual=this.versao_();P.Hy=H;P.chapado([16,10,22]);U.novo();let y=top+4-(this.rolaA||0);const ini=y;for(const q of window.Notas){const eu=q.v===atual,l=q.n.map(x=>U.quebra(x,W-30)),h=16+l.reduce((a,b)=>a+b.length*9+3,0)+7;if(y<H&&y+h>top){U.ret(9,y+5,1,h,[70,52,84]);for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)if(Math.abs(i)+Math.abs(j)<4)U.ret(9+i,y+5+j,1,1,Math.abs(i)+Math.abs(j)>2?T.esc:eu?T.ouro:[130,104,150]);U.txt(q.v,18,y+1,eu?T.ouro:T.claro);U.txt(q.d,W-7-U.larg(q.d),y+1,T.fraco);let Y=y+15;for(const b of l){U.ret(18,Y+3,2,2,eu?T.ouro:T.fraco);for(const x of b){U.txt(x,24,Y,eu?T.claro:[186,168,192]);Y+=9;}Y+=3;}}y+=h;}
+    this.rolaAM=Math.max(0,y-ini-(H-top-8));this.rolaA=Math.min(this.rolaA||0,this.rolaAM);U.ret(0,0,W,top-2,[16,10,22]);this.volta_(y0);U.txt('Versões',W/2,y0+2,T.claro,{meio:1});},
   // ---------- a pedra ----------
   ini_novidade(){this.saiu=1;this.cheia=0;this.acesas=0;this.P.part=[];this.estr=this.estr||[...Array(46)].map(()=>[R()*this.W|0,R()*this.H|0,R()*TAU]);},
   centroN(){return[this.W/2|0,this.topo+(this.H-this.topo)*.40|0];},

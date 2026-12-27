@@ -65,6 +65,11 @@ const CHEFEV=[1.12,1.36,1.60,1.74,1.74,1.70],CHEFED=[1.06,1.18,1.26,1.28,1.28,1.
 const queda=s=>3+(s.nivel>>1);
 // cada chefe por cima disso: [vida, golpe]. acertado por robôs para a luta passar de três minutos (testes/robos/chefes.js acerta)
 const CHEFE={'Guardião das Celas':[5.8,.56],'Bianca':[8.4,.48],'Guardião 2':[12.8,.78],'Tomé':[10,.52],'Guardião 3':[13.4,.86],'Colosso da Forja':[19,.80],'Sala da vila':[15,.41],'Vigia do Lago':[17,.78],'Leviatã':[18.6,.72],'Corvo':[11.8,.59],'Elias':[9.2,.75],'Malaquias':[15.4,.79],'O Rei Oco':[14.8,.80]};
-const api={CHEFE,FORCA,DOR,CHEFEV,CHEFED,JUNTOS,PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,corpo,gasta,F1,NIVEL,passos,pontos,falta,nasce,cresce,ALMAS,ESCRITOS,FORCAP,pedeMag,pedeHab,sobeMag,base,maisF,NIVELF,TODASF,formaDe,sabeFus,pedeFus,podeFus,sobeFus,faltaF,ganha,perde,queda};
+// o Avesso do Avesso: cada fogueira guarda um tanto certo de hordas e de experiência. vencidas todas, ela se fecha e fica azul.
+// nas celas e na cisterna são cinco; dali em diante, dez. o prêmio é de uns vinte pontos: o que o nível dá e o resto na hora de fechar
+const hordasDe=f=>/^f[12]_/.test(f||'')?5:10,PARTE={5:[.12,.16,.20,.24,.28],10:[.05,.06,.07,.08,.10,.10,.11,.12,.14,.17]},PREMIO=20;
+const premioFundo=n=>{const p=pontos(n+1),cheio=p<=12;return{alma:Math.round(precisa(n)*(cheio?1:.5)),bonus:Math.max(5,PREMIO-(cheio?p:Math.round(p/2)))};};
+const fundoDe=(s,f)=>(s.av&&s.av[f])||1,fechada=(s,f)=>fundoDe(s,f)>hordasDe(f);
+const api={hordasDe,PARTE,PREMIO,premioFundo,fundoDe,fechada,CHEFE,FORCA,DOR,CHEFEV,CHEFED,JUNTOS,PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,corpo,gasta,F1,NIVEL,passos,pontos,falta,nasce,cresce,ALMAS,ESCRITOS,FORCAP,pedeMag,pedeHab,sobeMag,base,maisF,NIVELF,TODASF,formaDe,sabeFus,pedeFus,podeFus,sobeFus,faltaF,ganha,perde,queda};
 if(typeof module!=='undefined')module.exports=api;raiz.Progresso=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

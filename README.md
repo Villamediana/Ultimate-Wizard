@@ -39,6 +39,10 @@ Cada par de símbolos dá uma magia diferente. São 120, e você vai descobrindo
 
 <img src="vitrine/misturas.webp" width="100%" alt="Fênix, Era do gelo, Fim do mundo, Tormenta, Inferno e Aurora">
 
+## Fogueiras
+
+Servem para descansar e salvar. Dentro da chama tem outro lugar, onde o tempo para: você enfrenta algumas hordas e sai mais forte. Vencidas todas, aquela fogueira se fecha e fica azul.
+
 ## Chefes
 
 Alguns têm duas fases, e o elemento faz diferença: o mesmo do chefe dá vida para ele, o contrário machuca mais.
