@@ -16,7 +16,7 @@ const depois=(L,t,f)=>L.agenda.push({t,f});
 const perto=(L,m,q,n=99)=>L.m.filter(o=>o.time!==m.time&&L.vivo(o)&&!o.calmo&&(o.x-m.x)**2+(o.y-m.y)**2<q*q).sort((a,b)=>(a.x-m.x)**2+(a.y-m.y)**2-(b.x-m.x)**2-(b.y-m.y)**2).slice(0,n);
 // força cresce junto com as duas magias; cura cresce mais devagar
 const sua=k=>1+(k-1)*.35;
-const cura=(L,m,v)=>{m.hp=Math.min(m.max,m.hp+m.max*v*(m.time===0?1:.3));L.ev('cura',{i:L.m.indexOf(m),x:m.x,y:m.y,nv:3});};
+const cura=(L,m,v)=>{m.hp=Math.min(m.max,m.hp+m.max*v*(L.her(m)?1:.3));L.ev('cura',{i:L.m.indexOf(m),x:m.x,y:m.y,nv:3});};
 const casca=(L,m,h,o={})=>{m.casca=h;m.cmk=0;m.cascat=o.t||420;m.cesp=o.esp||0;m.cfim=o.fim||0;m.cel=o.el??-1;L.ev('veste',{i:L.m.indexOf(m),x:m.x,y:m.y,nv:3});};
 const pinta=(L,q,x,y,rx,v)=>{const f=L.f,W=L.W;for(let j=-rx*.7|0;j<=rx*.7;j++)for(let h=-rx|0;h<=rx;h++){const X=(x+h)|0,Y=(y+j)|0;if(X<2||Y<2||X>=W-2||Y>=L.H-2||h*h/(rx*rx)+j*j/(rx*rx*.49)>1)continue;const c=Y*W+X;if(!f.sol[c]&&!(L.agua&&L.agua[c]&&q!==f.gelo))q[c]=Math.max(q[c],v);}f.acorda(x,y,rx);};
 const area=(L,m,x,y,r,f)=>{for(const o of L.m)if(o.time!==m.time&&L.vivo(o)&&!o.calmo){const X=o.x-x,Y=(o.y-y)*1.15,d=Math.sqrt(X*X+Y*Y)+.1;if(d<r)f(o,X/d,Y/d,d);}};
@@ -38,7 +38,7 @@ def(3,6,'Tempestade de areia','Uma parede de poeira que cega a sala',(L,m,i,dx,d
 def(0,7,'Vulcão','O chão abre e cospe lava em volta',(L,m,i,dx,dy,k,o)=>{pinta(L,L.f.lava,o.x,o.y,10,1);L.f.trinca(o.x,o.y,18,1);L.ev('tremor',{x:o.x,y:o.y,i,r:1.3});area(L,m,o.x,o.y,20,(e,X,Y)=>L.acerta(e,20*k,F,{de:m,kx:X*4,ky:Y*4}));for(let q=0;q<7;q++)cai(L,m,o.x+DX[q*9]*(16+q%3*8),o.y+DY[q*9]*(14+q%3*7),{t:18+q*6,r:.6,d:.45*k});});
 def(1,7,'Lamaçal','Um brejo largo onde ninguém corre',(L,m,i,dx,dy,k,o)=>{pinta(L,L.f.lama,o.x,o.y,32,1);poca(L,m,{x:o.x,y:o.y,r:30,el:T,t:260,d:2.6*k,brejo:1});area(L,m,o.x,o.y,32,e=>{e.lento=160;e.preso=Math.max(e.preso,30);});});
 def(2,7,'Salto do trovão','Você salta e o chão racha onde cair',(L,m,i,dx,dy,k)=>{let l=Math.max(0,L.raio_(m.x,m.y,dx,dy,56)-7);while(l>0&&!L.livre(m.x+dx*l,m.y+dy*l,m))l-=2;l=Math.max(0,l);m.salto={x:m.x+dx*l,y:m.y+dy*l,x0:m.x,y0:m.y,t:14,t0:14};depois(L,15,()=>{L.ev('tremor',{x:m.x,y:m.y,i,r:1.5});L.f.trinca(m.x,m.y,16,1);onda(L,m,{el:T,d:18*k,k:7,max:46});area(L,m,m.x,m.y,24,(e,X,Y)=>{L.acerta(e,20*k,T,{de:m,kx:X*6,ky:Y*6});if(!e.chefe)e.tonto=Math.max(e.tonto,36);});});});
-def(3,7,'Cordilheira','Uma fileira de pedras rasga o chão até a parede',(L,m,i,dx,dy,k)=>{for(let q=0;q<8;q++)depois(L,1+q*4,()=>{const x=m.x+dx*(16+q*12),y=m.y+dy*(15+q*11);if(!L.linha(m.x+dx*8,m.y+dy*8,x,y)&&q>1)return;L.f.trinca(x,y,8,1);L.f.sopra(x,y,7,0,0,T,.8,.1);area(L,m,x,y,18,(e,X,Y)=>{if((e.cord||0)<L.t){e.cord=L.t+30;L.acerta(e,46*k,T,{de:m,kx:-dy*4,ky:dx*4});}});L.pedra(x-dy*7,y+dx*7,m,2);L.pedra(x+dy*7,y-dx*7,m,2);L.ev('tremor',{x,y,i,r:.5});});});
+def(3,7,'Cordilheira','Uma fileira de pedras rasga o chão até a parede',(L,m,i,dx,dy,k)=>{const ja=[];for(let q=0;q<8;q++)depois(L,1+q*4,()=>{const x=m.x+dx*(16+q*12),y=m.y+dy*(15+q*11);if(!L.linha(m.x+dx*8,m.y+dy*8,x,y)&&q>1)return;L.f.trinca(x,y,8,1);L.f.sopra(x,y,7,0,0,T,.8,.1);area(L,m,x,y,18,(e,X,Y)=>{if(!ja.includes(e)){ja.push(e);L.acerta(e,46*k,T,{de:m,kx:-dy*4,ky:dx*4});}});L.pedra(x-dy*7,y+dx*7,m,2);L.pedra(x+dy*7,y-dx*7,m,2);L.ev('tremor',{x,y,i,r:.5});});});
 // ---------- lançar + especial
 def(0,8,'Estrela cadente','Uma só, enorme',(L,m,i,dx,dy,k,o)=>{cai(L,m,o.x,o.y,{t:44,r:2.1,d:2*k,azul:1});L.ev('chama_meteoro',{i,x:o.x,y:o.y});});
 def(1,8,'Chuva fervente','Gotas que escaldam',(L,m,i,dx,dy,k,o)=>{for(let q=0;q<6;q++){const x=o.x+(L.rnd()-.5)*(q?48:0),y=o.y+(L.rnd()-.5)*(q?40:0);depois(L,10+q*7,()=>{L.ev('geiser',{x,y,r:.7});L.f.sopra(x,y,9,0,0,4,1,.2);area(L,m,x,y,15,e=>{L.acerta(e,10*k,A,{de:m,marca:0});if(e.reac<=0)L.reage(e,0,m);});});}});
@@ -89,7 +89,7 @@ def(9,11,'Santuário','Uma cúpula onde nenhum disparo entra',(L,m,i,dx,dy,k)=>p
 def(10,11,'Coração de pedra','Um golem acorda para lutar do seu lado',(L,m,i,dx,dy,k,o)=>L.ev('aliado',{i,x:m.x+dx*20,y:m.y+dy*18,k}));
 // ---------- escudo de fogo com tudo
 // escudo que ataca sozinho não tem relógio: na mão do jogador, dura enquanto houver mana
-const esc=(L,m,el,o)=>L.escuda(m,el,{t:330,n:4,nv:3,...o,...(m.time===0&&(o.rev!=null||o.pulso||o.raio)?{ativo:1,t:9e8,n:99}:{})}),chao=(L,m,q,R,v)=>{for(let a=0;a<64;a+=4){const x=m.x+DX[a]*R,y=m.y+DY[a]*R*.82;if(L.linha(m.x,m.y,x,y))pinta(L,q,x,y,4,v);}},mano=(L,m,t)=>{for(const e of L.m)if(e.time!==m.time&&L.vivo(e))e.cego=Math.max(e.cego,e.chefe?t*.4:t);};
+const esc=(L,m,el,o)=>L.escuda(m,el,{t:330,n:4,nv:3,...o,...(L.her(m)&&(o.rev!=null||o.pulso||o.raio)?{ativo:1,t:9e8,n:99}:{})}),chao=(L,m,q,R,v)=>{for(let a=0;a<64;a+=4){const x=m.x+DX[a]*R,y=m.y+DY[a]*R*.82;if(L.linha(m.x,m.y,x,y))pinta(L,q,x,y,4,v);}},mano=(L,m,t)=>{for(const e of L.m)if(e.time!==m.time&&L.vivo(e))e.cego=Math.max(e.cego,e.chefe?t*.4:t);};
 def(0,12,'Dente por dente','Cada golpe segurado devolve uma chama',(L,m,i,dx,dy,k)=>esc(L,m,F,{rev:0,k,n:5}));
 def(1,12,'Sauna','Segura fogo e água. O vapor cega quem chega perto',(L,m,i,dx,dy,k)=>{esc(L,m,F,{b:A,k});for(let q=0;q<6;q++)depois(L,1+q*40,()=>{if(!m.esc)return;L.f.sopra(m.x,m.y,13,0,0,4,.8,.2);area(L,m,m.x,m.y,26,e=>{e.cego=Math.max(e.cego,40);});});});
 def(2,12,'Fole','O vento atiça o escudo e joga labaredas para fora',(L,m,i,dx,dy,k)=>esc(L,m,F,{b:V,k,pulso:55,pe:F,pr:44}));
@@ -156,6 +156,6 @@ Object.assign(D[chave(0,10)],{qs:40,seg:(L,m,i,dx,dy,k,q,n=1)=>{const d=q%4===1?
 // quem protege não pode machucar como quem só ataca: freio das formas 2 e 3 de algumas defesas, medido por testes/robos/fichas.js
 const DEF={'Braços de pedra':[.8,.5],'Cata-vento':[.65,.52],'Tromba d\'água':[1,.68],'Água-viva':[1,.62],'Farol':[.8,.78],'Armadura de brasa':[.5,.62],'Gaiola de raios':[1,.62],'Fosso':[1,.6],'Aurora':[.5,.62],'Manto do vento':[1,.75],'Colosso':[1,.8],'Coração de pedra':[.72,.64]};
 // a força de cada mistura, em cada forma, foi medida por testes/robos/pesos.js
-Object.assign(N,{FUSOES:D,chaveFusao:chave,PESOS:N.PESOS||{},peso:(k,n)=>{const p=N.PESOS[k];return p?p[n-1]:[1,1.12,1.25][n-1]*(DEF[D[k].n]?.[n-2]??1);},FERRA:{anel,tiro,giro,cai,poca,onda,depois,perto,sua,cura,casca,pinta,area,esc,chao,mano,gol}});
+Object.assign(N,{FUSOES:D,chaveFusao:chave,PESOS:N.PESOS||{},peso:(k,n)=>{const p=N.PESOS[k];return p?p[n-1]:1.7*[1,1.12,1.25][n-1]*(DEF[D[k].n]?.[n-2]??1);},FERRA:{anel,tiro,giro,cai,poca,onda,depois,perto,sua,cura,casca,pinta,area,esc,chao,mano,gol}});
 if(typeof module!=='undefined')module.exports=D;
 })(typeof globalThis!=='undefined'?globalThis:this);

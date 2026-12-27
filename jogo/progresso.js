@@ -1,7 +1,7 @@
 // PROGRESSO — níveis feitos de pedaços de alma, pontos no corpo e nos feitiços, e os dons dos santuários. Só regras, sem tela.
 (function(raiz){
 'use strict';
-const N=typeof require!=='undefined'&&typeof module!=='undefined'?require('./nucleo.js'):raiz.Nucleo;
+const no=typeof require!=='undefined'&&typeof module!=='undefined',N=no?require('./nucleo.js'):raiz.Nucleo,CT=no?require('./conta.js'):raiz.Conta;
 // a curva acompanha a história: perto de 4 no primeiro guardião, 8 na cisterna, 12 na forja, 15 no lago e 20 no trono
 const MAX=40,precisa=n=>Math.round(14+4*n+.1*n*n),PISOS=[0,3,7,11,15,20,26,33,40];     // pisos: chegou aqui, não cai mais abaixo
 const piso=n=>{let p=0;for(const x of PISOS)if(n>=x)p=x;return p;};
@@ -21,7 +21,7 @@ const corpo=s=>{const c={};for(const h of HAB){const r=(s.hab[h.id]||0)-F1;if(r>
 // dons: um por santuário, mudam o jeito de jogar
 const DONS={quarta:['Mão cheia','Todo símbolo acende uma carga a mais'],longo:['Fôlego de fole','Jatos vão mais longe e duram mais'],leve:['Pés soltos','Soltar jato não te deixa mais lento'],sangue:['Sede de sombra','Cada inimigo vencido devolve um pouco de vida'],lasca:['Estilhaço','Disparos se partem em dois quando acertam'],ricochete:['Teimosia','Disparos quicam uma vez na parede'],selo2:['Mão certeira','O selo fecha com dois acertos, não três'],manto:['Contragolpe','Depois de esquivar, o próximo disparo bate dobrado'],folego:['Ainda não','Uma vez por descanso, um golpe fatal não te derruba'],mare:['Mistura larga','Misturas de disparo pegam uma área maior'],bolsa:['Bolsa funda','Cabem cinco poções'],forno:['Poção forte','Poção cura metade da vida'],migalha:['Garimpo','Inimigos deixam poção com mais frequência']};
 const novo=()=>({v:3,f16:1,fogs:{},horda:1,tempo:0,hist:0,sala:'f1_cela',fog:null,nivel:0,vidas:3,ped:0,topo:0,pts:0,eco:2,almas:{},junto:[],lidos:{},livros:0,hab:{},mag:{},mp:{},don:{},els:[],sim:{},fus:{},fm:{},vida:0,hp:null,sombra:0,salvos:0,pao:0,mem:{},f:{},limpas:{},obj:{},tre:{},vis:{},adulto:0,mestre:0,mortes:0,fim:null,cfg:{som:1,vibra:1,canhoto:0}});
-function talentos(s){return[0,1,2,3].map(()=>{const t={...N.TAL};t.vida=s.vida+4*s.nivel;t.dano=1+.030*s.nivel;t.res*=1-.006*s.nivel;for(const h of HAB)if(s.hab[h.id])h.f(t,Math.min(F1,s.hab[h.id]));return t;});}
+function talentos(s){return[0,1,2,3].map(()=>{const t={...N.TAL};t.vida=s.vida+4*s.nivel;t.dano=1+CT.PODERN*s.nivel;t.res*=1-.006*s.nivel;for(const h of HAB)if(s.hab[h.id])h.f(t,Math.min(F1,s.hab[h.id]));return t;});}
 // o corpo também acompanha o jogo: fase 2 a partir do nível 6, e o fim dela só do nível 11 em diante
 const tetoHab=n=>n<6?F1:n<11?F1+2:F1+5,pedeHab=(s,id)=>{const r=s.hab[id]||0;return r<tetoHab(s.nivel)?0:r<F1+2?6:11;};
 function gasta(s,id){const h=HAB.find(h=>h.id===id);if(!h||s.pts<=0||(s.hab[id]||0)>=h.max||pedeHab(s,id))return false;s.hab[id]=(s.hab[id]||0)+1;s.pts--;return true;}
@@ -56,9 +56,9 @@ function perde(s,n){let cai=0;const min=piso(s.nivel);while(n>0){if(s.ped>=n){s.
 const PESO=[.80,1,.95,.86];                     // rival só de fogo ou só de terra pega mais leve
 const forca=n=>.42+.075*n;                       // quanto o golpe de um rival de perícia n machuca
 // criaturas por andar: vida, dor e quantas atacam ao mesmo tempo (as outras cercam e esperam a vez)
-const FORCA=[.92,1.22,1.78,2.80,3.95,4.80],DOR=[.63,.79,1.05,1.52,1.98,2.36],JUNTOS=[1,2,2,3,3,4];
+const FORCA=CT.NIVEIS.map(CT.vidaIn),DOR=CT.NIVEIS.map(CT.golpeIn),JUNTOS=[1,2,2,3,3,4];
 // os chefes acompanham quem evolui magias e misturas: vida e golpe, por parte da história
-const CHEFEV=[1,1.10,1.22,1.38,1.45,1.45],CHEFED=[1,1.05,1.09,1.13,1.15,1.15];
+const CHEFEV=[1.10,1.28,1.38,1.62,1.62,1.68],CHEFED=[1.05,1.13,1.15,1.20,1.20,1.22];
 const queda=s=>3+(s.nivel>>1);
 const api={FORCA,DOR,CHEFEV,CHEFED,JUNTOS,PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,corpo,gasta,F1,NIVEL,passos,pontos,falta,nasce,cresce,ALMAS,ESCRITOS,FORCAP,pedeMag,pedeHab,sobeMag,base,maisF,NIVELF,TODASF,formaDe,sabeFus,pedeFus,podeFus,sobeFus,faltaF,ganha,perde,queda};
 if(typeof module!=='undefined')module.exports=api;raiz.Progresso=api;
