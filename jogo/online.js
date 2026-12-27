@@ -4,6 +4,7 @@
 const N=window.Nucleo,G=window.Progresso,MG=window.Mago,I=window.Infinitos,D=window.Duelos,CT=window.Conta,{T,COR8}=window.Tema,A=window.App.prototype,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,um=()=>(Math.random()*2147483647)|0;
 const CH='uw_mago',CI='uw_infinito',ICO=['fogo','agua','ar','terra'],EL=['Fogo','Água','Vento','Pedra'];
 const ROUPA=[null,[150,150,166],[150,96,190],[150,40,52],[70,70,86],[236,226,200]];
+const b64=l=>{let t='';const u=new Uint8Array(l);for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t);},CR='uw_recorde';
 const guarda=(k,v)=>{try{if(v==null)delete localStorage[k];else localStorage[k]=typeof v==='string'?v:JSON.stringify(v);}catch{}},le=k=>{try{return JSON.parse(localStorage[k]||'null');}catch{return null;}};
 // campo de texto de verdade por cima do desenho: é o teclado do celular que escreve
 let campo=null;const tiraCampo=()=>{if(campo){campo.remove();campo=null;}};
@@ -68,29 +69,34 @@ Object.assign(A,{
   // ---------- fim de partida ----------
   passa_fim(){},
   des_fim(){const U=this.U,{W,H}=this,f=this.fim_,s=this.s;this.fundoO();const u=cl(this.tt/16),y=H*.16|0;
-    if(f.modo==='infinito'){U.txt(f.novo?'Novo recorde':'Você chegou à',W/2,y,f.novo?T.ouro:T.fraco,{meio:1});this.P.texto('Horda '+f.h,W/2,y+13,[255,226,150],{meio:1});}else{const g=f.r;this.P.texto(!g?'...':g.empate?'Empate':g.ganhou?'Vitória':'Derrota',W/2,y+4,!g||g.empate?[230,214,240]:g.ganhou?[255,226,150]:[230,120,110],{meio:1});if(g){const d=(g.delta>0?'+':'')+g.delta;U.txt(g.empate?'':d,W/2,y+26,g.delta>0?T.bom:T.mal,{meio:1});}}
+    if(f.modo==='infinito'){U.txt(f.novo?'Novo recorde':'Você chegou à',W/2,y,f.novo?T.ouro:T.fraco,{meio:1});this.P.texto('Horda '+f.h,W/2,y+13,[255,226,150],{meio:1});}else{const g=f.r;this.P.texto(!g?'...':g.nulo?'Não contou':g.empate?'Empate':g.ganhou?'Vitória':'Derrota',W/2,y+4,!g||g.empate||g.nulo?[230,214,240]:g.ganhou?[255,226,150]:[230,120,110],{meio:1});if(g){const d=(g.delta>0?'+':'')+g.delta;U.txt(g.empate||g.nulo?'':d,W/2,y+26,g.delta>0?T.bom:T.mal,{meio:1});}}
     const cy=y+92;this.chao_(W/2,cy);this.retrato(s,W/2,cy+2,2);let yy=cy+18;if(f.modo==='infinito'){U.icone('alma',W/2-22,yy-2,T.alma);U.txt('+'+Math.round(f.alma*u),W/2-8,yy,T.alma);yy+=13;U.txt('Nível '+s.nivel,W/2,yy,T.ouro,{meio:1});U.barra(20,yy+11,W-40,cl(s.ped/MG.precisa(s.nivel)),T.alma,{h:6});yy+=24;}else if(f.r){U.txt(f.r.pontos+(f.r.pontos===1?' ponto':' pontos'),W/2,yy,T.ouro,{meio:1});U.txt('Posição '+f.r.pos,W/2,yy+11,T.claro,{meio:1});yy+=26;}
     if(this.tt>14){const y1=Math.min(yy+4,H-46);if(f.modo==='infinito'){if(!f.grupo)U.botao('novaI:'+(I.atalho(s.melhor)),14,y1,W-28,19,'De novo',{pri:1});else if(this.grupo)U.botao('aoGrupo',14,y1,W-28,19,'De novo',{pri:1});}else U.botao('duelo',14,y1,W-28,19,'Outra luta',{pri:1});U.botao('casa',14,y1+23,W-28,17,s.pts>0?'Usar '+s.pts+(s.pts===1?' ponto':' pontos'):'Voltar');}},
   // ---------- começar, passar de horda, acabar ----------
   comecaI(ini){guarda(CI,{ini});this.abrePartida('infinito',ini,0,null);},
   abrePartida(modo,ini,eu,rede){this.Jn=new window.Partida(this,modo,ini,eu,rede);this.saiu=0;this.vai('jogo');},
   // acabou a horda: sozinho segue na hora; em grupo manda a folha e espera a do servidor
-  proximaHorda(Q){const f=Q.S.proxima({[Q.ini.jog[Q.k].id]:MG.ficha(this.s)});if(!Q.rede){guarda(CI,{ini:f});Q.abre(f);return;}this.rede.manda({t:'ficha',ficha:MG.ficha(this.s)});const g=JSON.parse(JSON.stringify(f));for(const j of g.jog)j.ficha=null;this.rede.manda({t:'folha',trecho:Q.trecho,soma:Q.S.soma(),folha:g});},
+  proximaHorda(Q){const f=Q.S.proxima({[Q.ini.jog[Q.k].id]:MG.ficha(this.s)});if(!Q.rede){this.recorde_(Q);guarda(CI,{ini:f});Q.abre(f);return;}this.rede.manda({t:'ficha',ficha:MG.ficha(this.s)});const g=JSON.parse(JSON.stringify(f));for(const j of g.jog)j.ficha=null;this.rede.manda({t:'folha',trecho:Q.trecho,soma:Q.S.soma(),folha:g});},
+  // horda vencida sozinho que passa do recorde no servidor: guarda a fita e manda quando der
+  recorde_(Q){const h=Q.S.h,g=le(CR);if(h<=(this.nuvem?.horda||0)||g&&g.h>=h)return;guarda(CR,{h,m:{t:'solo',ini:Q.ini,fita:b64(Q.fitaS)}});this.mandaRecorde();},
+  mandaRecorde(){const g=le(CR);if(!g)return;if(g.h<=(this.nuvem?.horda||0))guarda(CR,null);else this.rede?.on&&this.rede.manda(g.m);},
   fimInfinito(Q){const s=this.s,h=Q.S.h;this.fim_={modo:'infinito',h,alma:Q.ganho,novo:h-1>Q.antes_,grupo:!!Q.rede};if(!Q.rede)guarda(CI,null);else this.rede.manda({t:'folha',trecho:Q.trecho,soma:Q.S.soma(),fim:1});this.salva();Q.acabou=1;setTimeout(()=>{if(this.Jn===Q){this.Jn=null;this.vai('fim');}},900);this.som?.toca('apaga');},
   proximaRodada(Q){const f=Q.S.proxima();if(!Q.rede){Q.fitas.push(Q.fita_);Q.fita_=[];Q.abre(f);return;}this.rede.manda({t:'rodada',trecho:Q.trecho,soma:Q.S.soma(),ini:{placar:f.placar}});},
-  fimDuelo(Q){Q.acabou=1;this.fim_={modo:'duelo',r:null};if(!Q.rede){Q.fitas.push(Q.fita_);const b=l=>{let t='';const u=new Uint8Array(l);for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t);};this.devo={t:'roboFim',fitas:Q.fitas.map(b)};if(this.rede.manda(this.devo))this.devo=null;}else this.rede.manda({t:'rodada',trecho:Q.trecho,soma:Q.S.soma(),fim:1,venc:Q.S.vencedor,ini:{placar:Q.S.placar}});setTimeout(()=>{if(this.Jn===Q){this.Jn=null;this.vai('fim');}},700);},
+  fimDuelo(Q){Q.acabou=1;this.fim_={modo:'duelo',r:null};if(!Q.rede){Q.fitas.push(Q.fita_);this.devo={t:'roboFim',fitas:Q.fitas.map(b64)};if(this.rede.manda(this.devo))this.devo=null;}else this.rede.manda({t:'rodada',trecho:Q.trecho,soma:Q.S.soma(),fim:1,venc:Q.S.vencedor,ini:{placar:Q.S.placar}});setTimeout(()=>{if(this.Jn===Q){this.Jn=null;this.vai('fim');}},700);},
   // ---------- o que chega do servidor ----------
   daRede(m){const Q=this.Jn&&this.Jn.online?this.Jn:null;
     if(m.t==='estado'){if(!m.on){if(this.tela==='grupo')this.grupo=null;this.busca=0;}else if(this.devo&&this.rede.manda(this.devo))this.devo=null;return;}
-    if(m.t==='oi'){this.nuvem={pontos:m.pontos,pos:m.pos};if(m.horda>(this.s.melhor||0))this.s.melhor=m.horda;if(Q&&Q.rede&&!m.naSala){this.Jn=null;this.vai('online');}return;}
+    if(m.t==='oi'){this.nuvem={pontos:m.pontos,pos:m.pos,horda:m.horda|0};this.mandaRecorde();if(m.horda>(this.s.melhor||0))this.s.melhor=m.horda;if(Q&&Q.rede&&!m.naSala){this.Jn=null;this.vai('online');}return;}
     if(m.t==='erro'){this.aviso_=m.m;setTimeout(()=>{if(this.aviso_===m.m)this.aviso_='';},2600);return;}
     if(m.t==='sala'){this.grupo=m;this.aviso_='';if(['infinito','grupo'].includes(this.tela)){tiraCampo();if(this.tela!=='grupo')this.vai('grupo');}return;}
     if(m.t==='partida'){tiraCampo();this.busca=0;this.pausado=0;if(Q&&Q.rede&&Q.modo===m.modo&&Q.ini.semente===m.ini.semente&&!m.volta){Q.trecho=m.trecho;Q.abre(m.ini);}else{this.abrePartida(m.modo,m.ini,m.eu,this.rede);this.Jn.trecho=m.trecho;if(m.volta)this.Jn.versus=0;}this.rede.manda({t:'pronto',trecho:m.trecho});return;}
     if(m.t==='robo'){this.busca=0;this.abrePartida('duelo',m.ini,0,null);const K=this.Jn;K.fitas=[];K.fita_=[];return;}
     if(m.t==='pausa'){this.pausado=m.on;if(Q)Q.faixa=m.on?{t:1e9,n:'Pausa',c:[230,214,240]}:null;return;}
     if((m.t==='caiu'||m.t==='voltou'||m.t==='saiu')&&Q){Q.faixa={t:50,n:m.nome+(m.t==='voltou'?' voltou':m.t==='caiu'?' caiu':' saiu'),c:T.claro};return;}
-    if(m.t==='dueloFim'){this.nuvem={pontos:m.pontos,pos:m.pos};this.som?.toca(m.ganhou?'nivel':'apaga');if(Q&&Q.modo==='duelo'){Q.acabou=1;this.Jn=null;this.fim_={modo:'duelo',r:m};this.vai('fim');}else if(this.fim_&&this.fim_.modo==='duelo')this.fim_.r=m;return;}
-    if(m.t==='ranking'){this.rk=m;this.nuvem={pontos:m.pontos,pos:m.pos};return;}
+    if(m.t==='solo'){const g=le(CR);this.nuvem={...this.nuvem,horda:m.horda|0};if(g&&g.h<=Math.max(m.h|0,m.horda|0))guarda(CR,null);return;}
+    if(m.t==='fechou'){this.grupo=null;this.pausado=0;if(Q&&Q.rede){this.Jn=null;this.vai('online');}else if(this.tela==='grupo')this.vai('infinito');return;}
+    if(m.t==='dueloFim'){this.nuvem={...this.nuvem,pontos:m.pontos,pos:m.pos};this.som?.toca(m.ganhou?'nivel':'apaga');if(Q&&Q.modo==='duelo'){Q.acabou=1;this.Jn=null;this.fim_={modo:'duelo',r:m};this.vai('fim');}else if(this.fim_&&this.fim_.modo==='duelo')this.fim_.r=m;return;}
+    if(m.t==='ranking'){this.rk=m;this.nuvem={...this.nuvem,pontos:m.pontos,pos:m.pos};return;}
     if(m.t==='fimSala')return;},
   // ---------- toques ----------
   clicaOnline(a,b){const s=this.s,r=this.rede;
