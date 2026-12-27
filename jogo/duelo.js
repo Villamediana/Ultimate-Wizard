@@ -21,7 +21,7 @@ class Duelo{
     else if(this.fase==='fimr'&&--this.falta<=0)this.fase=this.placar.some(p=>p>=VENCE)||this.ini.rodada>=7?'fim':'pronto';return ev;}
   // depois de quarenta e cinco segundos a lava fecha o campo, e quem fica de fora queima
   aperta_(){const L=this.L;if(this.tl<FECHA)return;const u=Math.min(1,(this.tl-FECHA)/ABERTO),R=this.raio=88-64*u,cx=L.W/2,cy=L.H/2+6;if(this.tl%10===0)for(let a=0;a<64;a++)for(let q=R+3;q<R+16;q+=3){const x=(cx+N.DX[a]*q)|0,y=(cy+N.DY[a]*q*.86)|0;if(x<2||y<2||x>=L.W-2||y>=L.H-2)continue;for(let i=-1;i<=1;i++){const c=y*L.W+x+i;if(!L.f.sol[c])L.f.lava[c]=1;}L.f.acorda(x,y,2);}
-    for(const m of this.jog){if(m.hp<=0||m.bolha>0)continue;const X=m.x-cx,Y=(m.y-cy)/.86;let d=X*X+Y*Y>(R+2)*(R+2)?.0030:0;if(u>=1)d+=.0010+.0000025*(this.tl-FECHA-ABERTO);if(d){m.hp-=m.max*d;m.queima=Math.max(m.queima,6);if(m.hp<=0){m.hp=.01;L.fere(m,1e9,-1);if(m.hp>0)m.hp=0;}}}}
+    for(const m of this.jog){if(m.hp<=0||m.bolha>0)continue;const X=m.x-cx,Y=(m.y-cy)/.86;let d=X*X+Y*Y>(R+2)*(R+2)?.0030:0;if(u>=1)d+=.0012+.00001*(this.tl-FECHA-ABERTO);if(d){m.hp-=m.max*d;m.queima=Math.max(m.queima,6);if(m.hp<=0){m.hp=.01;L.fere(m,1e9,-1);if(m.hp>0)m.hp=0;}}}}
   proxima(){return{...this.ini,rodada:this.ini.rodada+1,placar:this.placar.slice()};}
   // quem venceu a partida: 0, 1 ou -1
   get vencedor(){return this.placar[0]===this.placar[1]?-1:this.placar[0]>this.placar[1]?0:1;}
