@@ -21,7 +21,7 @@ const NOMEG=['Guardião do Fogo','Guardião das Águas','Guardião do Vento','Gu
 const GIG=[{forma:'colosso',nome:'Colosso',afe:0,els:[0,3,0],golpes:['soco','palmas'],vira:['soco','sopro','palmas','dois'],hp:390,mao:66,forca:2.1},{forma:'leviata',nome:'Leviatã',afe:1,els:[1,2,1],golpes:['soco','cuspe','sopro'],vira:['mergulha','dois','sopro','chuva','palmas'],hp:430,mao:68,forca:1.9},{forma:'rei',nome:'Rei Oco',afe:0,els:[0,1,3],golpes:['soco','sopro','palmas','cuspe'],vira:['varre','dois','chuva','sopro','raiz','palmas'],hp:570,mao:90,forca:2.2}];
 // quem espera no fim de cada seção: guardião, gigante, guardião com ajudante, rival que joga como mago
 // luta de chefe passa de três minutos: vida por tipo, medida por testes/robos/infinito.js chefes
-const VIDAC=[5.4,4.3,1.8],FORCAC=[.68,.40,.26];
+const VIDAC=[5.0,4.0,1.65],FORCAC=[.68,.40,.26];
 const chefeDe=(sec,sem)=>{const r=N.sorteio(sem^(sec*7919)),t=(sec-1)%4;return t===1?{t:'gigante',g:GIG[((sec-2)/4|0)%3]}:t===3?{t:'rival',els:[0,1,2,3].filter(()=>r()<.75)}:{t:'guardiao',el:(r()*4)|0,b:(r()*4)|0,aj:t===2?1:0};};
 const DURA=['esc','efs','cmk','casca','cascat','cesp','cfim','cel','espelho','colosso','cok','tita','vela','velax','voo','barato','bracos','brk','rastro','veloz','mao','furias'];
 const copia=v=>v==null||typeof v!=='object'?v:JSON.parse(JSON.stringify(v));

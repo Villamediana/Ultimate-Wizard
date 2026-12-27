@@ -45,10 +45,6 @@ Alguns têm duas fases, e o elemento faz diferença: o mesmo do chefe dá vida p
 
 <img src="vitrine/chefe.webp" width="100%" alt="Luta contra o Colosso da Forja">
 
-## Três desenhos
-
-Depois de misturar dois símbolos, dá para desenhar mais um. O terceiro muda o que a mistura faz: puxa os inimigos antes, chama um raio, cura você. Alguns trios têm magia própria.
-
 ## História
 
 Nico tem doze anos e mora com a Dona Berta, a padeira da vila. Fugindo dos guardas, ele pega uma pedra que brilha e vai parar em outro lugar, onde o tempo não passa e as pessoas esquecem quem são. Ele precisa aprender magia para achar o caminho de casa.

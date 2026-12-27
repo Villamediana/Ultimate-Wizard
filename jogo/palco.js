@@ -29,10 +29,9 @@ const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47);
 class Palco{
   constructor(cv,W,H,op={}){
     this.cv=cv;this.W=W;this.H=H;this.Hy=H;this.op=op;const n=W*H;this.A=new Uint16Array(n);this.Nn=new Uint8Array(n);this.K=new Uint8Array(n);this.D=new Int16Array(n);this.S=new Uint8Array(n);this.Id=new Uint8Array(n);
-    this.low=document.createElement('canvas');this.low.width=W;this.low.height=H;this.lc=this.low.getContext('2d');this.img=this.lc.createImageData(W,H);this.px=new Uint8ClampedArray(this.img.data.buffer);
+    this.px=new Uint8ClampedArray(n*4).fill(255);
     const w=this.w=Math.ceil(W/4)+1,h=this.h=Math.ceil(H/4)+1;this.L=[0,1,2].map(()=>new Float32Array(w*h));this.T=new Float32Array(w*h);this.gx=new Float32Array(w*h);this.gy=new Float32Array(w*h);this.I=[0,1,2].map(()=>new Float32Array(w*h));
-    this.glow=document.createElement('canvas');this.glow.width=w;this.glow.height=h;this.gc=this.glow.getContext('2d');this.gi=this.gc.createImageData(w,h);
-    this.at=new Uint8Array(w*h);this.part=[];this.luzes=[];this.t=0;this.cam=[0,0];this.brilho=[1,.78,.36];this.pulso=1;this.bg=null;
+        this.at=new Uint8Array(w*h);this.part=[];this.luzes=[];this.t=0;this.cam=[0,0];this.brilho=[1,.78,.36];this.pulso=1;this.bg=null;
     this.alt=0;this.fant=[];this.clima([1.2,1.05,.82],[.30,.32,.44],[-.5,.62,.6]);this.vazio=[8,6,14];this.escuro=null;this.veu=null;this.k=0;
   }
   // luz do ambiente: cor do sol, cor da sombra e direção
@@ -93,8 +92,8 @@ class Palco{
     for(let c=0;c<3;c++){const a=L[c];cx_(I[c],T,1);cy_(T,a,1);cx_(a,T,3);cy_(T,I[c],3);cx_(I[c],T,7);cy_(T,I[c],7);cx_(I[c],T,6);cy_(T,I[c],6);for(let i=0;i<a.length;i++)a[i]=a[i]*1.15+I[c][i]*5.2;}
     const g0=I[0],g1=I[1],g2=I[2];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=y*w+x,l=x?c-1:c,r=x<w-1?c+1:c,u=y?c-w:c,d=y<h-1?c+w:c,s=i=>g0[i]+g1[i]+g2[i];const a=s(r)-s(l),b=s(d)-s(u),m=Math.sqrt(a*a+b*b)+s(c)*.045+1e-5;this.gx[c]=a/m;this.gy[c]=b/m;}}
   // compõe a imagem final: luz + chão molhado/lava/gelo + fluidos
-  ativa(fl,fs){const {at,w,h}=this,[cx,cy]=this.cam,ha=this.alt/4;at.fill(0);if(!fl)return;const q=fl.q,[a,b,c,d,e,f]=q,{lava,lama,gelo,poca,cinza,quei,umi,trin}=fl,W=fl.W,k=1/(fs*4),ox=cx/4,oy=cy/4;
-    for(let j=0;j<fl.H;j++){const y0=((j-.5)*k-oy)|0,y1=((j+1.5)*k-oy)|0;if(y1<0||y0-ha-1>=h)continue;const z0=Math.max(0,((j-.5)*k-oy-ha)|0),z1=Math.min(h-1,((j+1.5)*k-oy-ha)|0);for(let i=0,p=j*W;i<W;i++,p++){let m=0;if(a[p]>.03||b[p]>.04||c[p]>.03||d[p]>.03||e[p]>.04||f[p]>.04)m=1;if(lava[p]>.05||lama[p]>.08||gelo[p]>.08||poca[p]>.10||cinza[p]>.04||quei[p]>.07||umi[p]>.08||trin[p]>.12)m|=2;if(!m)continue;const x0=Math.max(0,((i-.5)*k-ox)|0),x1=Math.min(w-1,((i+1.5)*k-ox)|0);if(m&1)for(let y=z0;y<=z1;y++)for(let x=x0;x<=x1;x++)at[y*w+x]|=1;if(m&2)for(let y=Math.max(0,y0);y<=Math.min(h-1,y1);y++)for(let x=x0;x<=x1;x++)at[y*w+x]|=2;}}}
+  ativa(fl,fs){const {at,w,h}=this,[cx,cy]=this.cam,ha=this.alt/4;at.fill(0);if(!fl)return;const q=fl.q,[a,b,c,d,e,f]=q,{lava,lama,gelo,poca,cinza,quei,umi,trin,tem,mar}=fl,W=fl.W,k=1/(fs*4),ox=cx/4,oy=cy/4;
+    for(let j=0;j<fl.H;j++){const y0=((j-.5)*k-oy)|0,y1=((j+1.5)*k-oy)|0;if(y1<0||y0-ha-1>=h)continue;const z0=Math.max(0,((j-.5)*k-oy-ha)|0),z1=Math.min(h-1,((j+1.5)*k-oy-ha)|0);for(let i=0,p=j*W;i<W;i++,p++){if(mar&&!mar[p]&&!tem[p])continue;let m=0;if(a[p]>.03||b[p]>.04||c[p]>.03||d[p]>.03||e[p]>.04||f[p]>.04)m=1;if(mar?mar[p]:lava[p]>.05||lama[p]>.08||gelo[p]>.08||poca[p]>.10||cinza[p]>.04||quei[p]>.07||umi[p]>.08||trin[p]>.12)m|=2;if(!m)continue;const x0=Math.max(0,((i-.5)*k-ox)|0),x1=Math.min(w-1,((i+1.5)*k-ox)|0);if(m&1)for(let y=z0;y<=z1;y++)for(let x=x0;x<=x1;x++)at[y*w+x]|=1;if(m&2)for(let y=Math.max(0,y0);y<=Math.min(h-1,y1);y++)for(let x=x0;x<=x1;x++)at[y*w+x]|=2;}}}
   pinta(fl,fs=1,rampa='fogo'){
     this.ativa(fl,fs);const at=this.at;
     const {W,H,w,A,Nn:M,K,D,px,L,gx,gy,bl}=this,[cx,cy]=this.cam,t=this.t,R=RAMPAS[rampa],eb=this.brilho,pu=this.pulso,vz=this.vazio,es=this.escuro,[L0,L1,L2]=L,B0=bl[0],B1=bl[1],B2=bl[2];
@@ -140,9 +139,14 @@ class Palco{
     for(let ps=0;ps<2;ps++){let X=x;for(const c of t){const g=F.g[c]||F.g['?'];g[1].forEach((r,j)=>{for(let i=0;r>>i;i++)if(r>>i&1){if(ps)P(X+i-1,y+j,cor,al);else if(!o.liso)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])P(X+i-1+a,y+j+b,so,al);}});X+=g[0];}}}
   // some e aparece em pontilhado, não em degradê
   apaga(k,cor=[8,6,14]){if(k<=0)return;const {px,W,H}=this;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(BY[(y&3)<<2|(x&3)]+.48<k*1.02){const p=(y*W+x)*4;px[p]=cor[0];px[p+1]=cor[1];px[p+2]=cor[2];}}
-  mostra(){const {cv,W,H,low,lc,img,w,h,L,gi,gc,glow}=this;const cw=cv.clientWidth||W,k=Math.max(2,Math.min(6,Math.ceil(cw*Math.min(3,devicePixelRatio||1)/W)));if(k!==this.k||cv.width!==W*k){this.k=k;cv.width=W*k;cv.height=H*k;const p=document.createElement('canvas');p.width=k;p.height=k;const c=p.getContext('2d');c.fillStyle='rgba(6,3,10,.20)';c.fillRect(0,k-1,k,1);if(k>3){c.fillStyle='rgba(6,3,10,.07)';c.fillRect(k-1,0,1,k-1);}this.ctx=cv.getContext('2d');this.linhas=this.ctx.createPattern(p,'repeat');}
-    lc.putImageData(img,0,0);const g=gi.data,[a,b,c]=L;for(let i=0;i<a.length;i++){g[i*4]=Math.min(255,a[i]*70);g[i*4+1]=Math.min(255,b[i]*66);g[i*4+2]=Math.min(255,c[i]*70);g[i*4+3]=255;}gc.putImageData(gi,0,0);
-    const x=this.ctx;x.globalCompositeOperation='source-over';x.imageSmoothingEnabled=false;x.drawImage(low,0,0,W*k,H*k);x.globalCompositeOperation='lighter';x.imageSmoothingEnabled=true;x.globalAlpha=.34;x.drawImage(glow,0,0,(W/4)*1,(H/4)*1,0,0,W*k,H*k);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle=this.linhas;x.fillRect(0,0,W*k,H*k);}
+  // a tela tem o tamanho do desenho, e quem amplia é o próprio aparelho. as linhas finas ficam numa folha parada por cima, pintada uma vez só
+  mostra(){const {cv,W,H,w,h,L,px}=this;if(cv.width!==W||cv.height!==H||!this.ctx){cv.width=W;cv.height=H;this.ctx=cv.getContext('2d',{alpha:false});this.sai=this.ctx.createImageData(W,H);this.s32=new Uint32Array(this.sai.data.buffer);this.p32=new Uint32Array(px.buffer);this.lin=[0,1,2].map(()=>new Float32Array(w));this.folha();}if((this.nm=(this.nm||0)+1)%45===0)this.folha();
+    const [a,b,c]=L,[ra,rb,rc]=this.lin,{s32,p32}=this,lw=W/4;let p=0;for(let y=0;y<H;y++){const gy=Math.max(0,(y+.5)/4-.5),y0=gy|0,f=gy-y0,o0=y0*w,o1=Math.min(h-1,y0+1)*w;let mx=0;for(let i=0;i<w;i++){const A=a[o0+i]+(a[o1+i]-a[o0+i])*f,B=b[o0+i]+(b[o1+i]-b[o0+i])*f,C=c[o0+i]+(c[o1+i]-c[o0+i])*f;ra[i]=A>3.64?86.7:A*23.8;rb[i]=B>3.86?86.7:B*22.44;rc[i]=C>3.64?86.7:C*23.8;const m=ra[i]+rb[i]+rc[i];if(m>mx)mx=m;}
+      if(mx<1.2){s32.set(p32.subarray(p,p+W),p);p+=W;continue;}
+      for(let x=0;x<W;x++,p++){const gx=x<2?0:(x+.5)/4-.5,i=gx|0,t=gx-i,q=p*4;let r=px[q]+ra[i]+(ra[i+1]-ra[i])*t,g=px[q+1]+rb[i]+(rb[i+1]-rb[i])*t,v=px[q+2]+rc[i]+(rc[i+1]-rc[i])*t;s32[p]=0xff000000|(v>255?255:v)<<16|(g>255?255:g)<<8|(r>255?255:r);}}
+    void lw;this.ctx.putImageData(this.sai,0,0);}
+  // a folha das linhas: do tamanho da tela na mão, refeita só quando ela muda
+  folha(){const {cv,W,H}=this,cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||cw===this.fw&&ch===this.fh)return;this.fw=cw;this.fh=ch;let l=document.getElementById('linhas');if(!l){l=document.createElement('canvas');l.id='linhas';l.style.position='absolute';/* fora da fila, senão empurra a tela */cv.parentNode?.appendChild(l);}const d=Math.min(4,devicePixelRatio||1),pw=l.width=Math.round(cw*d),ph=l.height=Math.round(ch*d),e=pw/W,g=Math.max(1,Math.round(e/6));l.style.cssText=`position:absolute;left:${cv.offsetLeft}px;top:${cv.offsetTop}px;width:${cw}px;height:${ch}px;max-width:none;pointer-events:none`;if(e<2)return;const x=l.getContext('2d');x.fillStyle='rgba(6,3,10,.20)';for(let y=1;y<=H;y++)x.fillRect(0,Math.round(y*e)-g,pw,g);if(e>3){x.fillStyle='rgba(6,3,10,.07)';for(let i=1;i<=W;i++)x.fillRect(Math.round(i*e)-g,0,g,ph);}}
 }
 // direção (vetor) -> [coluna 0..4, espelhado]
 function lado(dx,dy){let k=Math.round(Math.atan2(dx,dy)/(Math.PI/4));return[Math.abs(k),k<0];}

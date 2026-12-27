@@ -59,3 +59,4 @@
 - Toda partida nova sai da horda 1. Sozinho, sair guarda a horda; cair no chão acaba a partida.
 - Mexeu em regra de luta: `node testes/robos/marca.js`, senão celular e servidor não se entendem.
 - O Duelo está desligado por `DUELO=0` em online.js.
+- A mistura de três símbolos está guardada (`TRES:0` em trios.js), a pedido dele: "temos que trabalhar melhor".

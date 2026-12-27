@@ -42,5 +42,6 @@ function terceiro(L,m,i,h,o,vai,cargas){const c=h.s3,e=especial(h.s,h.s2,c),k=CT
   if(e){// a magia própria sai uma vez só, e no lugar da mistura
     e.f(L,m,i,o,k*.55,dx,dy);return true;}
   const q=k/(cargas>1?[1,1,1.6,2.1,2.5][Math.min(4,cargas)]:1);if(c===2){depois(L,18,()=>{if(L.vivo(m))vai(.5);});return false;}TER[c][1](L,m,i,o,q,dx,dy);return false;}
-Object.assign(N,{TERCEIRO:TER,TRIOS:ESP,especial,terceiro,trioNome:(a,b,c)=>{const e=especial(a,b,c);return e?e.n:N.FUSOES[N.chaveFusao(a,b)].n;}});if(typeof module!=='undefined')module.exports={TER,ESP,especial,terceiro};
+// guardado por enquanto (Miguel, 27/12): ainda vai ser trabalhado melhor. TRES=1 liga de novo, no jogo e no quadro
+Object.assign(N,{TRES:0,TERCEIRO:TER,TRIOS:ESP,especial,terceiro,trioNome:(a,b,c)=>{const e=especial(a,b,c);return e?e.n:N.FUSOES[N.chaveFusao(a,b)].n;}});if(typeof module!=='undefined')module.exports={TER,ESP,especial,terceiro};
 })(typeof globalThis!=='undefined'?globalThis:this);
