@@ -2,7 +2,7 @@
 // Símbolos: 0 Chama 1 Jorro 2 Sopro 3 Pedra | 4 Roda 5 Redemoinho 6 Vendaval 7 Tremor | 8 Meteoro 9 Cura 10 Raio 11 Casca
 (function(raiz){
 'use strict';
-const N=raiz.Nucleo,{DX,DY,RAJ}=N,F=0,A=1,V=2,T=3,D={},chave=(a,b)=>a<b?a*16+b:b*16+a;
+const N=raiz.Nucleo,{q2,DX,DY,RAJ}=N,F=0,A=1,V=2,T=3,D={},chave=(a,b)=>a<b?a*16+b:b*16+a;
 // si: protege ou cura quem lança e não depende de mira, então sai assim que o desenho fecha
 const def=(a,b,n,x,f)=>{const c=f?String(f).split('=>').slice(1).join('=>'):'';D[chave(a,b)]={a,b,n,x,f,si:!!f&&[a,b].some(q=>q===9||q>=11&&q<15)&&!/\bd[xy]\b|\bo\b|m\.mira/.test(c)};};
 // o que cada mistura recebe: L luta, m quem lança, i índice, dx dy direção, k força pelo nível, o alvo {x,y}, r sorteio
@@ -13,7 +13,7 @@ const cai=(L,m,x,y,o={})=>L.quedas.push({x:Math.max(8,Math.min(L.W-9,x)),y:Math.
 const poca=(L,m,o)=>L.zonas.push({r:16,t:200,d:3,de:m,...o});
 const onda=(L,m,o)=>L.avisa({tipo:'onda',x:m.x,y:m.y,r:8,v:2.2,max:70,t:1,d:14,k:5,de:m,...o});
 const depois=(L,t,f)=>L.agenda.push({t,f});
-const perto=(L,m,q,n=99)=>L.m.filter(o=>o.time!==m.time&&L.vivo(o)&&!o.calmo&&(o.x-m.x)**2+(o.y-m.y)**2<q*q).sort((a,b)=>(a.x-m.x)**2+(a.y-m.y)**2-(b.x-m.x)**2-(b.y-m.y)**2).slice(0,n);
+const perto=(L,m,q,n=99)=>L.m.filter(o=>o.time!==m.time&&L.vivo(o)&&!o.calmo&&q2(o.x-m.x)+q2(o.y-m.y)<q*q).sort((a,b)=>q2(a.x-m.x)+q2(a.y-m.y)-q2(b.x-m.x)-q2(b.y-m.y)).slice(0,n);
 // força cresce junto com as duas magias; cura cresce mais devagar
 const sua=k=>1+(k-1)*.35;
 const cura=(L,m,v)=>{m.hp=Math.min(m.max,m.hp+m.max*v*(L.her(m)?1:.3));L.ev('cura',{i:L.m.indexOf(m),x:m.x,y:m.y,nv:3});};
@@ -51,7 +51,7 @@ def(3,9,'Raízes','Cura e segura no chão quem estiver perto',(L,m,i,dx,dy,k)=>{
 def(0,10,'Raio de sol','Uma linha de luz que atravessa todos',(L,m,i,dx,dy,k)=>L.feixe(m,dx,dy,{l:130,w:6,el:F,d:30*k,t:16}));
 def(1,10,'Corrente viva','Um jato de água que caça e dá choque em quem encostar',(L,m,i,dx,dy,k)=>tiro(L,m,m.mira,{el:A,t:1.8,dano:1.1*k,fura:9,segue:1,choque:1,l:70,v:3,nv:5}));
 def(2,10,'Relâmpago','Você vira raio e aparece do outro lado',(L,m,i,dx,dy,k)=>{const l=L.raio_(m.x,m.y,dx,dy,74)-6,x0=m.x,y0=m.y;for(const e of L.m)if(e.time!==m.time&&L.vivo(e)&&!e.calmo){const X=e.x-x0,Y=e.y-y0,a=X*dx+Y*dy;if(a>0&&a<l+8&&Math.abs(X*dy-Y*dx)<12){L.acerta(e,44*k,V,{de:m,marca:0,raio:1});if(!e.chefe)e.tonto=Math.max(e.tonto,30);}}let q=Math.max(0,l);while(q>0&&!L.livre(x0+dx*q,y0+dy*q,m))q-=2;q=Math.max(0,q);m.x=x0+dx*q;m.y=y0+dy*q;m.sx=m.x;m.sy=m.y;m.esq=4;m.edur=4;m.eel=V;m.ex=dx;m.ey=dy;L.ev('raio',{i,p:[[x0,y0],[m.x,m.y]],x:m.x,y:m.y,nv:4});});
-def(3,10,'Para-raios','Uma pedra que chama raios para perto dela',(L,m,i,dx,dy,k,o)=>{let x=m.x,y=m.y;for(const g of [.75,.62,.5,.38,.9]){x=m.x+(o.x-m.x)*g;y=m.y+(o.y-m.y)*g;const n=L.blocos.length;L.pedra(x,y,m,6);if(L.blocos.length>n||L.blocos.some(b=>(b.x-x)**2+(b.y-y)**2<4))break;}L.ev('raio',{i,p:[[x,y-60],[x,y]],x,y,nv:3});for(let q=0;q<7;q++)depois(L,14+q*22,()=>{const e=L.m.filter(e=>e.time!==m.time&&L.vivo(e)&&!e.calmo&&(e.x-x)**2+(e.y-y)**2<3000).sort(()=>L.rnd()-.5)[0];L.ev('raio',{i,p:e?[[x,y-14],[e.x,e.y]]:[[x,y-60],[x,y]],x:e?e.x:x,y:e?e.y:y,nv:2});if(e)L.acerta(e,22*k,V,{de:m,marca:0,raio:1});});});
+def(3,10,'Para-raios','Uma pedra que chama raios para perto dela',(L,m,i,dx,dy,k,o)=>{let x=m.x,y=m.y;for(const g of [.75,.62,.5,.38,.9]){x=m.x+(o.x-m.x)*g;y=m.y+(o.y-m.y)*g;const n=L.blocos.length;L.pedra(x,y,m,6);if(L.blocos.length>n||L.blocos.some(b=>q2(b.x-x)+q2(b.y-y)<4))break;}L.ev('raio',{i,p:[[x,y-60],[x,y]],x,y,nv:3});for(let q=0;q<7;q++)depois(L,14+q*22,()=>{const l=L.m.filter(e=>e.time!==m.time&&L.vivo(e)&&!e.calmo&&q2(e.x-x)+q2(e.y-y)<3000),e=l[(L.rnd()*l.length)|0];L.ev('raio',{i,p:e?[[x,y-14],[e.x,e.y]]:[[x,y-60],[x,y]],x:e?e.x:x,y:e?e.y:y,nv:2});if(e)L.acerta(e,22*k,V,{de:m,marca:0,raio:1});});});
 def(0,11,'Armadura de brasa','Quem encostar pega fogo',(L,m,i,dx,dy,k)=>{casca(L,m,4,{esp:1,el:F});L.aura(m,{el:F,r:13,t:420,d:1.8*k});});
 def(1,11,'Armadura de gelo','Quem bater congela',(L,m)=>casca(L,m,4,{esp:1,el:A}));
 def(2,11,'Lâminas em órbita','Cortes de vento giram com você',(L,m,i,dx,dy,k)=>L.orbita(m,{n:4,el:V,r:20,t:330,d:7*k}));
@@ -144,7 +144,7 @@ def(6,15,'Tapa do gigante','Varre todos para o lado',(L,m,i,dx,dy,k)=>{gol(L,m,{
 def(7,15,'Terremoto','Socos brotam pela sala inteira',(L,m,i,dx,dy,k,o)=>{const e=perto(L,m,160);for(let q=0;q<10;q++)depois(L,1+q*8,()=>{const a=e.length?e[q%e.length]:o;gol(L,m,{x:a.x+(L.rnd()-.5)*(q%2?30:4),y:a.y+(L.rnd()-.5)*(q%2?26:4)},{r:.9,d:14*k});});});
 def(8,15,'Mão do céu','Um punho em chamas desce do céu',(L,m,i,dx,dy,k,o)=>{L.ev('chama_meteoro',{i,x:o.x,y:o.y});cai(L,m,o.x,o.y,{t:34,r:1.5,d:.85*k});depois(L,34,()=>gol(L,m,o,{r:1.8,d:26*k,ceu:1,magma:1}));});
 def(9,15,'Mão estendida','Cura você e segura quem vier atrás',(L,m,i,dx,dy,k)=>{cura(L,m,.22*sua(k));perto(L,m,70,3).forEach(e=>gol(L,m,e,{r:.9,d:9*k,prende:110}));});
-def(10,15,'Martelo do trovão','O punho cai e o raio se espalha',(L,m,i,dx,dy,k,o)=>{gol(L,m,o,{r:1.3,d:20*k,t:12});depois(L,14,()=>{for(const e of L.m.filter(e=>e.time!==m.time&&L.vivo(e)&&!e.calmo&&(e.x-o.x)**2+(e.y-o.y)**2<3600)){L.ev('raio',{i,p:[[o.x,o.y-10],[e.x,e.y]],x:e.x,y:e.y,nv:4});L.acerta(e,14*k,V,{de:m,marca:0,raio:1});}});});
+def(10,15,'Martelo do trovão','O punho cai e o raio se espalha',(L,m,i,dx,dy,k,o)=>{gol(L,m,o,{r:1.3,d:20*k,t:12});depois(L,14,()=>{for(const e of L.m.filter(e=>e.time!==m.time&&L.vivo(e)&&!e.calmo&&q2(e.x-o.x)+q2(e.y-o.y)<3600)){L.ev('raio',{i,p:[[o.x,o.y-10],[e.x,e.y]],x:e.x,y:e.y,nv:4});L.acerta(e,14*k,V,{de:m,marca:0,raio:1});}});});
 def(11,15,'Braços de pedra','Quem chega perto leva soco sem você pedir',(L,m,i,dx,dy,k)=>{casca(L,m,2);m.bracos=420;m.brk=k;});
 def(12,15,'Contra-ataque','Cada golpe segurado responde com um soco',(L,m,i,dx,dy,k)=>esc(L,m,F,{rev:'punho',k,n:6}));
 def(13,15,'Concha','Mãos de pedra fecham você e abrem de uma vez',(L,m,i,dx,dy,k)=>{m.bolha=62;m.preso=62;anel(10,a=>L.pedra(m.x+DX[a]*15,m.y+DY[a]*13,m,2));depois(L,62,()=>{if(!L.vivo(m))return;onda(L,m,{el:T,d:24*k,k:10,v:3.2,max:60});for(let a=0;a<64;a+=16)L.punho(m,m.x+DX[a]*24,m.y+DY[a]*20,{r:1,d:14*k,lan:1});});});
