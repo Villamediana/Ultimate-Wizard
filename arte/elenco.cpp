@@ -56,7 +56,7 @@ int main(int ac,char**av){PIXT=true;
     for(int i=0;i<3;i++){Pose p;f k=i/2.f;p.shR=1.2f+.45f*k;p.elR=.3f-.25f*k;p.lean=.3f+.25f*k;p.hipL=-.6f;p.hipR=.75f;p.kneeR=.6f;p.shL=-.4f;p.elL=.6f;p.sway=-1.1f;P(p,b,dir(4)-.25f);}salva("irmao",v);
     // rosto do Arquimago olhando para cima, direto para nós
     v.clear();{QUAD=true;QR=rotY(-dir(0));Look g=a;g.staff=-1;g.gem=-1;g.headS=1.25f;g.olho=.62f;Pose p;p.headP=-.42f;p.outL=p.outR=.35f;Scene S;human(S,{0,0,0},dir(0),p,g);S.seal();Cam C{{0,1.70f,.12f},.80f,68,104,92};Opt O;O.pix=true;O.edge=.05f;OLHOS.clear();O.sil=.5f;O.edgeK=.6f;O.aoR=.05f;O.maxd=14;v.push_back(render(S,C,O));}salva("rosto",v);}
-  if(on("duelo")||on("capa")||on("roupas")||on("jato")){const bool SJ=q=="jato";
+  if(on("duelo")||on("capa")||on("roupas")||on("jato")||q=="criancas"){const bool SJ=q=="jato";
     Look m;m.brilho=brl;m.H=1.60f;m.headS=2.02f;m.skin=skin;m.top=m.sleeve=robe;m.trim=robeT;m.legs=robeD;m.shoe=shoe;m.bottom=2;m.belt=leather;m.fat=1.56f;m.cloak=robeD;m.mant=robe;m.tab=robeT;m.pouch=leather;
     Look a=m;a.hair=hbrown;a.hairT=1;Look b=m;b.hatT=1;b.hatM=robe;b.beard=hgrey;b.hair=hgrey;b.hairT=4;Look c=m;c.hatT=5;c.hatM=robe;c.hairT=0;c.eye=eyeG;c.skin=shade;c.mant=-1;c.brilho=-1;Look d=m;d.hatT=8;d.hatM=robe;d.hairT=0;d.beard=hgrey;d.eye=eyeG;d.skin=pale;d.mant=-1;d.brilho=-1;
     // quadros por direção: 0-3 parado, 4-11 andando, 12 arma, 13-15 conjura, 16 golpe, 17-19 cai, 20-22 esquiva
@@ -123,6 +123,16 @@ int main(int ac,char**av){PIXT=true;
           P(p);}}
       return v;};
     auto guarda=[&](const std::string&n,Look L,int e,int w,int h,bool anda){if(!SJ)salva("mago"+n,folha(L,e,25,w,h));if(SJ||q=="all")salva("jato"+n,folhaJ(L,e,25,w,h,anda));};
+    // quem joga no cooperativo: três meninos e três meninas, com o manto de cada elemento, e a roupa de praia de antes
+    if(q=="criancas"||q=="all"){struct C{int pele,cab,tipo;bool m;};C cs[6]={{skin,hbrown,1,false},{skin3,hblack,7,false},{skin2,hblack,8,false},{skin3,hblack,5,true},{skin2,hblack,2,true},{skin,hred,6,true}};
+      int cam[6]={mt(0x44a8d0,0x3490b8),mt(0xf4b840,0xe0a034),mt(0xf06c50,0xd85844),mt(0xf8d850,0xe8c040),mt(0xf484a4,0xe06c8c),mt(0x60c494,0x4cac7c)},cal[6]={mt(0xf08048,0xb05028),mt(0x3c6cb4,0x284878),mt(0x486458,0x304438),mt(0xe85c74,0xa83c50),mt(0xf4f0e0,0xc0b8a0),mt(0xf0e0b8,0xb8a47c)};
+      for(int i=0;i<6;i++){Look k=m;k.H=1.50f;k.headS=2.10f;k.skin=cs[i].pele;k.hair=cs[i].cab;k.hairT=cs[i].tipo;k.fat=cs[i].m?1.46f:1.52f;for(int e=0;e<4;e++){Look v=veste(k,e);std::string n=std::to_string(8+i)+"_"+std::to_string(e);salva("mago"+n,folha(v,e,25,66,64));salva("jato"+n,folhaJ(v,e,25,66,64,false));}
+        Look p=boy;p.H=1.32f;p.headS=1.92f;p.fat=1.20f;p.skin=cs[i].pele;p.hair=cs[i].cab;p.hairT=cs[i].tipo;p.top=cam[i];p.sleeve=cs[i].pele;p.legs=cal[i];p.canela=cs[i].pele;p.shoe=cs[i].pele;p.belt=0;p.trim=0;p.pouch=-1;if(cs[i].m){p.bottom=1;p.legs=cam[i];p.barra=.54f;p.trim=cal[i];}
+        std::vector<Img> v;for(int d=0;d<5;d++){anda(p,d,.60f,27,42,48,v);for(int z=0;z<2;z++){Pose o;o.outL=o.outR=.22f;o.elL=o.elR=.35f;o.lift=-.008f*z;o.hipL=.05f;o.hipR=-.05f;o.headY=z?.18f:0;v.push_back(boneco(olha(o),p,dir(d),27,42,48));}}
+        for(int z=0;z<4;z++){Pose o;f u=z/3.f;o.lean=.25f+.45f*u;o.hipL=.6f+.9f*u;o.kneeL=.7f+.9f*u;o.hipR=.5f+.8f*u;o.kneeR=.7f+.9f*u;o.shL=.4f+.4f*u;o.shR=.6f+.5f*u;o.elL=.5f;o.elR=.2f;o.headP=.25f*u;v.push_back(boneco(olha(o,.1f),p,dir(4),27,42,48));}
+        for(int z=0;z<2;z++){Pose o;o.shL=o.shR=1.15f+.05f*z;o.elL=o.elR=.75f;o.outL=o.outR=.06f;o.headP=.12f;v.push_back(boneco(olha(o,.05f),p,dir(0),27,42,48));}
+        salva("praia"+std::to_string(i),v);}
+      if(q!="all")return 0;}
     int j=0;for(Look*L:{&a,&b,&c,&d}){for(int e=0;e<4;e++)guarda(std::to_string(j)+"_"+std::to_string(e),veste(*L,e),e,66,64,j==0);j++;}
     // Bianca (chapéu e cabelo comprido) e Ysolda (lenço)
     Look bi=m;bi.hatT=1;bi.hatM=robe;bi.hair=hblond;bi.hairT=2;Look ys=m;ys.hatT=4;ys.hatM=linen;ys.hair=hred;ys.hairT=2;
