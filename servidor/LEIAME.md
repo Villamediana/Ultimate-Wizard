@@ -1,6 +1,8 @@
 # Servidor do Ultimate Wizard
 
-Junta as pessoas nas salas do Infinito e nos duelos, e guarda o ranking. O jogo funciona sem ele: a história e o Infinito sozinho não precisam de internet.
+Junta as pessoas nas salas do Cooperativo e guarda o ranking. O jogo funciona sem ele: a história e o Cooperativo sozinho não precisam de internet.
+
+Ele também já sabe fazer duelos, que ainda não aparecem no jogo.
 
 Ele usa os arquivos da pasta `jogo/` para conferir as lutas. Por isso precisa do repositório inteiro, e não só desta pasta.
 

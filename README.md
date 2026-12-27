@@ -45,14 +45,9 @@ Alguns têm duas fases, e o elemento faz diferença: o mesmo do chefe dá vida p
 
 <img src="vitrine/chefe.webp" width="100%" alt="Luta contra o Colosso da Forja">
 
-## Infinito e Duelo
+## Três desenhos
 
-Fora da história você cria o seu próprio mago, escolhe a roupa e o elemento, e ele cresce com você.
-
-- **Infinito:** hordas que não acabam, sozinho ou com até três amigos. A cada chefe vencido você escolhe um poder que fica até o fim da partida.
-- **Duelo:** um contra um, melhor de três. Quem ganha sobe um ponto no ranking e quem perde desce um. Se não tiver ninguém na fila, vem um robô.
-
-Para jogar com outras pessoas precisa de internet.
+Depois de misturar dois símbolos, dá para desenhar mais um. O terceiro muda o que a mistura faz: puxa os inimigos antes, chama um raio, cura você. Alguns trios têm magia própria.
 
 ## História
 
@@ -61,6 +56,17 @@ Nico tem doze anos e mora com a Dona Berta, a padeira da vila. Fugindo dos guard
 No caminho tem gente para conhecer, bibliotecas escondidas e algumas escolhas que mudam o final.
 
 <img src="vitrine/lugares.webp" width="100%" alt="Campos de outono, bosque azul, lago gelado, cisterna, biblioteca e ilhas no céu">
+
+## Cooperativo
+
+Abre para quem termina a história. É outra criança, em outro lugar e outro ano, que acha uma pedra dessas na praia.
+
+- Você joga sozinho ou com até três amigos, contra hordas que não acabam.
+- A cada cinco hordas vem um chefe. Quem vence escolhe um poder, que vale até o fim da partida.
+- O personagem é seu e sobe de nível. A dificuldade acompanha a média do grupo.
+- As magias dos amigos se encontram: dois jatos no mesmo rumo vão mais longe, fogo com água vira vapor, e a cura chega em quem está perto.
+
+Para jogar com amigos precisa de internet.
 
 <br>
 
@@ -82,7 +88,7 @@ O jogo é JavaScript puro, sem biblioteca nenhuma. Para abrir no navegador: `npx
 | Pasta | O que tem |
 |---|---|
 | `jogo/` | o jogo inteiro |
-| `servidor/` | as salas, os duelos e o ranking. Como instalar está em `servidor/LEIAME.md` |
+| `servidor/` | as salas e o ranking do cooperativo. Como instalar está em `servidor/LEIAME.md` |
 | `android/` | o app, que leva o `jogo/` dentro |
 | `arte/` | os programas em C++ e Python que desenham personagens, bichos e cenários |
 | `testes/` | `node --test testes/*.test.js` |

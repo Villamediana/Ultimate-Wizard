@@ -51,3 +51,11 @@
 10. **Chefe dura no mínimo 3 minutos** (nos dois modos). Hoje duram segundos: muito mais vida, golpe acertado para a luta longa.
 11. **Quadro de feitiços editável no Cooperativo:** espaço limitado, a pessoa põe o que quer lembrar (símbolo, mistura de dois ou de três). Continua podendo fazer qualquer uma; o quadro é só lembrete.
 12. **Mistura de três símbolos.** As duas primeiras fazem a mistura; a terceira muda o que ela faz. Alguns trios têm magia própria.
+
+## Como ficou
+- `jogo/praia.js` a chegada (praia, mãos, Nico, nome, manto, poder) · `jogo/maos.js` a luz presa nas mãos, usada também no prólogo do Nico · `jogo/juntos.js` magia entre amigos · `jogo/trios.js` terceiro desenho e os doze trios · `jogo/marcas.js` cipó, blindagem, gêmeos na tela.
+- `CHEFE` em progresso.js: vida e golpe de cada chefe da história, acertados por `testes/robos/chefes.js <sala> 8 3.4 4 acerta 4` para passar de 3 minutos. No cooperativo, `VIDAC` e `FORCAC` em infinito.js, medidos por `testes/robos/infinito.js chefes <nível> <grupo> <lutas>`.
+- Dificuldade do grupo: `nivelG` (média puxada para o maior) e `parte` em infinito.js. Quem está abaixo ganha vida e dano até a metade do caminho.
+- Toda partida nova sai da horda 1. Sozinho, sair guarda a horda; cair no chão acaba a partida.
+- Mexeu em regra de luta: `node testes/robos/marca.js`, senão celular e servidor não se entendem.
+- O Duelo está desligado por `DUELO=0` em online.js.
