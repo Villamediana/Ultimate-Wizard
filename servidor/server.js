@@ -68,7 +68,8 @@ function folha(j,m){const s=j.sala;if(!s||s.st!=='joga'||s.modo!=='infinito'||m.
 function confereFolhas(s){if(s.st!=='joga'||s.modo!=='infinito')return;const k=Object.keys(s.folhas);if(!k.length)return;const falta=s.jog.some((j,i)=>!s.folhas[i]&&!s.fora[i]&&j.ws);if(falta&&!s.vence)return;clearTimeout(s.prazo);s.prazo=null;s.vence=0;
   const v={};for(const i of k)(v[s.folhas[i].soma]=v[s.folhas[i].soma]||[]).push(+i);const l=Object.values(v).sort((a,b)=>b.length-a.length||a[0]-b[0])[0],f=s.folhas[l[0]];if(Object.keys(v).length>1)log('DIFERENÇA na sala',s.codigo,'trecho',s.trecho,JSON.stringify(Object.keys(v)));
   const h=s.ini.horda;for(const [i,j] of s.jog.entries())if(!s.fora[i]){const n=f.fim?h-1:h;if(n>(j.horda|0)){j.horda=n;q.horda.run(n,agora(),j.id);}}
-  if(f.fim){todos(s,{t:'fimSala',horda:h});for(const j of s.jog)if(j.sala===s)j.sala=null;s.st='fim';S.delete(s.codigo);return;}
+  // acabou para todos: a partida não volta, mas a sala continua aberta para começarem outra
+  if(f.fim){todos(s,{t:'fimSala',horda:h});for(const [i,j] of s.jog.entries())if(j.sala===s&&(s.fora[i]||!j.ws))j.sala=null;s.jog=s.jog.filter(j=>j.sala===s);if(!s.jog.length){s.st='fim';S.delete(s.codigo);return;}s.st='espera';s.fita=[];s.pausas=null;if(!s.jog.some(j=>j.id===s.dono))s.dono=s.jog[0].id;return todos(s,vista(s));}
   const nova=f.folha;if(!nova||nova.horda!==h+1||!Array.isArray(nova.jog)||nova.jog.length!==s.jog.length)return fecha(s);nova.semente=s.ini.semente;nova.jog.forEach((g,i)=>{g.id=s.jog[i].id;g.ficha=s.jog[i].ficha;});partida(s,nova);}
 
 // ---------- duelo ----------
@@ -80,7 +81,8 @@ function casa(){const t=agora();for(let i=0;i<FILA.length;i++){const a=FILA[i];i
     if(b){tiraFila(a);tiraFila(b);i=-1;a.ultimo=b.id;b.ultimo=a.id;const s={codigo:'d'+rid(6),modo:'duelo',st:'joga',jog:[a,b],fora:[0,0],fitas:[],res:{}};S.set(s.codigo,s);a.sala=b.sala=s;log('duelo',a.nome,'x',b.nome);partida(s,Duelos.comeca(seme(),[{id:a.id,ficha:a.ficha},{id:b.id,ficha:b.ficha}]));continue;}
     if(t-a.fila>ESPERA_ROBO){tiraFila(a);i--;const sem=seme(),r=Duelos.roboDe(sem,a.ficha.nivel,a.pontos),ini=Duelos.comeca(sem,[{id:a.id,ficha:a.ficha},r]);a.bilhete={ini,t};manda(a,{t:'robo',ini});log('duelo',a.nome,'x robô',r.bot.n);}}}
 setInterval(casa,500);
-function pontua(j,d,extra={}){const antes=j.pontos;j.pontos=Math.max(0,j.pontos+d);q.pontos.run(j.pontos,j.pontos,d>0?1:0,d<0?1:0,agora(),j.id);manda(j,{t:'dueloFim',delta:j.pontos-antes,ganhou:d>0?1:0,pontos:j.pontos,pos:posicao(j),...extra});}
+function soma1(j,d){const antes=j.pontos;j.pontos=Math.max(0,j.pontos+d);q.pontos.run(j.pontos,j.pontos,d>0?1:0,d<0?1:0,agora(),j.id);return j.pontos-antes;}
+function pontua(j,d,extra={},delta=soma1(j,d)){manda(j,{t:'dueloFim',delta,ganhou:d>0?1:0,pontos:j.pontos,pos:posicao(j),...extra});}
 const posicao=j=>q.pos.get(j.pontos).n+1;
 // fim de rodada ou de duelo entre duas pessoas
 function rodada(j,m){const s=j.sala;if(!s||s.modo!=='duelo'||m.trecho!==s.trecho||typeof m.soma!=='string')return;s.res[s.jog.indexOf(j)]={soma:m.soma.slice(0,80),fim:m.fim?1:0,ini:m.ini,venc:m.venc};if(!s.prazo)s.prazo=setTimeout(()=>{s.prazo=null;s.vence=1;fechaRodada(s);},7000);fechaRodada(s);}
@@ -88,7 +90,7 @@ function fechaRodada(s){if(s.st!=='joga'||s.confere)return;const a=s.res[0],b=s.
   if(a&&b&&a.soma!==b.soma||!(a&&b)){log('duelo',s.codigo,'vai para conferência');s.confere=1;return confere({...s.ini0||s.ini},s.fitas,r=>{if(r.ok&&r.venc>=0)dueloFecha(s,r.venc,r.placar);else if(r.meio)segue(s,r.ini);else dueloFecha(s,-1,[0,0]);});}
   if(u.fim)dueloFecha(s,u.venc===0||u.venc===1?u.venc:-1,u.ini&&u.ini.placar);else segue(s,u.ini);}
 function segue(s,ini){s.confere=0;if(!s.ini0)s.ini0=s.ini;const p=ini&&Array.isArray(ini.placar)?ini.placar.map(x=>Math.max(0,Math.min(2,x|0))):[0,0];s.res={};partida(s,{semente:s.ini0.semente,rodada:s.ini.rodada+1,placar:p,jog:s.ini0.jog});}
-function dueloFecha(s,venc,placar){if(s.st==='fim')return;s.st='fim';clearTimeout(s.prazo);S.delete(s.codigo);s.jog.forEach((j,i)=>{if(j.sala===s)j.sala=null;if(venc<0)manda(j,{t:'dueloFim',delta:0,ganhou:0,empate:1,pontos:j.pontos,pos:posicao(j)});else pontua(j,i===venc?1:-1);});q.duelo.run(s.codigo,s.jog[0].id,s.jog[1].id,venc,JSON.stringify(placar||[]),0,agora());}
+function dueloFecha(s,venc,placar){if(s.st==='fim')return;s.st='fim';clearTimeout(s.prazo);S.delete(s.codigo);const df=s.jog.map((j,i)=>{if(j.sala===s)j.sala=null;return venc<0?0:soma1(j,i===venc?1:-1);});s.jog.forEach((j,i)=>{if(venc<0)manda(j,{t:'dueloFim',delta:0,ganhou:0,empate:1,pontos:j.pontos,pos:posicao(j)});else pontua(j,i===venc?1:-1,{},df[i]);});q.duelo.run(s.codigo,s.jog[0].id,s.jog[1].id,venc,JSON.stringify(placar||[]),0,agora());}
 function dueloAbandona(s,k){if(s.st==='joga'&&k>=0)dueloFecha(s,1-k,['W.O.']);}
 // duelo com robô: o celular joga sozinho e manda a fita; o servidor refaz e confere
 function roboFim(j,m){const b=j.bilhete;if(!b)return;const f=Array.isArray(m.fitas)?m.fitas.slice(0,7).map(x=>String(x).slice(0,60000)):[];j.bilhete=null;confere(b.ini,f,r=>{if(!r.ok)log('fita de robô recusada',j.nome,r.motivo);const g=r.ok&&r.venc===0;if(r.ok&&r.venc<0)return manda(j,{t:'dueloFim',delta:0,empate:1,pontos:j.pontos,pos:posicao(j)});pontua(j,g?1:-1,{robo:1});q.duelo.run('r'+rid(8),j.id,'robo',g?0:1,JSON.stringify(r.placar||[]),1,agora());});}

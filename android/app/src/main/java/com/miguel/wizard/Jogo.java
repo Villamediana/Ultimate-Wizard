@@ -31,9 +31,10 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.util.Collections;
 
-/** Casca do jogo: abre a página que vem dentro do próprio app, em tela cheia. Da rede, só a pergunta por versão nova. */
+/** Casca do jogo: abre a página que vem dentro do próprio app, em tela cheia. Da rede, a pergunta por versão nova e, no modo online, o servidor de partidas. */
 public class Jogo extends Activity {
     private static final String CASA = "https://jogo.local/";
+    private static final String ONDE = "https://raw.githubusercontent.com/Villamediana/Ultimate-Wizard/main/online.json";
     private WebView tela;
     private int recorte;
     private Updates novas;
@@ -85,6 +86,7 @@ public class Jogo extends Activity {
         tela.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 String u = r.getUrl().toString();
+                if (u.startsWith(ONDE)) return null; // só o endereço do servidor online; a conversa com ele é por WebSocket
                 if (!u.startsWith(CASA)) return new WebResourceResponse("text/plain", "utf-8", 403, "Bloqueado", Collections.emptyMap(), null);
                 String nome = r.getUrl().getPath();
                 nome = nome == null || nome.length() < 2 ? "index.html" : nome.substring(1);
