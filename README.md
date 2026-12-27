@@ -35,7 +35,7 @@ São 16, quatro de cada elemento. Cada uma tem cinco níveis e muda de forma qua
 
 ## Misturas
 
-Cada par de símbolos dá uma magia diferente. São 120, e você vai descobrindo enquanto joga.
+Cada par de símbolos dá uma magia diferente. São 120, e você vai descobrindo enquanto joga. Cada uma tem três formas, que você libera com os pontos que ganha.
 
 <img src="vitrine/misturas.webp" width="100%" alt="Fênix, Era do gelo, Fim do mundo, Tormenta, Inferno e Aurora">
 
