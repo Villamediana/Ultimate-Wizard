@@ -31,7 +31,8 @@ cert=$("$FERR/apksigner" verify --print-certs "$apk" | awk '/certificate SHA-256
 [[ $cert == "$CERT" ]] || morre "APK com outra chave: o Android recusaria a troca"
 
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-python3 - "$apk" "$nome" "$REPO" "$1" >"$tmp/versao.json" <<'PY'
+cp "$apk" "$tmp/UltimateWizard.apk"      # nome fixo: o botão de baixar do README aponta sempre para a última
+python3 - "$tmp/UltimateWizard.apk" "$nome" "$REPO" "$1" >"$tmp/versao.json" <<'PY'
 import hashlib, json, os, sys
 apk, nome, repo, notas = sys.argv[1:]
 arq = os.path.basename(apk)
@@ -39,11 +40,11 @@ json.dump({"tag_name": "v" + nome, "body": notas, "assets": [{"name": arq, "size
 PY
 git -c credential.helper= -c credential.helper="!$GH auth git-credential" push -q origin HEAD:main || morre "o código não subiu"
 # rascunho primeiro: a versão só aparece para os celulares com os dois arquivos já no lugar
-"$GH" release create "v$nome" "$apk" "$tmp/versao.json" -R "$REPO" --target "$(git rev-parse HEAD)" --draft --title "Ultimate Wizard $nome" --notes "$1" >/dev/null
+"$GH" release create "v$nome" "$tmp/UltimateWizard.apk" "$tmp/versao.json" -R "$REPO" --target "$(git rev-parse HEAD)" --draft --title "Ultimate Wizard $nome" --notes "$1" >/dev/null
 "$GH" release edit "v$nome" -R "$REPO" --draft=false --latest >/dev/null
 for _ in 1 2 3 4 5 6; do
   curl -fsSL "https://github.com/$REPO/releases/latest/download/versao.json" -o "$tmp/lido.json" 2>/dev/null && cmp -s "$tmp/versao.json" "$tmp/lido.json" \
-    && curl -fsSL "https://github.com/$REPO/releases/download/v$nome/$(basename "$apk")" -o "$tmp/lido.apk" && cmp -s "$apk" "$tmp/lido.apk" && { echo "lanca: publicada v$nome"; exit 0; }
+    && curl -fsSL "https://github.com/$REPO/releases/latest/download/UltimateWizard.apk" -o "$tmp/lido.apk" && cmp -s "$apk" "$tmp/lido.apk" && { echo "lanca: publicada v$nome"; exit 0; }
   sleep 5
 done
 morre "subiu, mas o que os celulares leem ainda não é a v$nome"
