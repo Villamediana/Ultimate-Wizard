@@ -4,8 +4,8 @@
 #   android/lanca.sh $'- Novidade um\n- Novidade dois'
 #
 # Antes: subir versionCode e versionName em app/build.gradle.kts e commitar.
-# O que faz: confere git e versão → testes → compila assinado → confere pacote, versão e chave → sobe APK e versao.json
-# para o repositório público (só os APKs moram lá, o código não) → confere o que os celulares vão ler.
+# O que faz: confere git e versão → testes → compila assinado → confere pacote, versão e chave → envia o código →
+# publica o APK e o versao.json na release → confere o que os celulares vão ler. O repositório é público.
 set -euo pipefail
 cd "$(dirname "$0")"
 REPO=Villamediana/Ultimate-Wizard PACOTE=com.miguel.wizard
@@ -18,7 +18,7 @@ nome=$(sed -nE 's/^ *versionName = "([^"]+)".*/\1/p' app/build.gradle.kts); cod=
 [[ $nome =~ ^[0-9]+(\.[0-9]+)+$ && -n $cod ]] || morre "versão não lida de app/build.gradle.kts"
 apk="$(cd .. && pwd)/dist/UltimateWizard-$nome.apk"
 
-[[ -z $(git status --porcelain -- . ../jogo ../testes) ]] || morre "há mudanças sem commit"
+[[ -z $(git status --porcelain) ]] || morre "há mudanças sem commit"
 ultima=$("$GH" release list -R "$REPO" --exclude-drafts -L 1 --json tagName -q '.[0].tagName // "v0"') || morre "repositório $REPO não respondeu"
 [[ $(printf '%s\n' "${ultima#v}" "$nome" | sort -V | tail -1) == "$nome" && ${ultima#v} != "$nome" ]] || morre "$nome não é maior que a última ($ultima)"
 
@@ -37,8 +37,9 @@ apk, nome, repo, notas = sys.argv[1:]
 arq = os.path.basename(apk)
 json.dump({"tag_name": "v" + nome, "body": notas, "assets": [{"name": arq, "size": os.path.getsize(apk), "digest": "sha256:" + hashlib.sha256(open(apk, "rb").read()).hexdigest(), "browser_download_url": f"https://github.com/{repo}/releases/download/v{nome}/{arq}"}]}, sys.stdout, ensure_ascii=False)
 PY
+git -c credential.helper= -c credential.helper="!$GH auth git-credential" push -q origin HEAD:main || morre "o código não subiu"
 # rascunho primeiro: a versão só aparece para os celulares com os dois arquivos já no lugar
-"$GH" release create "v$nome" "$apk" "$tmp/versao.json" -R "$REPO" --draft --title "Ultimate Wizard $nome" --notes "$1" >/dev/null
+"$GH" release create "v$nome" "$apk" "$tmp/versao.json" -R "$REPO" --target "$(git rev-parse HEAD)" --draft --title "Ultimate Wizard $nome" --notes "$1" >/dev/null
 "$GH" release edit "v$nome" -R "$REPO" --draft=false --latest >/dev/null
 for _ in 1 2 3 4 5 6; do
   curl -fsSL "https://github.com/$REPO/releases/latest/download/versao.json" -o "$tmp/lido.json" 2>/dev/null && cmp -s "$tmp/versao.json" "$tmp/lido.json" \
