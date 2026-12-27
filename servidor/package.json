@@ -1,0 +1,10 @@
+{
+  "name": "ultimate-wizard-servidor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Salas, duelos e ranking do Ultimate Wizard",
+  "main": "server.js",
+  "engines": { "node": ">=22.5" },
+  "scripts": { "start": "node server.js", "test": "node --test teste.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}

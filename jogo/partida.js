@@ -6,7 +6,7 @@ const N=window.Nucleo,MG=window.Mago,I=window.Infinitos,D=window.Duelos,G=window
 const DEF={semmapa:1,semolhar:1};
 class Partida{
   // modo 'infinito' ou 'duelo'; ini = folha de começo; eu = qual dos jogadores sou; rede = ligação com os outros, ou nada quando é só aqui
-  constructor(app,modo,ini,eu=0,rede=null){this.app=app;this.P=app.P;this.U=app.U;this.C=app.C;this.dono=app.s;this.online=1;this.modo=modo;this.rede=rede;this.k=eu;this.V=new window.Vista(app.P,app.U);this.risco=new window.Traco(app.U);this.def=DEF;this.conv=this.perto=this.licao=this.tr=null;this.pecas=[];this.gente=[];this.fogao=0;this.morto=0;this.lutando=1;this.nome=modo;this.ganho=0;this.quadro=0;this.pend=[];this.aviso=0;this.abre(ini);}
+  constructor(app,modo,ini,eu=0,rede=null){this.app=app;this.P=app.P;this.U=app.U;this.C=app.C;this.dono=app.s;this.online=1;this.modo=modo;this.rede=rede;this.k=eu;this.V=new window.Vista(app.P,app.U);this.risco=new window.Traco(app.U);this.def=DEF;this.conv=this.perto=this.licao=this.tr=null;this.pecas=[];this.gente=[];this.fogao=0;this.morto=0;this.lutando=1;this.nome=modo;this.ganho=0;this.quadro=0;this.pend=[];this.aviso=0;this.antes_=app.s.melhor||0;this.abre(ini);}
   get s(){return this.app.s;}
   get eu(){return this.S.jog[this.k];}
   get L(){return this.S.L;}
@@ -15,9 +15,9 @@ class Partida{
     this.el=this.eu.el;this.tH=0;this.escolhi=null;this.oferta=null;this.pend=[];this.pv=null;this.chefe=null;this.C.fim=[];void antes;this.app.som?.cena('luta');if(!inf&&!antes)this.versus=70;}
   // ---------- um instante ----------
   passo(fundo){this.V.t+=1/30;this.tH++;this.risco.passo();if(this.acabou)return;let e=fundo||this.eu.hp<=0||this.S.fase==='conta'?N.nada():this.comandos();if(fundo||this.eu.hp<=0){e.mira=this.eu.mira;this.C.fim=[];this.C.esq=0;}if(this.S.fase==='conta'){this.C.fim=[];this.C.esq=0;}if(this.escolhi!=null&&this.S.fase==='escolha'&&!this.mandei){e=N.nada();e.mira=this.eu.mira;e.des=24+this.escolhi;this.mandei=1;}
-    if(!this.rede){this.anda([...Array(this.S.jog.length)].map((_,i)=>i===this.k?e:null));return;}
+    if(!this.rede){const b=N.grava(e);/* luta com robô vai gravada para o servidor refazer */if(this.fita_)this.fita_.push(b[0],b[1],b[2],0,0,0);e=N.le(b);this.anda([...Array(this.S.jog.length)].map((_,i)=>i===this.k?e:null));return;}
     // pela rede: o meu comando vai para o servidor e só vale quando volta, na mesma fita de todo mundo
-    this.rede.comando(e);this.pend.push(e);if(this.pend.length>40)this.pend.shift();const f=this.rede.fita,n=f.length>14?4:f.length>6?2:f.length>2&&this.quadro%4===0?2:1;for(let i=0;i<n&&f.length;i++){const q=f.shift();this.pend.shift();this.anda(q);if(this.S.fase==='pronto'||this.S.fase==='fim')break;}this.quadro++;}
+    this.rede.comando(e);this.pend.push(e);if(this.pend.length>40)this.pend.shift();const f=this.rede.fita,atras=f.length>45,n=atras?400:f.length>14?4:f.length>6?2:f.length>2&&this.quadro%4===0?2:1,t0=atras?performance.now():0;/* muito atrás (voltou da queda): corre o que der sem travar a tela */for(let i=0;i<n&&f.length;i++){if(atras&&performance.now()-t0>26)break;const q=f.shift();this.pend.shift();this.anda(q);if(this.S.fase==='pronto'||this.S.fase==='fim')break;}this.quadro++;}
   anda(cmds){const S=this.S,fase=S.fase,ev=S.passo(cmds),m=this.eu,som=this.app.som;this.V.conta(S.L,ev,m,som,ms=>this.app.vibra(ms));if(this.V.pausa>0)this.V.pausa=0;som?.fluido(S.L);for(const v of ev)this.evento(v);this.el=m.el;if(m.anda&&m.esq<=0&&(m.vx*m.vx+m.vy*m.vy)>.15&&(this.pt_=(this.pt_||0)+1)%9===0)som?.pisa(this.M.tema===7?2:this.M.tema>4?1:0);
     if(S.boss&&!this.chefe)this.chefe={m:S.boss,nome:S.nome,barra:[0,1]};if(S.fase!==fase)this.muda(fase,S.fase);}
   evento(v){const s=this.s,eu=this.L.m.indexOf(this.eu);if(v.t==='mistura'&&v.i===eu&&!s.fus[v.k]){s.fus[v.k]=1;const F=N.FUSOES[v.k];this.nova={n:F.n,a:F.a,b:F.b,t:110};this.app.som?.toca('nivel');this.app.salva();}

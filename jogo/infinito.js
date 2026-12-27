@@ -64,6 +64,8 @@ class Infinito{
   proxima(fichas={}){const h=this.h+1,nova=secaoDe(h)!==this.sec;return{semente:this.ini.semente,horda:h,jog:this.ini.jog.map((j,i)=>{const m=this.jog[i],bon={...j.bon};if(this.ofertas&&this.escolhas[i]!=null){const b=this.ofertas[i][this.escolhas[i]];if(b)bon[b]=(bon[b]||0)+1;}const dura={};for(const q of DURA)if(m[q]&&q!=='furias')dura[q]=copia(m[q]);if(dura.esc)dura.esc.cdr=0;return{id:j.id,ficha:fichas[j.id]||j.ficha,bon,est:{x:Math.round(m.x*100)/100,y:Math.round(m.y*100)/100,novo:nova?1:0,hp:Math.max(.05,Math.min(1,m.hp/m.max)),fol:Math.max(0,Math.min(1,m.fol/m.mfol)),mira:m.mira,el:m.el,dura,reserva:nova?(bon.chama||0):m.reserva}};})};}
   soma(){return this.L.soma()+':'+this.fase+':'+this.t;}
 }
-const comeca=(semente,jog,horda=1)=>({semente:semente|0,horda,jog:jog.map(j=>({id:j.id,ficha:j.ficha,bon:j.bon||{},est:null}))});
-const api={HORDAS,RESPIRO,ESCOLHA,Infinito,comeca,secaoDe,ehChefe,nivelIn,chefeDe,NOMEG};if(typeof module!=='undefined')module.exports=api;Object.assign(raiz,{Infinitos:api});
+// quem já foi longe pode sair de mais adiante: o atalho dá uma bênção sorteada por seção pulada
+const atalho=melhor=>Math.max(1,Math.floor((melhor||0)*.6/HORDAS)*HORDAS+1);
+const comeca=(semente,jog,horda=1)=>({semente:semente|0,horda,jog:jog.map((j,i)=>{const bon={...(j.bon||{})};for(let s=1;s<secaoDe(horda);s++){const b=MG.oferta((semente^(s*7717)^(i*65599))|0,j.ficha,bon,s)[0];if(b)bon[b]=(bon[b]||0)+1;}return{id:j.id,ficha:j.ficha,bon,est:null};})});
+const api={HORDAS,RESPIRO,ESCOLHA,Infinito,comeca,atalho,secaoDe,ehChefe,nivelIn,chefeDe,NOMEG};if(typeof module!=='undefined')module.exports=api;Object.assign(raiz,{Infinitos:api});
 })(typeof globalThis!=='undefined'?globalThis:this);
