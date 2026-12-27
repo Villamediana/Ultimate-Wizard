@@ -23,14 +23,16 @@
 - [x] Motor igual nos dois lados (duelo) e em qualquer aparelho (sen, cosn, atg, q2 em nucleo.js)
 - [x] Infinito: jogo/infinito.js + jogo/mago.js (personagem, bênçãos) + jogo/campo.js. Mede com testes/robos/infinito.js
 - [x] Duelo e robôs: jogo/duelo.js. Mede com testes/robos/duelo.js
-- [ ] Telas: criar personagem, Infinito, grupo, Duelo, ranking
-- [ ] Rede e servidor
+- [x] Telas: criar personagem, Infinito, grupo, Duelo, ranking (jogo/online.js)
+- [x] Rede e servidor (jogo/rede.js, servidor/, testes em servidor/teste.js)
 - [ ] Rodada de bugs, 0.11.0, texto para o outro assistente
 
 ## Como a rede vai funcionar (servidor/)
 - WebSocket em `/ws`, `GET /health`. Node 22+, só `ws` e o SQLite do Node, como no Mar Aberto. Porta 4970.
-- JSON para conversa; binário para a fita. `c` (celular → servidor): [1, quadro u32, n, 3 bytes por quadro]. `f` (servidor → todos): [2, quadro inicial u32, nº quadros, nº jogadores, 3 bytes por jogador por quadro].
+- JSON para conversa; binário para a fita. Celular → servidor: [1, 3 bytes]. Servidor → todos: [2, trecho u16, quadro u32, nº quadros, nº jogadores, 3 bytes por jogador por quadro]. Trecho = uma horda ou uma rodada.
 - O servidor anda a 30 quadros por segundo e manda a cada 2 quadros. Comando que não chegou a tempo vira o último movimento sem disparo.
-- Infinito: no fim de cada horda cada celular manda a soma e a folha da horda seguinte; vale a da maioria (empate: a do mais antigo na sala). O servidor junta as fichas novas e manda `horda` com a folha.
+- Infinito: no fim de cada horda cada celular manda a soma e a folha da horda seguinte; vale a da maioria (empate: a do mais antigo na sala). O servidor junta as fichas novas e manda `partida` com a folha. Se só um celular conta que venceu, o servidor refaz a horda antes de valer recorde.
+- Recorde sozinho: o celular guarda a folha e a fita da horda e manda `solo`; o servidor refaz e confere.
+- O personagem mora no aparelho. O servidor só confere se os pontos gastos cabem no nível, então um nível inventado passaria.
 - Duelo: cada um manda o resultado com a soma. Iguais = vale. Diferentes, ou luta contra robô = o servidor refaz pela fita, em fila, num processo separado.
 - `online.json` na raiz do repositório: `{"url":"wss://…/ws"}`.

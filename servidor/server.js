@@ -7,9 +7,9 @@ const http=require('http'),crypto=require('crypto'),path=require('path'),fs=requ
 const {WebSocketServer}=require('ws');
 process.removeAllListeners('warning');
 const {DatabaseSync}=require('node:sqlite');
-const {N,Mago,Infinitos,Duelos}=require('./regras.js');
+const {Motor,N,Mago,Infinitos,Duelos}=require('./regras.js');
 
-const PORT=+process.env.PORT||4970,HOST=process.env.HOST||'127.0.0.1',VERSAO=1;
+const PORT=+process.env.PORT||4970,HOST=process.env.HOST||'127.0.0.1',VERSAO=Motor.n; // celular e servidor têm de estar com o mesmo motor de luta
 const ESPERA_ROBO=(+process.env.ESPERA_ROBO||12)*1000; // quanto espera por gente antes de oferecer um robô
 const VOLTA=(+process.env.VOLTA||90)*1000;             // quanto tempo quem caiu da rede tem para voltar à sala
 const DBF=process.env.DB||path.join(__dirname,'data','wizard.db');

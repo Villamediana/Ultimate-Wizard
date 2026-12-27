@@ -8,13 +8,13 @@ const piso=n=>{let p=0;for(const x of PISOS)if(n>=x)p=x;return p;};
 // corpo: os cinco primeiros pontos melhoram um número aos poucos; do sexto em diante é a fase 2, que faz outra coisa
 // n nomes, x o que faz em cada fase, lv o que cada ponto da fase 2 dá, f o ganho da fase 1
 const F1=5,HAB=[
- {id:'calma',ic:'giro',n:['Calma','Foco'],x:['A mana volta mais rápido','Parado, a mana volta muito mais rápido'],lv:['Mana x1,6','Mana x1,9','Mana x2,2','Mana x2,5','Mana x2,8'],f:(t,r)=>t.regen*=1+.05*r},
- {id:'pulmao',ic:'gota',n:['Poço fundo','Fonte viva'],x:['+6 de mana por ponto','Quando a mana acaba, parte dela volta na hora'],lv:['Volta 30%','Volta 40%','Volta 50%','Volta 60%','Volta 70%'],f:(t,r)=>t.fol+=6*r},
- {id:'casca',ic:'coracao',n:['Casca grossa','Couro de pedra'],x:['+6 de vida por ponto','Com pouca vida, uma casca segura os golpes'],lv:['Segura 1','Segura 2','Segura 3','Segura 4','Segura 5'],f:(t,r)=>t.vida+=6*r},
- {id:'punho',ic:'soco',n:['Mão firme','Golpe certeiro'],x:['+2% de dano por ponto','Depois de alguns acertos, o próximo vai em dobro'],lv:['A cada 8','A cada 7','A cada 6','A cada 5','A cada 4'],f:(t,r)=>t.dano*=1+.02*r},
- {id:'calo',ic:'escudo',n:['Calo','Espinhos'],x:['Sofre menos dano','Quem bate de perto também se machuca'],lv:['Devolve 20%','Devolve 30%','Devolve 40%','Devolve 50%','Devolve 60%'],f:(t,r)=>t.res*=1-.02*r},
- {id:'passo',ic:'bota',n:['Pé leve','Disparada'],x:['Anda mais rápido','Correndo sem parar, atropela os inimigos'],lv:['Dano 8','Dano 12','Dano 16','Dano 20','Dano 24'],f:(t,r)=>t.vel*=1+.02*r},
- {id:'salto',ic:'esquiva',n:['Salto alto','Passo fantasma'],x:['Esquiva mais longe','Dá para esquivar duas vezes seguidas'],lv:['Duas vezes','Gasta menos','Quase nada','De graça','E atordoa'],f:(t,r)=>t.esq*=1+.035*r}
+ {id:'calma',ic:'giro',n:['Calma','Foco'],x:['A mana volta 8% mais rápido por ponto','Parado, a mana volta muito mais rápido'],lv:['Mana x1,6','Mana x1,9','Mana x2,2','Mana x2,5','Mana x2,8'],f:(t,r)=>t.regen*=1+.08*r},
+ {id:'pulmao',ic:'gota',n:['Poço fundo','Fonte viva'],x:['+8 de mana por ponto','Quando a mana acaba, parte dela volta na hora'],lv:['Volta 30%','Volta 40%','Volta 50%','Volta 60%','Volta 70%'],f:(t,r)=>t.fol+=8*r},
+ {id:'casca',ic:'coracao',n:['Casca grossa','Couro de pedra'],x:['+5% de vida por ponto','Com pouca vida, uma casca segura os golpes'],lv:['Segura 1','Segura 2','Segura 3','Segura 4','Segura 5'],f:(t,r)=>t.vida=Math.round((100+t.vida)*(1+.05*r))-100},
+ {id:'punho',ic:'soco',n:['Mão firme','Golpe certeiro'],x:['+4% de Poder por ponto','Depois de alguns acertos, o próximo disparo vai em dobro'],lv:['A cada 8','A cada 7','A cada 6','A cada 5','A cada 4'],f:(t,r)=>t.dano*=1+.04*r},
+ {id:'calo',ic:'escudo',n:['Calo','Espinhos'],x:['Sofre 3% menos dano por ponto','Quem bate de perto também se machuca'],lv:['Devolve 20%','Devolve 30%','Devolve 40%','Devolve 50%','Devolve 60%'],f:(t,r)=>t.res*=1-.03*r},
+ {id:'passo',ic:'bota',n:['Pé leve','Disparada'],x:['Arranca e corre mais rápido','Correndo sem parar, dispara e atropela'],lv:['Dano 20%','Dano 30%','Dano 40%','Dano 50%','Dano 60%'],f:(t,r)=>{t.vel*=1+.04*r;t.arr*=1-.1*r;}},
+ {id:'salto',ic:'esquiva',n:['Salto alto','Passo fantasma'],x:['Esquiva mais longe e descansa menos','Dá para esquivar duas vezes seguidas'],lv:['Duas vezes','Gasta menos','Quase nada','De graça','E atordoa'],f:(t,r)=>t.esq*=1+.05*r}
 ].map(h=>({...h,max:F1+h.lv.length}));
 // a fase 2 de cada uma, de 0 (fechada) a 5
 const corpo=s=>{const c={};for(const h of HAB){const r=(s.hab[h.id]||0)-F1;if(r>0)c[h.id]=Math.min(5,r);}return c;};
@@ -57,7 +57,9 @@ function perde(s,n){let cai=0;const min=piso(s.nivel);while(n>0){if(s.ped>=n){s.
 const PESO=[.80,1,.95,.86];                     // rival só de fogo ou só de terra pega mais leve
 const forca=n=>.42+.075*n;                       // quanto o golpe de um rival de perícia n machuca
 // criaturas por andar: vida, dor e quantas atacam ao mesmo tempo (as outras cercam e esperam a vez)
-const FORCA=CT.NIVEIS.map(CT.vidaIn),DOR=CT.NIVEIS.map(CT.golpeIn),JUNTOS=[1,2,2,3,3,4];
+// o corpo de quem joga pesa mais a cada parte da história, e os inimigos sobem junto
+const CORPOV=[1.01,1.04,1.08,1.12,1.12,1.12],CORPOD=[1.01,1.04,1.08,1.12,1.14,1.14];
+const FORCA=CT.NIVEIS.map((n,i)=>CT.vidaIn(n)*CORPOV[i]),DOR=CT.NIVEIS.map((n,i)=>CT.golpeIn(n)*CORPOD[i]),JUNTOS=[1,2,2,3,3,4];
 // os chefes acompanham quem evolui magias e misturas: vida e golpe, por parte da história
 const CHEFEV=[1.10,1.28,1.38,1.62,1.62,1.68],CHEFED=[1.05,1.13,1.15,1.20,1.20,1.22];
 const queda=s=>3+(s.nivel>>1);

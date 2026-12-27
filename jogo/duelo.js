@@ -11,7 +11,7 @@ class Duelo{
     const L=this.L=new N.Luta({W:c.W,H:c.H,parede:c.parede,agua:c.agua,coisas:c.coisas,abrigos:c.abrigos,semente:sem,gesto:1,duelo:1});
     this.jog=ini.jog.map((j,k)=>{const h=this.plano.l.length,[x,y]=CP.lugar(7,k?2:h-3),m=MG.entra(L,j.ficha,{x,y,time:k,mira:k?16:48});m.id=j.id;for(const t of m.T)t.bloco=.35;if(ajuda[k]>1){for(const t of m.T)t.dano*=ajuda[k];m.max=Math.round(m.max*ajuda[k]);m.hp=m.max;}return m;});
     // o freio do duelo: a luta dura o mesmo no nível 1 e no 100
-    const forma=media(ini.jog.map(j=>media(j.ficha.sim.map(i=>CT.CRESCE[(j.ficha.mag[i]||1)-1]))));L.duelo=.21*media(this.jog.map(m=>m.max))/100/media(this.jog.map(m=>m.t.dano))/Math.sqrt(forma*2.4);
+    const forma=media(ini.jog.map(j=>media(j.ficha.sim.map(i=>CT.CRESCE[(j.ficha.mag[i]||1)-1]))));const du=CT.duelo(media(ini.jog.map(j=>j.ficha.nivel)));L.dueloEl=du.el;L.duelo=du.base*media(this.jog.map(m=>m.max))/100/media(this.jog.map(m=>m.t.dano))/Math.sqrt(forma*2.4);
     // robô: a perícia vem na ficha da partida, igual para todos que assistem
     this.ias=ini.jog.map((j,k)=>j.bot?N.mestre((sem^(k*331+17))|0,j.bot.n,{sabe:this.jog[k].sabe,estilo:['equilibrado','feroz','atirador','cauteloso'][(ini.semente>>>(k+2))&3]}):null);this.raio=99;}
   passo(cmds){const L=this.L;this.t++;const es=this.jog.map((m,k)=>this.fase!=='luta'||m.hp<=0?N.nada():this.ias[k]?this.ias[k](L,k):cmds[k]||N.nada());for(const [k,e] of es.entries())if(this.fase!=='luta')e.mira=this.jog[k].mira;const ev=L.passo(es);

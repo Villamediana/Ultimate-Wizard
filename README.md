@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/Villamediana/Ultimate-Wizard/releases/latest/download/UltimateWizard.apk"><img src="vitrine/baixar.png" width="330" alt="Baixar para Android"></a>
   <br>
-  <sub>Grátis, sem anúncio, funciona sem internet. Android 8 ou mais novo.</sub>
+  <sub>Grátis, sem anúncio, e a história funciona sem internet. Android 8 ou mais novo.</sub>
 </p>
 
 <br>
@@ -45,6 +45,15 @@ Alguns têm duas fases, e o elemento faz diferença: o mesmo do chefe dá vida p
 
 <img src="vitrine/chefe.webp" width="100%" alt="Luta contra o Colosso da Forja">
 
+## Infinito e Duelo
+
+Fora da história você cria o seu próprio mago, escolhe a roupa e o elemento, e ele cresce com você.
+
+- **Infinito:** hordas que não acabam, sozinho ou com até três amigos. A cada chefe vencido você escolhe um poder que fica até o fim da partida.
+- **Duelo:** um contra um, melhor de três. Quem ganha sobe um ponto no ranking e quem perde desce um. Se não tiver ninguém na fila, vem um robô.
+
+Para jogar com outras pessoas precisa de internet.
+
 ## História
 
 Nico tem doze anos e mora com a Dona Berta, a padeira da vila. Fugindo dos guardas, ele pega uma pedra que brilha e vai parar em outro lugar, onde o tempo não passa e as pessoas esquecem quem são. Ele precisa aprender magia para achar o caminho de casa.
@@ -73,6 +82,7 @@ O jogo é JavaScript puro, sem biblioteca nenhuma. Para abrir no navegador: `npx
 | Pasta | O que tem |
 |---|---|
 | `jogo/` | o jogo inteiro |
+| `servidor/` | as salas, os duelos e o ranking. Como instalar está em `servidor/LEIAME.md` |
 | `android/` | o app, que leva o `jogo/` dentro |
 | `arte/` | os programas em C++ e Python que desenham personagens, bichos e cenários |
 | `testes/` | `node --test testes/*.test.js` |

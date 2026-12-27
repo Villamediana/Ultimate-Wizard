@@ -8,9 +8,9 @@ const LIVRE=5; // os cinco primeiros pontos de cada parte do corpo custam 1, com
 const custoHab=r=>{if(r<LIVRE)return 1;let v=1;for(let i=LIVRE-1;i<r;i++)v*=1.1;return Math.ceil(v);};
 // o que tem teto natural (andar, esquivar, aguentar) chega perto dele e nunca passa
 const suave=(r,teto,meio)=>teto*r/(r+meio);
-const EFEITO={vida:(n,r)=>(100+8*n)*(1+.05*r),dano:(n,r)=>(1+CT.PODERN*n)*(1+.035*r),fol:r=>4*r,regen:r=>1+suave(r,1.5,20),res:(n,r)=>(1-suave(n,.20,80))*(1-suave(r,.60,30)),vel:r=>1+suave(r,.35,25),esq:r=>1+suave(r,.45,25)};
+const EFEITO={vida:(n,r)=>(100+8*n)*(1+.05*r),dano:(n,r)=>(1+CT.PODERN*n)*(1+.035*r),fol:r=>r<=5?8*r:15+5*r,regen:r=>1+suave(r,2,20),res:(n,r)=>(1-suave(n,.20,80))*(1-suave(r,.62,12)),vel:r=>1+suave(r,.45,8),arr:r=>1-suave(r,.75,2.5),esq:r=>1+suave(r,.60,9)};
 const h_=(s,id)=>s.hab[id]||0;
-function talentos(s){const n=s.nivel,t={...N.TAL,vida:Math.round(EFEITO.vida(n,h_(s,'casca')))-100,dano:EFEITO.dano(n,h_(s,'punho')),fol:EFEITO.fol(h_(s,'pulmao')),regen:EFEITO.regen(h_(s,'calma')),res:EFEITO.res(n,h_(s,'calo')),vel:EFEITO.vel(h_(s,'passo')),esq:EFEITO.esq(h_(s,'salto'))};return[0,1,2,3].map(()=>({...t}));}
+function talentos(s){const n=s.nivel,t={...N.TAL,vida:Math.round(EFEITO.vida(n,h_(s,'casca')))-100,dano:EFEITO.dano(n,h_(s,'punho')),fol:EFEITO.fol(h_(s,'pulmao')),regen:EFEITO.regen(h_(s,'calma')),res:EFEITO.res(n,h_(s,'calo')),vel:EFEITO.vel(h_(s,'passo')),arr:EFEITO.arr(h_(s,'passo')),esq:EFEITO.esq(h_(s,'salto'))};return[0,1,2,3].map(()=>({...t}));}
 // ---------- pontos ----------
 const pontos=n=>4+(n>>1),precisa=n=>Math.round(14+6*n+.55*n*n+.06*n*n*n);
 function ganha(s,x){let sobe=0;s.ped+=x;while(s.ped>=precisa(s.nivel)){s.ped-=precisa(s.nivel);s.nivel++;sobe++;s.topo=Math.max(s.topo,s.nivel);s.pts+=pontos(s.nivel);}return sobe;}
