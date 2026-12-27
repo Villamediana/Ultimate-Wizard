@@ -6,7 +6,7 @@ const FH=112,VW=112,VH=50,LIN=25,NX=n=>27+(n-1)*20.5|0;
 const mix=(a,b,k=.5)=>a.map((v,i)=>v+(b[i]-v)*k),chave=(a,b)=>N.chaveFusao(a,b),ORDEM=[...Array(16)].map((_,i)=>i);
 Object.assign(A,{
   // aba 0 a 3: um elemento, uma linha por magia, cinco formas em cada linha. aba 4: as misturas
-  ini_arvore(){this.saiu=1;this.nosA=[];if(this.avs!==this.s){this.avs=this.s;this.abaA=null;}if(this.abaA==null)this.vaiAba_(this.Jn?.el??this.s.els[0]??0);this.cena=this.cena||new window.Cena(this.P,this.U);this.cena.id='';this.cenaK='';this.volA=0;},
+  ini_arvore(){this.saiu=1;this.nosA=[];if(this.avs!==this.s){this.avs=this.s;this.abaA=null;}if(this.abaA==null)this.vaiAba_(this.Jn?.el??this.s.els[0]??0);this.cena=this.cena||new window.Cena(this.P,this.U);this.cena.id='';this.cenaK='';this.volA=0;this.rolaA=0;this.selR=null;},
   vaiAba_(a){this.abaA=a;this.rolaA=0;const s=this.s;if(a<4)this.sel=this.prox_(ORDEM.find(i=>(i&3)===a&&this.sabeA(i))??a);else{const F=Object.keys(s.fus).map(k=>N.FUSOES[k]).find(Boolean);this.sel=F?{i:F.a,b:F.b}:{i:null,b:null};}},
   // a próxima forma de uma magia, ou a última quando já tem todas
   prox_(i){return{i,n:Math.min(5,(this.s.mag[i]||1)+(this.sabeA(i)?1:0))};},
@@ -16,7 +16,7 @@ Object.assign(A,{
   achou_(a,b){return a!=null&&b!=null&&!!this.s.fus[chave(a,b)];},
   // passa por todas as misturas já descobertas
   anda_(d){const l=Object.keys(this.s.fus).map(k=>N.FUSOES[k]).filter(Boolean).sort((x,y)=>x.a-y.a||x.b-y.b),s=this.sel;if(!l.length)return;const k=l.findIndex(f=>f.a===s.i&&f.b===s.b||f.a===s.b&&f.b===s.i),F=l[(k<0?0:k+d+l.length)%l.length];this.sel={i:F.a,b:F.b};this.som?.toca('clique');},
-  passa_arvore(){const s=this.sel;if(!s)return;const mi=this.abaA>3,vis=this.H-FH-this.topoA();this.rolaAM=Math.max(0,4*LIN+2-vis);if(this.selR!==s){this.selR=s;const l=mi?(s.b??s.i??0)>>2:s.i>>2;this.rolaA=cl(this.rolaA||0,Math.max(0,(l+1)*LIN-vis),Math.min(this.rolaAM,l*LIN));}
+  passa_arvore(){const s=this.sel;if(!s)return;const mi=this.abaA>3,vis=this.H-FH-this.topoA();this.rolaAM=Math.max(0,4*LIN+2-vis);this.rolaA=cl(this.rolaA||0,0,this.rolaAM);if(this.selR!==s){this.selR=s;const l=mi?(s.b??s.i??0)>>2:s.i>>2;this.rolaA=cl(this.rolaA||0,Math.max(0,(l+1)*LIN-vis),Math.min(this.rolaAM,l*LIN));}
     const k=mi?this.achou_(s.i,s.b)?'f'+chave(s.i,s.b):'':this.sabeA(s.i)?'s'+s.i+'n'+s.n:'';if(k!==this.cenaK){this.cenaK=k;this.volA=0;this.cena.id='';}if(!k)return;this.filma_();this.cena.passo();if(this.cena.t===0)this.volA++;},
   // o vídeo mostra a forma escolhida; nas de lançar, uma volta com toque e outra segurando o dedo
   filma_(){const s=this.s,q=this.sel,op={mag:s.mag,modelo:s.adulto?6:0};if(this.abaA>3){const a=Math.min(q.i,q.b),b=Math.max(q.i,q.b),f=FI.f[chave(a,b)]||{};this.cena.poe({a,b},{...op,dura:cl((f.t||0)*30+20,96,210)|0});return;}
