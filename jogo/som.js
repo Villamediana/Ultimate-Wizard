@@ -2,22 +2,30 @@
 (function(){
 'use strict';
 const R=Math.random,ESC=[0,2,3,5,7,9,10],nota=(g,o=0)=>146.83*Math.pow(2,(ESC[((g%7)+7)%7]+12*Math.floor(g/7))/12+o); // ré dórico
+// filtro que recalcula por bloco, não por amostra: soa igual e custa bem menos ao aparelho
+const filtro=(c,tipo)=>{const f=c.createBiquadFilter();if(tipo)f.type=tipo;for(const p of [f.frequency,f.Q,f.gain,f.detune])try{p.automationRate='k-rate';}catch{}return f;};
+const MAX=34; // efeitos ao mesmo tempo. passou disso o ouvido não separa mais, e aparelho fraco engasga e fica mudo
 class Som{
-  constructor(){this.v=1;this.modo='titulo';this.k=0;}
+  constructor(){this.v=1;this.modo='titulo';this.k=0;this.n=0;}
+  // conta quem está tocando. com a casa cheia, só entra o que é alto
+  cabe(v){return this.n<MAX*.6||this.n<MAX&&v>.2||this.n<MAX+8&&v>.6;}
+  conta(s){this.n++;s.onended=()=>{this.n--;};}
   monta(c){this.c=c;const g=this.g=c.createGain();g.gain.value=this.v?.8:0;const cp=c.createDynamicsCompressor();cp.threshold.value=-12;cp.ratio.value=4;cp.attack.value=.004;cp.release.value=.12;g.connect(cp);cp.connect(c.destination);
     const n=this.ru=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){const w=R()*2-1;b=.97*b+.03*w;d[i]=w*.6+b*3;}
     // eco curto de sala de pedra
-    const e=this.eco=c.createDelay(.5);e.delayTime.value=.17;const fb=c.createGain();fb.gain.value=.34;const lp=c.createBiquadFilter();lp.frequency.value=1500;const eg=c.createGain();eg.gain.value=.30;e.connect(lp);lp.connect(fb);fb.connect(e);lp.connect(eg);eg.connect(g);
+    const e=this.eco=c.createDelay(.5);e.delayTime.value=.17;const fb=c.createGain();fb.gain.value=.34;const lp=filtro(c);lp.frequency.value=1500;const eg=c.createGain();eg.gain.value=.30;e.connect(lp);lp.connect(fb);fb.connect(e);lp.connect(eg);eg.connect(g);
     // leitos contínuos dos quatro elementos
-    this.el=[[520,.8,'bandpass'],[1250,.6,'bandpass'],[760,1.6,'bandpass'],[170,.7,'lowpass']].map(([f,q,t])=>{const s=c.createBufferSource();s.buffer=n;s.loop=true;s.playbackRate.value=.8+R()*.3;const fl=c.createBiquadFilter();fl.type=t;fl.frequency.value=f;fl.Q.value=q;const a=c.createGain();a.gain.value=0;s.connect(fl);fl.connect(a);a.connect(g);s.start();return{a,fl,f};});this.prox=c.currentTime+.3;}
-  liga(){if(!this.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{this.monta(new A());}catch{return;}}if(this.c.state==='suspended')this.c.resume();}
+    this.el=[[520,.8,'bandpass'],[1250,.6,'bandpass'],[760,1.6,'bandpass'],[170,.7,'lowpass']].map(([f,q,t])=>{const s=c.createBufferSource();s.buffer=n;s.loop=true;s.playbackRate.value=.8+R()*.3;const fl=filtro(c);fl.type=t;fl.frequency.value=f;fl.Q.value=q;const a=c.createGain();a.gain.value=0;s.connect(fl);fl.connect(a);a.connect(g);s.start();return{a,fl,f};});this.prox=c.currentTime+.3;}
+  liga(){if(!this.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{this.monta(new A({latencyHint:'balanced'}));}catch{return;}}this.acorda();}
+  // o aparelho às vezes cala o jogo sozinho (ligação, alarme, fone). volta assim que der
+  acorda(){if(this.c&&this.c.state!=='running'&&this.c.state!=='closed'&&!document.hidden)this.c.resume()?.catch?.(()=>{});}
   volume(v){this.v=v;if(this.c)this.g.gain.setTargetAtTime(v?.8:0,this.c.currentTime,.05);}
   pausa(p){if(this.c)p?this.c.suspend():this.c.resume();}
   cena(t){this.modo=t;if(this.c&&t!=='luta'&&t!=='jogo')this.el.forEach(e=>e.a.gain.setTargetAtTime(0,this.c.currentTime,.2));}
   // sopro de ruído filtrado
-  ch(f0,f1,d,v,o={}){if(!this.c||!this.v)return;const c=this.c,t=(o.t||0)+c.currentTime,s=c.createBufferSource();s.buffer=this.ru;const f=c.createBiquadFilter();f.type=o.tipo||'bandpass';f.Q.value=o.q??1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);const a=c.createGain();a.gain.setValueAtTime(0.0001,t);v*=o.tipo==='lowpass'?1.5:3.4;a.gain.linearRampToValueAtTime(v,t+(o.a??.008));a.gain.setTargetAtTime(0,t+(o.a??.008),d/3.2);s.connect(f);f.connect(a);a.connect(this.g);if(o.eco)a.connect(this.eco);s.start(t,R()*.9,d*1.6+.05);}
+  ch(f0,f1,d,v,o={}){if(!this.c||!this.v||!this.cabe(v))return;const c=this.c,t=(o.t||0)+c.currentTime,s=c.createBufferSource();this.conta(s);s.buffer=this.ru;const f=filtro(c);f.type=o.tipo||'bandpass';f.Q.value=o.q??1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);const a=c.createGain();a.gain.setValueAtTime(0.0001,t);v*=o.tipo==='lowpass'?1.5:3.4;a.gain.linearRampToValueAtTime(v,t+(o.a??.008));a.gain.setTargetAtTime(0,t+(o.a??.008),d/3.2);s.connect(f);f.connect(a);a.connect(this.g);if(o.eco)a.connect(this.eco);s.start(t,R()*.9,d*1.6+.05);}
   // tom com queda
-  tom(f0,f1,d,v,o={}){if(!this.c||!this.v)return;const c=this.c,t=(o.t||0)+c.currentTime,s=c.createOscillator();s.type=o.onda||'triangle';s.frequency.setValueAtTime(f0,t);if(f1!==f0)s.frequency.exponentialRampToValueAtTime(Math.max(25,f1),t+d);const a=c.createGain();a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(v,t+(o.a??.006));a.gain.setTargetAtTime(0,t+(o.a??.006),d/3.4);let n=a;if(o.lp){const l=c.createBiquadFilter();l.frequency.value=o.lp;s.connect(l);l.connect(a);}else s.connect(a);n.connect(this.g);if(o.eco)n.connect(this.eco);s.start(t);s.stop(t+d*1.6+.05);}
+  tom(f0,f1,d,v,o={}){if(!this.c||!this.v||!this.cabe(v))return;const c=this.c,t=(o.t||0)+c.currentTime,s=c.createOscillator();this.conta(s);s.type=o.onda||'triangle';s.frequency.setValueAtTime(f0,t);if(f1!==f0)s.frequency.exponentialRampToValueAtTime(Math.max(25,f1),t+d);const a=c.createGain();a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(v,t+(o.a??.006));a.gain.setTargetAtTime(0,t+(o.a??.006),d/3.4);let n=a;if(o.lp){const l=filtro(c);l.frequency.value=o.lp;s.connect(l);l.connect(a);}else s.connect(a);n.connect(this.g);if(o.eco)n.connect(this.eco);s.start(t);s.stop(t+d*1.6+.05);}
   corda(f,v,t=0,d=1.1){this.tom(f,f,d,v,{t,onda:'triangle',eco:1,a:.003});this.tom(f*2.003,f*2,d*.45,v*.32,{t,onda:'sawtooth',lp:1700,a:.002});}
   // quanto de cada elemento está solto na tela
   fluido(D,cam){if(!this.c||(this.k++)%3)return;const f=D.f,W=f.W,q=f.q,s=[0,0,0,0];for(let y=Math.max(2,f.y0);y<f.y1;y+=5)for(let x=Math.max(2,f.x0);x<f.x1;x+=5){const c=y*W+x;for(let k=0;k<4;k++)s[k]+=q[k][c];}const t=this.c.currentTime;const al=[.55,.42,.65,.55];this.el.forEach((e,k)=>{e.a.gain.setTargetAtTime(Math.min(1,s[k]/26)*al[k]*(k===0?.8+R()*.4:1),t,.07);e.fl.frequency.setTargetAtTime(e.f*(1+(k===2?.35*Math.sin(t*3):.12*(R()-.5))),t,.1);});}
@@ -51,10 +59,10 @@ class Som{
     if(n==='nivel')[0,2,4,7,9].forEach((g,i)=>this.corda(nota(5+g),.24,i*.09,1.3));if(n==='ponto')[4,7].forEach((g,i)=>this.corda(nota(7+g),.18,i*.07,.7));}
   // cada personagem tem a própria voz de sílabas
   letra(q){const f={Nico:330,'Dona Berta':262,Clara:300,Guarda:150,'Outro guarda':135,Corvo:210,Ysolda:280,Bianca:310,'Tomé':140,Bento:185,'Guardião':84,Elias:120,Malaquias:100,'Nico?':240,voz:98}[q]||(120+(String(q).length*37)%140);const g=f*(1+(R()-.5)*.16);if(q==='voz'){this.tom(g,g*.94,.16,.34,{onda:'sawtooth',lp:520,eco:1});}else this.tom(g,g*1.06,.07,.22,{onda:'square',lp:900+f*2});}
-  passo(){if(!this.c||!this.v)return;if(!this.mus)this.mus=new Musica(this);this.mus.passo();}
+  passo(){if(!this.c||!this.v)return;if((this.kp=(this.kp||0)+1)%30===0)this.acorda();if(!this.mus)this.mus=new Musica(this);this.mus.passo();}
   // rugido dos bichos de magia e dos gigantes
   ruge(f,d,v,o={}){this.tom(f*1.6,f*.6,d,v,{onda:'sawtooth',lp:o.lp||640,eco:1,a:.05});this.tom(f*1.1,f*.42,d*1.1,v*.8,{onda:'square',lp:o.lp?o.lp*.6:380,a:.08});this.ch(f*6,f*2.4,d,v*.42,{q:1.4,eco:1,a:.05});}
   pisa(chao){this.pe=!this.pe;const q=this.pe?1:.86;if(chao===2)this.ch(2600*q,1500,.06,.045,{q:.7});else if(chao===1)this.ch(900*q,380,.06,.055,{q:.8});else{this.ch(520*q,200,.045,.07,{q:1.2});this.tom(150*q,90,.03,.05);}}
 }
-window.Som=Som;
+window.Som=Som;Som.filtro=filtro;
 })();

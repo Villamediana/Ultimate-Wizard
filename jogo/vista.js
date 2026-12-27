@@ -160,7 +160,8 @@ const CORX=e=>e>3?[.66,.44,1]:e<0?[1,.95,.85]:COR[e]; // seta de sombra é roxa
 const TF=[[1,.99,.86],[1,.82,.38],[.98,.52,.14],[.74,.20,.08]],TZ=[[1,1,1],[.72,.94,1],[.34,.66,1],[.16,.30,.86]]; // fogo comum e fogo azul
 class Vista{
   constructor(P,U){this.P=P;this.U=U;this.fx=new Efeitos();this.t=0;this.cx=0;this.cy=0;this.treme=0;this.num=new Map();this.pal=[];this.almas=[];this.pausa=0;this.raios=[];this.par=[];}
-  sala(M,ceu){this.M=M;this.curas=[];this.coroas=[];this.cinz=[];this.cent=[];this.fx.limpa();this.P.part=[];this.num.clear();this.pal=[];this.almas=[];this.raios=[];this.par=M.marcas_||[];M.marcas_=this.par;this.salto=1;const P=this.P,k=M.tema;
+  // só cinco salas ficam montadas na memória: a que volta depois de muito tempo precisa ser refeita
+  sala(M,ceu){M.monta?.();this.M=M;this.curas=[];this.coroas=[];this.cinz=[];this.cent=[];this.fx.limpa();this.P.part=[];this.num.clear();this.pal=[];this.almas=[];this.raios=[];this.par=M.marcas_||[];M.marcas_=this.par;this.salto=1;const P=this.P,k=M.tema;
     const L=[[[.62,.52,.52],[.27,.24,.35],[.8,.5,.3],[9,6,15]],[[.44,.56,.58],[.20,.28,.36],[.5,.8,.8],[5,10,16]],[[.74,.50,.40],[.30,.20,.24],[.9,.5,.3],[16,7,10]],[[.50,.44,.64],[.25,.21,.40],[.72,.5,1.1],[10,6,20]],[[.64,.56,.62],[.30,.25,.38],[.8,.6,1.1],[12,8,20]],
       [[.46,.52,.70],[.22,.24,.42],[.10,.24,.20],[8,10,24]],[[.98,.82,.60],[.32,.30,.46],[.6,.45,.2],[14,10,20]],[[.66,.72,.92],[.30,.36,.56],[.3,.5,.7],[14,18,30]],[[.80,.56,.46],[.30,.22,.28],[1,.5,.2],[18,8,10]],[[.70,.62,.84],[.36,.31,.54],[.35,.25,.5],[16,10,32]]][k]||[[1.62,1.20,.72],[.36,.32,.52],[1.05,.72,.26],[8,6,14]];
     const c=this.cl_=M.clima||L;P.clima(c[0],c[1],[-.4,.62,.62]);P.brilho=c[2];P.vazio=c[3];P.estrelas=k===4||k===9||k===5;P.vivo=1.32;P.escuro=M.escuro||null;P.pulso=1;}

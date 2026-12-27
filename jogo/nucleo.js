@@ -144,9 +144,22 @@ class Luta{
     for(const p of this.proj)if(!(par&&p.de.time!==0))this.voa(p);this.proj=this.proj.filter(p=>p.vida>0);this.giros();this.caem();this.volteia();this.escudos();this.pedras();this.objetos();
     f.passo();if(this.t%2===0)f.chao();return this.eventos;}
   livre(x,y,m){if(x<3||y<2||x>=this.W-3||y>=this.H-2)return false;for(let k=-3;k<=3;k+=3){const c=(y|0)*this.W+((x+k)|0);if(m.z>1?this.duro[c]:this.f.sol[c])return false;if(this.agua&&this.agua[c]&&m.z<=1&&!m.voa&&!TIPOS[m.tipo].nada&&this.f.gelo[c]<.12)return false;}return true;}
+  // sobram três linhas seguidas sem pedra: em vão mais fino que isso o corpo entra correndo e quase nada o tira
+  tapado(x,y,m){if(x<3||y<2||x>=this.W-3||y>=this.H-2)return true;const s=m.z>1?this.duro:this.f.sol,c=(y|0)*this.W+(x|0);return!!(s[c-3]||s[c]||s[c+3]);}
+  folga(x,y,m){let n=1;for(let k=1;k<3&&!this.tapado(x,y-k,m);k++)n++;for(let k=1;k<3&&!this.tapado(x,y+k,m);k++)n++;return n>2;}
+  // a esquiva de quem joga não entra em vão apertado; andando, passa por onde quiser
+  cabe(x,y,m){return this.livre(x,y,m)&&(!m.eu_||!(m.esq>0||m.erec>10)||(y|0)===(m.y|0)&&(x|0)===(m.x|0)||this.folga(x,y,m)||!this.folga(m.x,m.y,m));}
+  // empurrando uma quina, escorrega para o lado que abre caminho
+  contorna(m,ax,ay,x0,y0){if((m.x-x0)*ax+(m.y-y0)*ay>.3)return;const h=Math.abs(ax)>=Math.abs(ay),fx=h?Math.sign(ax)*2:0,fy=h?0:Math.sign(ay)*2,pr=(h?ay:ax)<0?-1:1,vai=[1,1];for(let d=1;d<8;d++)for(let q=0;q<2;q++){if(!vai[q])continue;const s=q?-pr:pr,x=m.x+(h?0:s*d),y=m.y+(h?s*d:0);if(!this.livre(x,y,m)){vai[q]=0;continue;}if(this.livre(x+fx,y+fy,m)&&this.livre(x+fx/2,y+fy/2,m)&&this.folga(x+fx,y+fy,m)){this.anda(m,h?0:s*.8,h?s*.8:0);return;}}}
+  // os pontos ligados a este andando, até um limite. serve para saber se alguém ficou ilhado
+  ilha(x,y,m,lim){const W=this.W,v=new Set([(y|0)*W+(x|0)]),l=[[x|0,y|0]];for(const [a,b] of l){if(l.length>=lim)break;for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=(b+j)*W+a+i;if(!v.has(c)&&this.livre(a+i+.5,b+j+.5,m)){v.add(c);l.push([a+i,b+j]);}}}return l;}
+  // chão firme e grande: gelo em cima da água não conta, porque derrete
+  firme(x,y,m){return this.livre(x,y,m)&&this.folga(x,y,m)&&!(this.agua&&this.agua[(y|0)*this.W+(x|0)]);}
+  // empurra e não sai do lugar: se o pedacinho de chão não leva a lugar nenhum (gelo que derreteu na beira, sobra entre pedras), volta para o chão de onde veio
+  solta_(m,x0,y0){if(Math.abs(m.x-x0)+Math.abs(m.y-y0)>.2){m.para_=0;if(this.t%6===0&&this.firme(m.x,m.y,m)&&this.ilha(m.x,m.y,m,60).length>=60)m.bom=[m.x,m.y];return;}if((m.para_=(m.para_||0)+1)<5)return;m.para_=0;if(this.ilha(m.x,m.y,m,40).length>=40)return;let b=1e9,p=null;const ve=(x,y)=>{const d=(x-m.x)*(x-m.x)+(y-m.y)*(y-m.y);if(d<b&&this.firme(x,y,m)){b=d;p=[x,y];}};if(m.bom&&this.firme(m.bom[0],m.bom[1],m))for(const [x,y] of this.ilha(m.bom[0],m.bom[1],m,4000))ve(x+.5,y+.5);if(!p)for(let r=2;r<30&&!p;r++)for(let k=0;k<64;k+=4){const x=m.x+DX[k]*r,y=m.y+DY[k]*r;if(this.firme(x,y,m)&&this.ilha(x,y,m,60).length>=60)ve(x,y);}if(p){m.x=m.sx=p[0];m.y=m.sy=p[1];m.vx=m.vy=m.kx=m.ky=0;this.soltou=(this.soltou||0)+1;}}
   // quem acabou dentro de pedra ou de porta fechada volta para o chão livre mais perto
   desprende(m){if(m.z>1||m.esq>0||this.livre(m.x,m.y,m))return;const a=this.agua&&this.agua[(m.y|0)*this.W+(m.x|0)];if(a&&!m.voa&&!TIPOS[m.tipo].nada)return;for(let r=1;r<40;r++){let b=1e9,X=0,Y=0;for(let k=0;k<64;k+=r<4?8:2){const x=m.x+DX[k]*r,y=m.y+DY[k]*r;if(this.livre(x,y,m)){const p=(x-this.W/2)*(x-this.W/2)+(y-this.H/2)*(y-this.H/2);if(p<b){b=p;X=x;Y=y;}}}if(b<1e9){m.x=m.sx=X;m.y=m.sy=Y;m.vx=m.vy=m.kx=m.ky=0;return;}}}
-  anda(m,dx,dy){const l=Math.max(Math.abs(dx),Math.abs(dy));if(l>2){const n=Math.ceil(l/2);let b=false;for(let k=0;k<n&&!b;k++)b=this.anda(m,dx/n,dy/n);return b;}let b=false;if(this.livre(m.x+dx,m.y,m))m.x+=dx;else b=true;if(this.livre(m.x,m.y+dy,m))m.y+=dy;else b=true;return b;}
+  anda(m,dx,dy){const l=Math.max(Math.abs(dx),Math.abs(dy));if(l>2){const n=Math.ceil(l/2);let b=false;for(let k=0;k<n&&!b;k++)b=this.anda(m,dx/n,dy/n);return b;}let b=false;if(this.cabe(m.x+dx,m.y,m))m.x+=dx;else b=true;if(this.cabe(m.x,m.y+dy,m))m.y+=dy;else b=true;return b;}
   corpo(m,o,i){const f=this.f,W=this.W;
     if(m.hp<=0){m.cai++;m.conj=0;m.kx*=.8;m.ky*=.8;this.anda(m,m.kx,m.ky);return;}
     const T=TIPOS[m.tipo],mago=m.tipo==='mago',C=mago?CORPO[m.el]:T,c=(m.y|0)*W+(m.x|0);
@@ -178,7 +191,7 @@ class Luta{
     if(!mago&&!para&&o.lan&&m.arma<=0&&m.bote<=0&&m.rec<=0&&m.preso<=0){m.arma=T.arma;m.gx=DX[m.mira];m.gy=DY[m.mira];this.ev('arma',{i,x:m.x,y:m.y});if(T.pancada)this.avisa({tipo:'circulo',x:m.x,y:m.y,r:T.pancada,t:T.arma,de:m,so:1});}
     // gigante não sai do lugar com empurrão; o resto tem empurrão com vida própria: se for forte e houver parede, machuca
     if(T.enorme)m.kx=m.ky=0;
-    const forte=m.kx*m.kx+m.ky*m.ky;if(m.gelo<=0){this.anda(m,m.vx,m.vy);}if(forte>.01&&this.anda(m,m.kx,m.ky)&&forte>5.5&&m.reac<=0){m.kx=m.ky=0;m.reac=10;m.tonto=Math.max(m.tonto,m.time===0?8:20);this.fere(m,8,-1);this.ev('parede',{i,x:m.x,y:m.y});}m.kx*=.84;m.ky*=.84;this.desprende(m);
+    const forte=m.kx*m.kx+m.ky*m.ky;if(m.gelo<=0){const x=m.x,y=m.y;this.anda(m,m.vx,m.vy);if(m.eu_&&(ax||ay)&&m.esq<=0&&!(m.preso>0)&&!m.inv){this.contorna(m,ax,ay,x,y);this.solta_(m,x,y);if(m.x===x)m.vx*=.4;if(m.y===y)m.vy*=.4;}}if(forte>.01&&this.anda(m,m.kx,m.ky)&&forte>5.5&&m.reac<=0){m.kx=m.ky=0;m.reac=10;m.tonto=Math.max(m.tonto,m.time===0?8:20);this.fere(m,8,-1);this.ev('parede',{i,x:m.x,y:m.y});}m.kx*=.84;m.ky*=.84;this.desprende(m);
     if(this.agua){const q=(m.y|0)*W+(m.x|0);if(this.agua[q]&&!T.voa&&!T.nada&&!T.enorme){if(f.gelo[q]<.10&&m.z<=1){m.x=m.sx;m.y=m.sy;m.vx=m.vy=m.kx=m.ky=0;m.molhado=1;this.fere(m,8,AGUA);this.ev('afunda',{i,x:m.x,y:m.y});}}else if(m.esq<=0){m.sx=m.x;m.sy=m.y;}}
     if(T.rastro&&this.t%5===0&&m.anda)for(let y=-2;y<=2;y++)for(let x=-3;x<=3;x++){const q=c+y*W+x;if(!f.sol[q])f.lama[q]=Math.max(f.lama[q],.6);}
     if(m.tipo==='brasa')f.sopra(m.x,m.y,3.4,m.vx*.4,m.vy*.4,FOGO,.26,.3);
