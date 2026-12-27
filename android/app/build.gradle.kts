@@ -11,12 +11,15 @@ android {
         applicationId = "com.miguel.wizard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.9.3"
+        versionCode = 14
+        versionName = "0.9.4"
     }
     // o jogo inteiro mora em ../jogo e entra no app como está
     sourceSets["main"].assets.srcDirs("../../jogo")
     signingConfigs { if (chave.isNotEmpty()) create("release") { storeFile = file(chave.getProperty("storeFile")); storePassword = chave.getProperty("storePassword"); keyAlias = chave.getProperty("keyAlias"); keyPassword = chave.getProperty("keyPassword") } }
     buildTypes { release { isMinifyEnabled = false; signingConfig = signingConfigs.findByName("release") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    testOptions { unitTests.isIncludeAndroidResources = true }
 }
+
+dependencies { testImplementation("junit:junit:4.13.2"); testImplementation("org.robolectric:robolectric:4.16.1") }

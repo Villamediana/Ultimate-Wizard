@@ -2,11 +2,14 @@ package com.miguel.wizard;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.provider.Settings;
 import android.view.DisplayCutout;
 import android.view.View;
 import android.view.WindowInsets;
@@ -19,14 +22,23 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import com.miguel.wizard.update.UpdateAndroid;
+import com.miguel.wizard.update.UpdateJob;
+import com.miguel.wizard.update.Updates;
+
+import org.json.JSONObject;
+
 import java.io.IOException;
 import java.util.Collections;
 
-/** Casca do jogo: abre a página que vem dentro do próprio app, em tela cheia. Nada sai do aparelho. */
+/** Casca do jogo: abre a página que vem dentro do próprio app, em tela cheia. Da rede, só a pergunta por versão nova. */
 public class Jogo extends Activity {
     private static final String CASA = "https://jogo.local/";
     private WebView tela;
     private int recorte;
+    private Updates novas;
+    private volatile boolean naTela;
+    private final Runnable avisa = this::avisaPagina;
 
     /** O que o jogo pode pedir ao aparelho. */
     private final class Ponte {
@@ -36,6 +48,14 @@ public class Jogo extends Activity {
         }
         /** Altura do recorte da câmera, em pixels da tela. */
         @JavascriptInterface public int recorte() { return recorte; }
+        /** Em que pé está a versão nova (JSON). A página desenha; o módulo de atualização faz o resto. */
+        @JavascriptInterface public String novidade() { return estado(); }
+        @JavascriptInterface public void procura() { novas.checkNow(); }
+        @JavascriptInterface public void atualiza() { runOnUiThread(() -> novas.update()); }
+        /** A chave "instalar apps desconhecidos" deste jogo, nos ajustes do Android. */
+        @JavascriptInterface public void permite() { runOnUiThread(() -> { try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); } catch (Exception e) { } }); }
+        /** O "Atualizar?" do Android, quando a página está num lugar que pode ser interrompido (nunca no meio da aventura). */
+        @JavascriptInterface public void instala() { runOnUiThread(Jogo.this::abreInstalador); }
     }
 
     @Override protected void onCreate(Bundle b) {
@@ -57,6 +77,10 @@ public class Jogo extends Activity {
         s.setSupportZoom(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        UpdateAndroid.ExitReport.catchCrashes(this);
+        novas = UpdateAndroid.get(this);
+        novas.listen(avisa);
+        if (novas.enabled) UpdateJob.scheduleCheck(this);
         tela.addJavascriptInterface(new Ponte(), "Ponte");
         tela.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -83,6 +107,27 @@ public class Jogo extends Activity {
         tela.loadUrl(CASA);
     }
 
+    private String estado() {
+        JSONObject o = new JSONObject();
+        try {
+            Updates.State s = novas.state();
+            o.put("on", novas.enabled).put("st", s.kind.name().toLowerCase(java.util.Locale.ROOT)).put("cur", novas.currentVersion()).put("frac", (double) s.fraction).put("confirma", novas.confirm() != null);
+            if (s.release != null) o.put("v", s.release.version);
+            if (s.reason != null) o.put("falha", s.reason.name().toLowerCase(java.util.Locale.ROOT));
+        } catch (Exception e) { }
+        return o.toString();
+    }
+
+    private void avisaPagina() { if (tela != null) tela.evaluateJavascript("window.novidade&&novidade(" + estado() + ")", null); }
+
+    private void abreInstalador() {
+        Intent c = novas.confirm();
+        if (c == null || !naTela) return;
+        novas.confirmShown();
+        try { startActivity(c); } catch (Exception e) { novas.screenUnavailable(e.getClass().getSimpleName() + ": " + e.getMessage()); }
+        avisaPagina();
+    }
+
     /** O jogo decide o que o voltar faz; no título, sai. */
     private void volta() { tela.evaluateJavascript("window.voltar?voltar():false", r -> { if (!"true".equals(r)) finish(); }); }
 
@@ -101,7 +146,7 @@ public class Jogo extends Activity {
         } else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
     }
 
-    @Override protected void onPause() { super.onPause(); tela.onPause(); }
-    @Override protected void onResume() { super.onResume(); tela.onResume(); }
-    @Override protected void onDestroy() { tela.destroy(); super.onDestroy(); }
+    @Override protected void onPause() { super.onPause(); naTela = UpdateAndroid.onScreen = false; if (novas.autoReady() != null) UpdateJob.scheduleIdle(this); tela.onPause(); }
+    @Override protected void onResume() { super.onResume(); tela.onResume(); naTela = UpdateAndroid.onScreen = true; UpdateAndroid.UpdateNotifier.clearUpdated(this); novas.checkIfDue(); novas.onResume(); }
+    @Override protected void onDestroy() { novas.unlisten(avisa); tela.destroy(); super.onDestroy(); }
 }
