@@ -2,57 +2,54 @@
   <img src="vitrine/capa.webp" width="100%" alt="Ultimate Wizard: um menino solta um dragão de fogo contra sombras numa floresta azul">
 </p>
 
-<h3 align="center">O jogo de magia em que você desenha cada feitiço com o dedo.</h3>
+<h3 align="center">Jogo de aventura em pixel art para Android, onde as magias são desenhadas na tela.</h3>
 
 <p align="center">
   <a href="https://github.com/Villamediana/Ultimate-Wizard/releases/latest/download/UltimateWizard.apk"><img src="vitrine/baixar.png" width="330" alt="Baixar para Android"></a>
   <br>
-  <sub>De graça, sem anúncio e funciona sem internet. Android 8 ou mais novo.</sub>
+  <sub>Grátis, sem anúncio, funciona sem internet. Android 8 ou mais novo.</sub>
 </p>
 
 <br>
 
-## Riscou, pegou fogo
+## Como se joga
 
-Aqui não tem botão de ataque. Você risca um símbolo na tela e a magia aparece na sua mão.
+Um dedo anda e o outro desenha. Cada símbolo é uma magia: Λ é fogo, uma onda é água, um círculo é vento e um V é pedra.
 
-**Solte** o dedo e ela voa.
+- Desenhe o símbolo para preparar a magia.
+- Deslize o dedo para lançar.
+- Deslize e segure para soltar um jato.
+- Desenhe dois símbolos seguidos para fazer uma mistura.
 
-**Segure** e ela vira um jato que gira para onde você apontar.
-
-**Risque dois símbolos** seguidos e eles viram outra coisa.
-
-E o mundo reage. O trigo queima, a água apaga o fogo, e o lago congelado vira chão.
+O cenário também conta: o trigo pega fogo, a água apaga o fogo e dá para congelar o lago e andar por cima.
 
 <p align="center">
   <img src="vitrine/dedo.webp" width="320" alt="O dedo risca o símbolo da chama e o trigal pega fogo">
 </p>
 
-## A faísca de hoje é o dragão de amanhã
+## Magias
 
-São 16 magias de fogo, água, ar e terra, com cinco formas cada. O pingo vira mar aberto. O ventinho vira tempestade.
+São 16, quatro de cada elemento. Cada uma tem cinco níveis e muda de forma quando você evolui.
 
 <img src="vitrine/formas.webp" width="100%" alt="Faísca, serpentes e dragão azul; pingo, onda cortante e mar aberto; corte, tornado e tempestade; pedra, fenda e touro de lava">
 
-## 120 misturas para descobrir
+## Misturas
 
-Todo par de símbolos dá um feitiço diferente. O jogo não entrega a lista: risque dois e veja o que sai.
+Cada par de símbolos dá uma magia diferente. São 120, e você vai descobrindo enquanto joga.
 
 <img src="vitrine/misturas.webp" width="100%" alt="Fênix, Era do gelo, Fim do mundo, Tormenta, Inferno e Aurora">
 
-## Chefes que mal cabem na tela
+## Chefes
 
-Eles se protegem, batem forte, e alguns mudam no meio da luta. Você vai perder. Depois vai voltar com uma magia melhor.
+Alguns têm duas fases, e o elemento faz diferença: o mesmo do chefe dá vida para ele, o contrário machuca mais.
 
 <img src="vitrine/chefe.webp" width="100%" alt="Luta contra o Colosso da Forja">
 
-## Vila do Moinho, 1284
+## História
 
-Nico tem doze anos e só ia entregar uma encomenda. Os guardas cismam com ele, a rua acaba num beco, e no fundo do beco tem uma pedra brilhando.
+Nico tem doze anos e mora com a Dona Berta, a padeira da vila. Fugindo dos guardas, ele pega uma pedra que brilha e vai parar em outro lugar, onde o tempo não passa e as pessoas esquecem quem são. Ele precisa aprender magia para achar o caminho de casa.
 
-Ele segura a pedra.
-
-Acorda num lugar onde o tempo não passa e as pessoas vão esquecendo quem são. Quem você ajuda, quem você enfrenta e o que decide no caminho mudam como isso termina.
+No caminho tem gente para conhecer, bibliotecas escondidas e algumas escolhas que mudam o final.
 
 <img src="vitrine/lugares.webp" width="100%" alt="Campos de outono, bosque azul, lago gelado, cisterna, biblioteca e ilhas no céu">
 
@@ -61,7 +58,7 @@ Acorda num lugar onde o tempo não passa e as pessoas vão esquecendo quem são.
 <p align="center">
   <a href="https://github.com/Villamediana/Ultimate-Wizard/releases/latest/download/UltimateWizard.apk"><img src="vitrine/baixar.png" width="330" alt="Baixar para Android"></a>
   <br>
-  <sub>O jogo não está na Play Store, então o Android vai pedir para você permitir a instalação.<br>Depois é só jogar: as versões novas chegam por dentro dele.</sub>
+  <sub>O jogo não está na Play Store, então o Android pede permissão para instalar.<br>As próximas versões são baixadas pelo próprio jogo.</sub>
 </p>
 
 <br>
