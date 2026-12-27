@@ -110,5 +110,13 @@ function gigante(s,op){const r=sorteio(s),b={esp:70,fase:0,fila:[],maos:null,ult
     else if(g==='chama')L.ev('chama_',{i,n:2+fase,x:m.x,y:m.y+34});
     else if(g==='mergulha'){m.oculto_=1;m.calmo=1;L.ev('geiser',{x:m.x,y:m.y,r:2});for(const h of b.maos)if(h.est!=='quebrada')h.est='paira';depois(44,()=>{const x=[L.W*.26,L.W*.5,L.W*.74].filter(x=>Math.abs(x-m.x)>10)[(r()*2)|0];m.x=m.sx=x;L.ev('fumaca',{x,y:m.y});});depois(66,()=>{m.oculto_=0;m.calmo=0;L.ev('geiser',{x:m.x,y:m.y,r:2.2});L.avisa({tipo:'onda',x:m.x,y:m.y,r:18,v:2.2,max:110,t:1,d:13*F,k:7,el:m.afe,de:m});});b.esp=96;}
     return e;};}
-Object.assign(N,{ESTILOS,cabeca,instinto,chefe,gigante,abrigo});if(typeof module!=='undefined')module.exports=N;
+/* mago que joga como gente: usa os símbolos que sabe, emenda dois desenhos e escolhe as misturas mais crescidas.
+   n perícia (1 fraco, 4 forte) | op.sabe símbolos | op.mist quanto gosta de misturar */
+function mestre(s,n,op={}){const r=sorteio(s^77),cab=cabeca(s,n,op.estilo||'equilibrado',{traco:op.traco||Math.max(9,26-n*4|0),esp:1.4,...op});let em=null;
+  return(L,i)=>{const m=L.m[i],sabe=op.sabe||m.sabe,o=cab(L,i),tem=q=>!sabe||sabe.includes(q);if(o.des&&!tem(o.des-1)){const l=sabe.filter(q=>(q&3)===((o.des-1)&3)&&q<9);o.des=l.length?l[(r()*l.length)|0]+1:sabe[(r()*sabe.length)|0]+1;}
+    if(em){const e={...nada(),mov:o.mov,mira:o.mira,esq:o.esq,el:o.el};if(m.gelo>0||m.tonto>0){em=null;return e;}m.traco={s:em.b,k:1-em.t/em.tt};if(--em.t<=0){e.des=em.b+1;em=null;m.traco=null;}return e;}
+    if(o.des&&sabe&&sabe.length>1&&r()<(op.mist??(.22+n*.09))){const a=o.des-1;let b=-1,v=-1;for(let k=0;k<4;k++){const q=sabe[(r()*sabe.length)|0];if(q===a)continue;const nota=((m.mf&&m.mf[N.chaveFusao(a,q)])||1)+r()*(4-n)*.6+(q>7?.4:0);if(nota>v){v=nota;b=q;}}if(b>=0)em={b,t:Math.max(8,24-n*4|0),tt:Math.max(8,24-n*4|0)};}
+    else if(m.mao&&m.mao.s2!=null){const F=N.FUSOES[N.chaveFusao(m.mao.s,m.mao.s2)];if(F&&F.seg)o.seg=1;else if(L.t%13===0)o.lan=1;}
+    return o;};}
+Object.assign(N,{ESTILOS,cabeca,mestre,instinto,chefe,gigante,abrigo});if(typeof module!=='undefined')module.exports=N;
 })(typeof globalThis!=='undefined'?globalThis:this);
