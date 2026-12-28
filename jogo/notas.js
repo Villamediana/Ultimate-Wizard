@@ -1,5 +1,6 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.15.9',d:'28/12/2026',n:['O povo da feira acompanha os guardas com o olhar','O Nico se preocupa com o seu Bento','No beco, os guardas vão cercando o Nico']},
  {v:'0.15.8',d:'28/12/2026',n:['No beco, o guarda quer a pedra e uma voz fala com o Nico']},
  {v:'0.15.7',d:'28/12/2026',n:['A cena cobre a tela toda e a fala fica por cima','Na feira ninguém mais atravessa os outros nem as barracas','O Nico entra andando no beco']},
  {v:'0.15.6',d:'28/12/2026',n:['Na história, a vila cobre a tela toda quando a fala fecha']},
