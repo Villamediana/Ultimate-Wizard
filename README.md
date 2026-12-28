@@ -41,7 +41,7 @@ Cada par de símbolos dá uma magia diferente. São 120, e você vai descobrindo
 
 ## Fogueiras
 
-Servem para descansar e salvar. Dentro da chama tem outro lugar, onde o tempo para: você enfrenta algumas hordas e sai mais forte. Vencidas todas, aquela fogueira se fecha e fica azul.
+Servem para descansar e salvar. Dentro da chama fica a Câmara do Tempo, onde tudo lá fora para: você enfrenta algumas hordas e sai mais forte. Vencidas todas, aquela fogueira se fecha e fica azul.
 
 ## Chefes
 

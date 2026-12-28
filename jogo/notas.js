@@ -1,7 +1,8 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.12.2',d:'28/12/2026',n:['O lugar dentro da fogueira agora se chama Câmara do Tempo','Toque na fogueira e o botão Entrar aparece embaixo']},
  {v:'0.12.1',d:'27/12/2026',n:['Desenhar perto do joystick não mexe mais nele: fora do painel, a tela toda é para desenhar']},
- {v:'0.12.0',d:'27/12/2026',n:['O Avesso do Avesso: entre na chama da fogueira, vença as hordas e saia com mais pontos','A fogueira vencida se fecha e fica azul','Descanso entre uma horda e outra','Ícone novo na esquiva','Toque na versão para ver o que mudou em cada uma']},
+ {v:'0.12.0',d:'27/12/2026',n:['Câmara do Tempo: entre na chama da fogueira, vença as hordas e saia com mais pontos','A fogueira vencida se fecha e fica azul','Descanso entre uma horda e outra','Ícone novo na esquiva','Toque na versão para ver o que mudou em cada uma']},
  {v:'0.11.1',d:'27/12/2026',n:['Jogo mais leve, principalmente em luta cheia','Cena da praia com as mãos no tamanho certo','Chefes ajustados']},
  {v:'0.11.0',d:'27/12/2026',n:['Modo Cooperativo para quem terminou a história, sozinho ou com até três amigos','Chefes muito mais resistentes e difíceis','Dano em porcentagem, e raridade em cada magia','Escudos e curas refeitos','Cada ponto do corpo dá mais diferença']},
  {v:'0.10.0',d:'27/12/2026',n:['As 120 misturas evoluem em três formas','Mais pontos por nível na segunda metade do jogo','Raio machuca mais quem está molhado','Fogueira na entrada da Cisterna']},
