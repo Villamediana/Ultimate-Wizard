@@ -19,14 +19,15 @@ window.Descida=(app,H,nm,cor,EU,volta)=>{const F=app.foto||vazia(H),gente=recort
   // o poço visto de dentro: na boca, a sala da fogueira parada; em volta, fiadas de pedra que somem conforme `some`
   const [LZ0,BR0]=F.luz||[[165,92,44],[255,200,130]],poco=(P,A,z,cx,cy,rr,some,es=25/rr,k=0,lu=null,re=null)=>{const q=P.px,K=(re?re.r:rr)*3.1,LZ=re?re.lz:LZ0,BR=re?re.br:BR0;
       for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x-cx,Y=y-cy,d=Math.sqrt(X*X+Y*Y)+.01,p=(y*W+x)*4,n=Arte.ruido(x*.035+A.v*.12,y*.035+z*.35);let r=8+9*n,g=12+15*n,b=30+38*n;
-        if(re&&d<=rr){const D=d*es,a=7*Math.exp(-D/70)+re.f,e=es*(1+2.6*D/60),c=Math.cos(a),m=Math.sin(a),sx=Math.round(F.x+(X*c-Y*m)*e),sy=Math.round(F.y+(X*m+Y*c)*e),i=(sy*W+sx)*4;if(sx>=0&&sy>=0&&sx<W&&sy<F.h){const l=re.m,h=cl((D-7)/7);frio(C3,0,F.sem[i]*l,F.sem[i+1]*l,F.sem[i+2]*l,h);r=C3[0];g=C3[1];b=C3[2];}else{r=4;g=6;b=20;}}
+        if(re&&d<=rr){const D=d*es,a=7*re.z*Math.exp(-D/70)+re.f,e=es*(1+2.6*re.z*D/60),c=Math.cos(a),m=Math.sin(a),u=(X*c-Y*m)*e,w=(X*m+Y*c)*e,h=re.fr*cl((D-7)/7),l=re.m;r=4;g=6;b=20;const sx=Math.round(F.x+u),sy=Math.round(F.y+w),i=(sy*W+sx)*4;if(sx>=0&&sy>=0&&sx<W&&sy<F.h){frio(C3,0,F.sem[i]*l,F.sem[i+1]*l,F.sem[i+2]*l,h);r=C3[0];g=C3[1];b=C3[2];}
+          if(re.k>0){const G=re.foto,xx=cl(Math.round(G.x+u*G.e),0,W-1),yy=cl(Math.round(G.y+w*G.e),0,G.h-1),o=(yy*W+xx)*4;r+=(G.px[o]-r)*re.k;g+=(G.px[o+1]-g)*re.k;b+=(G.px[o+2]-b)*re.k;}}
         else if(d<=rr){r*=1-k;g*=1-k;b*=1-k;const sx=Math.round(F.x+X*es),sy=Math.round(F.y+Y*es);if(sx>=0&&sy>=0&&sx<W&&sy<F.h){const i=(sy*W+sx)*4,l=F.ganho||1.05;r=F.sem[i]*l;g=F.sem[i+1]*l;b=F.sem[i+2]*l;if(k){const c=r*.34+g*.44+b*.22,m=k*cl((Math.hypot(sx-F.x,sy-F.y)-7)/7);r+=(c*.60-r)*m;g+=(c*.80-g)*m;b+=(Math.min(255,c*1.2+16)-b)*m;}}}
         else{if(re){r=L(4,r,re.w);g=L(6,g,re.w);b=L(20,b,re.w);}const prof=K/d*2.2-z,row=Math.floor(prof*2.1),fr=prof*2.1-row,A_=((Math.atan2(Y,X)+(re?re.b+re.tw*rr/d:0))/TAU+.5)*14+(row&1)*.5,se=Math.floor(A_),fs=A_-se,h=ac(((se%14)+14)%14,row);
           const ve=re?Math.ceil(cl((re.n*(.80+.40*h)-d)/46)*5)/5:1;if(h>some*1.08&&ve>0){const r_=r,g_=g,b_=b;const junta=fr<.13||fs<.05+.35/Math.max(6,d*.45),c=junta?.34:(.66+.5*ac(h*91,row))*(fr<.30?1.22:fr>.86?.76:1),lz=cl(1.45-d/(rr*3.4)),fd=cl(.34+d/170);r=c*(70*fd+LZ[0]*lz);g=c*(84*fd+LZ[1]*lz);b=c*(126*fd+LZ[2]*lz);if(ve<1){r=L(r_,r,ve);g=L(g_,g,ve);b=L(b_,b,ve);}}
           const br=cl(1-Math.abs(d-rr)/4)*(d>rr?1:0)*(re?re.a:1);if(br>0){r+=(BR[0]-r)*br*.8;g+=(BR[1]-g)*br*.8;b+=(BR[2]-b)*br*.8;}
           // a luz que ele traz na mão bate nas pedras em degraus
           if(lu){const lx=x-lu[0],ly=(y-lu[1])*.92,v=cl(1-Math.sqrt(lx*lx+ly*ly)/lu[2]),e=Math.floor(v*v*7+[0,.5,.12,.62,.75,.25,.87,.37,.18,.68,.06,.56,.93,.43,.81,.31][(y&3)*4+(x&3)])/7*lu[3];if(e>0){const m=.12+(r+g+b)/250,c=lu[4];r+=c[0]*e*m;g+=c[1]*e*m;b+=c[2]*e*m;}}}
-        if(re&&re.g>0){const gl=cl(1-d*es/re.gr)*re.g;r+=(90-r)*gl*.5;g+=(170-g)*gl*.8;b+=(255-b)*gl;}
+        if(re&&re.g>0){const gl=cl(1-d*es/re.gr)*re.g,c=re.gc;r+=(c[0]-r)*gl*.5;g+=(c[1]-g)*gl*.8;b+=(c[2]-b)*gl;}
         q[p]=r;q[p+1]=g;q[p+2]=b;q[p+3]=255;}fim(P);};
   // lascas de pedra soltas: a face virada para a luz fica da cor dela
   const lascas=(P,s,cx,cy,rr,some,lu)=>{for(const [a,c,v,i] of s.p){const k=(((c+s.z*.05*v)%1)+1)%1,d=(1-k)*112+rr*.6,X=cx+Math.cos(a+k*1.3)*d*.62,Y=cy+Math.sin(a+k*1.3)*d,e=Math.max(1,Math.round((1-k)*(i%3?3:5))),gi=ac(i,3),al=some>.12&&gi<some*1.7?.95:0;if(!al)continue;const l=cl(1-Math.hypot(X-lu[0],Y-lu[1])/lu[2])*lu[3]/230;for(let m=0;m<=e;m++)for(let n=0;n<=e-(m===0||m===e?1:0);n++){const b=n<1?1.25:m+n<e?1:.52;P.ponto(X+m,Y+n,[(.40+lu[4][0]*l)*b,(.47+lu[4][1]*l)*b,(.70+lu[4][2]*l)*b],al);}}};
@@ -40,7 +41,7 @@ window.Descida=(app,H,nm,cor,EU,volta)=>{const F=app.foto||vazia(H),gente=recort
       des(P,t,s,A){const q=onde(t,A),{u,mz,x,y}=q,longe=1-sv(0,1.25,t),boca=sv(.3,1.25,t),cx=L(60+Math.sin(A.v*.9)*2*boca,F.x,longe),cy=L(L(H*.36,H*.20,sv(0,3.4,u)),F.y,longe),r0=Math.max(4,L(30,13,sv(0,3.4,u))-sv(S-.6,S+1.6,u)*8),rr=r0+(o.torce?(1-sv(0,.65,t))*18:longe**3*260),es=L(1,25/r0,boca),some=sv(1.9,3.7,u),tem=sv(.45,1.1,u),lu=[x,y,o.raio,tem*1.35*(.92+.08*Math.sin(A.v*4)),o.luz];
         F.ganho=L(1,o.claro||1.05,boca);
         // o redemoinho não desfaz: ele encolhe girando até virar a boca, e as fiadas nascem da beirada dele ainda torcidas e se endireitam. a luz das pedras vai do azul da magia ao quente do fogo
-        let re=null;if(o.torce){const b=4.3*(1-Math.exp(-t/.55)),q=sv(.5,1.6,t);re={r:r0,f:b+.7*t,b,tw:2.4*(1-sv(.2,1.9,t)),n:rr+sv(0,1,t)*250,w:sv(.2,1,t),m:L(.5,1,boca),g:.55*(1-sv(.2,1.3,t)),gr:78,a:sv(.1,.5,t),lz:[0,1,2].map(i=>L([44,104,190][i],LZ0[i],q)),br:[0,1,2].map(i=>L([150,215,255][i],BR0[i],q))};}
+        let re=null;if(o.torce){const T=o.torce,b=4.3*(1-Math.exp(-t/.55)),q=sv(.5,1.6,t),fr=T.frio||[44,104,190],ar=T.aro||[150,215,255],l1=T.quente||LZ0,a1=T.boca||BR0,so=T.foto?1-sv(.35,1.7,t):1;/* com outra foto, o redemoinho se abre nela, já pequena lá no alto */re={r:r0,f:T.foto?TAU*(1-Math.exp(-t/.8)):b+.7*t,b,z:so,fr:T.foto?0:1,foto:T.foto,k:T.foto?sv(.25,1.0,t):0,tw:2.4*(1-sv(.2,1.9,t)),n:rr+sv(0,1,t)*250,w:sv(.2,1,t),m:L(.5,1,boca),g:.55*(1-sv(.2,1.3,t)),gr:78,gc:T.brilho||[90,170,255],a:sv(.1,.5,t),lz:[0,1,2].map(i=>L(fr[i],l1[i],q)),br:[0,1,2].map(i=>L(ar[i],a1[i],q))};}
         poco(P,A,s.z,cx,cy,rr,some,es,o.frio||0,lu,re);o.boca?.(P,t,cx,cy,es);
         for(const f of s.f){const l=2+s.v*3.2*f[2];for(let i=0;i<l;i++)P.ponto(f[0],f[1]+i,[.70,.78,1],(.12+.30*f[2]*Math.min(1,s.v/4))*(1-i/l));}
         lascas(P,s,cx,cy,rr,some,lu);
@@ -61,7 +62,7 @@ window.Descida=(app,H,nm,cor,EU,volta)=>{const F=app.foto||vazia(H),gente=recort
       chama(P,t*1.6,1.1+sv(.1,1.4,t)*.7,sv(.1,1,t));
       for(const [x0,y0,r,g,b] of gente){const X=x0-cx,Y=y0-cy,d0=Math.sqrt(X*X+Y*Y),a0=Math.atan2(Y,X),ini=.35+d0*.030;for(let k=0;k<5;k++){const v=cl((t-ini-k*.035)/.95),w=v*v*v;if(k&&v<=0||v>=1)continue;const d=d0*(1-w),a=a0+w*4.2,f=1-k*.17;P.ponto(cx+Math.cos(a)*d+(v<=0?tr*.5:0),cy+Math.sin(a)*d-(v>0?Math.sin(v*Math.PI)*5:0),[L(r/255,.80,w*.8),L(g/255,.93,w*.8),L(b/255,1,w*.8)],f);}}}},
   // 3. o poço, com a sala parada lá na boca e o fogo azul ainda agarrado nele
-  queda({mus:'sonho',solta:4.6,frio:1,torce:1,luz:[6,84,205],raio:58,quadro:(A,s)=>(2+((A.v*.6|0)&1))*31+20+((A.v*(4+s.v)|0)%3),pz:(i,z)=>i%4?[L(.55,.86,z),L(.84,.36,z),L(1,.18,z)]:[L(.9,1,z),L(1,.80,z),L(1,.40,z)],faz:k=>k>.6?[.90,.98,1]:k>.3?[.44,.78,1]:[.18,.42,.95],
+  queda({mus:'sonho',solta:4.6,frio:1,torce:{},luz:[6,84,205],raio:58,quadro:(A,s)=>(2+((A.v*.6|0)&1))*31+20+((A.v*(4+s.v)|0)%3),pz:(i,z)=>i%4?[L(.55,.86,z),L(.84,.36,z),L(1,.18,z)]:[L(.9,1,z),L(1,.80,z),L(1,.40,z)],faz:k=>k>.6?[.90,.98,1]:k>.3?[.44,.78,1]:[.18,.42,.95],
     boca:(P,t,X,Y,es)=>chama(P,(2.8+t)*1.6,(1.8-.7*sv(0,.8,t))/es,1-sv(.5,1.5,t),X,Y+(base-F.y)/es,1),falas:[[4.5,[[EU,'A fogueira ficou lá em cima.'],[EU,'Igual quando eu peguei a pedra.']]]]})
   ];
   if(!volta)return F.pri?ida:[corre(ida[0],[[0,1],[.4,2.7]],{mus:'ceu'}),corre(ida[1],[[0,.45],[.95,2.8]],{mus:'ceu'}),corre(ida[2],[[0,0],[.45,1.1],[1.25,3.1],[1.5,5.3],[2.1,7.2]],{mus:'ceu',sai:.2})];
@@ -93,6 +94,9 @@ window.Descida=(app,H,nm,cor,EU,volta)=>{const F=app.foto||vazia(H),gente=recort
       for(const [x0,y0,r_,g,b] of gente){const s=ac(x0,y0),v=cl((t-.2-(F.ny+5-y0)*.010-s*.22)/.62);if(v<=0)continue;for(let k=v<1?2:0;k>=0;k--){const z=cl(v-k*.05),w=(1-z)**2,X=F.x+(s-.5)*8,Y=base-7;P.ponto(L(x0,X,w),L(y0,Y,w)-Math.sin(z*Math.PI)*(9+s*20),[L(r_/255,.80,w),L(g/255,.93,w),L(b/255,1,w)],1-k*.3);}}
       const po=t-1.15;if(po>0&&po<.6)for(let i=0;i<26;i++){const a=i/26*TAU,d=4+po*46*(.6+(i*7%5)*.12);P.ponto(F.nx+Math.cos(a)*d,F.ny+Math.sin(a)*d*.45,[.72,.80,.92],(1-po/.6)*.85);}}};
   if(F.pri&&S)return[erguer,subir,voltar];const v=corre(voltar,[[0,S?.02:.1],[.75,1.5],[1.35,3.4]],{mus:null,entra:S?0:.12});return S?[corre(erguer,[[0,.12],[.85,2.3]],{mus:null,sai:.14}),corre(subir,[[0,.1],[.55,1.4],[.7,2.4],[1.4,4.2]],{mus:null,entra:.12}),v]:[v];};
+window.Gira=gira;
+// de costas, com o desenho em dobro
+const DEITA={z:.5,deita:-1.1,eixo:[47,32],quadro:A=>(A.v*7|0)%8};
 // a primeira queda, a da pedra: o beco vira a boca do poço e a luz roxa dela cai em volta dele. a foto do beco chega na hora: quem chama guarda F e vai enchendo
-window.Poco=(app,F,H,nm,cor,o)=>window.Descida(Object.assign(Object.create(app),{foto:F}),H,nm,cor,null,2)({mus:'sonho',solta:4.6,luz:[118,52,190],raio:62,claro:1.55,z:.5,deita:-1.1,eixo:[47,32],quadro:A=>(A.v*7|0)%8,pz:(i,z)=>i%4?[L(.80,.62,z),L(.55,.36,z),1]:[1,L(.9,.72,z),L(1,.5,z)],faz:k=>k>.6?[1,.92,1]:k>.3?[.78,.50,1]:[.46,.22,.86],...o});
+window.Poco=(app,F,H,nm,cor,o)=>window.Descida(Object.assign(Object.create(app),{foto:F}),H,nm,cor,null,2)({mus:'sonho',solta:4.6,luz:[118,52,190],raio:62,claro:1.55,...DEITA,pz:(i,z)=>i%4?[L(.80,.62,z),L(.55,.36,z),1]:[1,L(.9,.72,z),L(1,.5,z)],faz:k=>k>.6?[1,.92,1]:k>.3?[.78,.50,1]:[.46,.22,.86],...o});
 })();

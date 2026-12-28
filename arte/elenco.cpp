@@ -7,6 +7,7 @@ void olhos(Img&I,const Cam&C){f sp=sinf(C.pitch),cp=cosf(C.pitch);for(auto&o:OLH
     int ok=0;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){int a=x+i,b=y+j;if(a<0||b<0||a>=I.w||b>=I.h)continue;int m=I.mid[b*I.w+a];if(m>=0&&MT[m].pele)ok++;}if(ok<3)continue;
     for(int j=0;j<al;j++)for(int i=0;i<(C.ppm>26?2:1);i++){int a=x+i,b=y-1+j;if(a<0||b<0||a>=I.w||b>=I.h)continue;unsigned char*q=&I.d[(b*I.w+a)*9];if(!q[7])continue;V c=MT[o.m].c;q[0]=c.x*255;q[1]=c.y*255;q[2]=c.z*255;q[5]=190;q[6]=MT[o.m].emis>0?255:0;q[7]=255;if(C.ppm>26&&j==0&&i==0&&MT[o.m].emis<=0){q[0]=q[1]=q[2]=250;}}}}
 Img boneco(const Pose&P,const Look&L,f yaw,f ppm,int w,int h,f cy=.72f,f pitch=PIT){OLHOS.clear();QUAD=true;QR=rotY(-yaw);Scene S;human(S,{0,0,0},yaw,P,L);S.seal();ppm*=Z;w=(int)(w*Z)/2*2+4;h=(int)(h*Z)/2*2+4;gPe=lrintf(h*.5f+cy*cosf(pitch)*ppm);Cam C{{0,cy,0},pitch,ppm,w,h};Opt O;O.pix=true;O.edge=.09f;O.sil=.50f;O.edgeK=.55f;O.aoR=.05f;O.maxd=14;O.ss=5;Img I=render(S,C,O);olhos(I,C);return I;}
+int shade_(int c){int r=(c>>16&255)*7/10,g=(c>>8&255)*7/10,b=(c&255)*3/4;return r<<16|g<<8|b;}
 f dir(int k){return -1.5708f+k*.7854f;}
 Pose olha(Pose p,f a=.24f){p.headP-=a;return p;}
 int main(int ac,char**av){PIXT=true;
@@ -56,12 +57,13 @@ int main(int ac,char**av){PIXT=true;
     for(int i=0;i<3;i++){Pose p;f k=i/2.f;p.shR=1.2f+.45f*k;p.elR=.3f-.25f*k;p.lean=.3f+.25f*k;p.hipL=-.6f;p.hipR=.75f;p.kneeR=.6f;p.shL=-.4f;p.elL=.6f;p.sway=-1.1f;P(p,b,dir(4)-.25f);}salva("irmao",v);
     // rosto do Arquimago olhando para cima, direto para nós
     v.clear();{QUAD=true;QR=rotY(-dir(0));Look g=a;g.staff=-1;g.gem=-1;g.headS=1.25f;g.olho=.62f;Pose p;p.headP=-.42f;p.outL=p.outR=.35f;Scene S;human(S,{0,0,0},dir(0),p,g);S.seal();Cam C{{0,1.70f,.12f},.80f,68,104,92};Opt O;O.pix=true;O.edge=.05f;OLHOS.clear();O.sil=.5f;O.edgeK=.6f;O.aoR=.05f;O.maxd=14;v.push_back(render(S,C,O));}salva("rosto",v);}
-  if(on("duelo")||on("capa")||on("roupas")||on("jato")||q=="criancas"||q=="rostosp"||q=="solto"){const bool SJ=q=="jato";
+  if(on("duelo")||on("capa")||on("roupas")||on("jato")||q=="criancas"||q=="rostosp"||q=="solto"||q=="soltos"){const bool SJ=q=="jato";
     Look m;m.brilho=brl;m.H=1.60f;m.headS=2.02f;m.skin=skin;m.top=m.sleeve=robe;m.trim=robeT;m.legs=robeD;m.shoe=shoe;m.bottom=2;m.belt=leather;m.fat=1.56f;m.cloak=robeD;m.mant=robe;m.tab=robeT;m.pouch=leather;
     Look a=m;a.hair=hbrown;a.hairT=1;Look b=m;b.hatT=1;b.hatM=robe;b.beard=hgrey;b.hair=hgrey;b.hairT=4;Look c=m;c.hatT=5;c.hatM=robe;c.hairT=0;c.eye=eyeG;c.skin=shade;c.mant=-1;c.brilho=-1;Look d=m;d.hatT=8;d.hatM=robe;d.hairT=0;d.beard=hgrey;d.eye=eyeG;d.skin=pale;d.mant=-1;d.brilho=-1;
     // caindo de costas, de manto cinza: corpo dobrado, braços e pernas ficando para cima. aqui ele está em pé e de lado; quem deita é a cena. no dobro do tamanho porque na queda ele aparece de perto
-    if(q=="solto"||q=="all"){Look b=a;b.mant=-1;std::vector<Img> v;for(int i=0;i<8;i++){Pose p;f u=i*.7854f,s=sinf(u),c=cosf(u);p.lean=-.05f+.04f*s;p.headP=.04f+.06f*c;p.twist=.08f*s;p.shR=1.62f+.18f*s;p.outR=.22f;p.elR=.10f+.10f*c;p.shL=2.0f+.20f*c;p.outL=.45f;p.elL=.35f-.12f*s;
-        p.hipL=1.30f+.14f*s;p.hipR=1.02f-.16f*s;p.kneeL=.70f+.18f*c;p.kneeR=.85f-.18f*c;p.abre=.12f;p.solto=.80f;p.sway=u;p.lift=.42f;v.push_back(boneco(p,b,dir(2)-.30f+.05f*s,50,140,140,.92f,.22f));}salva("solto",v);if(q=="solto")return 0;}
+    auto cai=[&](const std::string&n,Look L){std::vector<Img> v;for(int i=0;i<8;i++){Pose p;f u=i*.7854f,s=sinf(u),c=cosf(u);p.lean=-.05f+.04f*s;p.headP=.04f+.06f*c;p.twist=.08f*s;p.shR=1.62f+.18f*s;p.outR=.22f;p.elR=.10f+.10f*c;p.shL=2.0f+.20f*c;p.outL=.45f;p.elL=.35f-.12f*s;
+        p.hipL=1.30f+.14f*s;p.hipR=1.02f-.16f*s;p.kneeL=.70f+.18f*c;p.kneeR=.85f-.18f*c;p.abre=.12f;p.solto=.80f;p.sway=u;p.lift=.42f;v.push_back(boneco(p,L,dir(2)-.30f+.05f*s,50,140,140,.92f,.22f));}salva(n,v);};
+    if(q=="solto"||q=="all"){Look b=a;b.mant=-1;cai("solto",b);if(q=="solto")return 0;}
     // quadros por direção: 0-3 parado, 4-11 andando, 12 arma, 13-15 conjura, 16 golpe, 17-19 cai, 20-22 esquiva
     int pedra=mt(0xa89888,0x7c6c64,PLAIN),pano=mt(0xe8f4ec,0xb0ccc4,PLAIN),couro=mt(0x5c3a28,0x3c241a,PLAIN);
     auto veste=[&](Look L,int e){
@@ -127,15 +129,17 @@ int main(int ac,char**av){PIXT=true;
       return v;};
     auto guarda=[&](const std::string&n,Look L,int e,int w,int h,bool anda){if(!SJ)salva("mago"+n,folha(L,e,25,w,h));if(SJ||q=="all")salva("jato"+n,folhaJ(L,e,25,w,h,anda));};
     // quem joga no cooperativo: três meninos e três meninas, com o manto de cada elemento, e a roupa de praia de antes
-    if(q=="criancas"||q=="rostosp"||q=="all"){std::vector<Img> ro,ro2;struct C{int pele,cab,tipo;bool m;};C cs[6]={{skin,hbrown,1,false},{skin3,hblack,7,false},{skin2,hblack,8,false},{skin3,hblack,5,true},{skin2,hblack,2,true},{skin,hred,6,true}};
+    if(q=="criancas"||q=="rostosp"||q=="soltos"||q=="all"){std::vector<Img> ro,ro2;struct C{int pele,cab,tipo;bool m;};C cs[6]={{skin,hbrown,1,false},{skin3,hblack,7,false},{skin2,hblack,8,false},{skin3,hblack,5,true},{skin2,hblack,2,true},{skin,hred,6,true}};
       int cam[6]={mt(0x44a8d0,0x3490b8),mt(0xf4b840,0xe0a034),mt(0xf06c50,0xd85844),mt(0xf8d850,0xe8c040),mt(0xf484a4,0xe06c8c),mt(0x60c494,0x4cac7c)},cal[6]={mt(0xf08048,0xb05028),mt(0x3c6cb4,0x284878),mt(0x486458,0x304438),mt(0xe85c74,0xa83c50),mt(0xf4f0e0,0xc0b8a0),mt(0xf0e0b8,0xb8a47c)};
-      for(int i=0;i<6;i++){Look k=m;k.H=1.50f;k.headS=2.10f;k.skin=cs[i].pele;k.hair=cs[i].cab;k.hairT=cs[i].tipo;k.fat=cs[i].m?1.46f:1.52f;for(int e=0;e<4;e++){Look v=veste(k,e);{Pose p;p.outL=p.outR=.3f;p.elL=p.elR=.5f;ro2.push_back(boneco(olha(p,.30f),v,dir(0),52,104,120,.94f));}if(q=="rostosp")continue;std::string n=std::to_string(8+i)+"_"+std::to_string(e);salva("mago"+n,folha(v,e,25,66,64));salva("jato"+n,folhaJ(v,e,25,66,64,false));}
+      for(int i=0;i<6;i++){Look k=m;k.H=1.50f;k.headS=2.10f;k.skin=cs[i].pele;k.hair=cs[i].cab;k.hairT=cs[i].tipo;k.fat=cs[i].m?1.46f:1.52f;for(int e=0;e<4;e++){Look v=veste(k,e);{Pose p;p.outL=p.outR=.3f;p.elL=p.elR=.5f;ro2.push_back(boneco(olha(p,.30f),v,dir(0),52,104,120,.94f));}if(q=="rostosp"||q=="soltos")continue;std::string n=std::to_string(8+i)+"_"+std::to_string(e);salva("mago"+n,folha(v,e,25,66,64));salva("jato"+n,folhaJ(v,e,25,66,64,false));}
         Look p=boy;p.H=1.32f;p.headS=1.92f;p.fat=1.20f;p.skin=cs[i].pele;p.hair=cs[i].cab;p.hairT=cs[i].tipo;p.top=cam[i];p.sleeve=cs[i].pele;p.legs=cal[i];p.canela=cs[i].pele;p.shoe=cs[i].pele;p.belt=0;p.trim=0;p.pouch=-1;if(cs[i].m){p.bottom=1;p.legs=cam[i];p.barra=.54f;p.trim=cal[i];}
+        if(q=="soltos"||q=="all"){/* deitada, a roupa pega luz demais: usa o tom que ela tem de pé */static const int RT[6]={0x408078,0xa07438,0x963241,0xa48644,0x985470,0x487868},RC[6]={0xb05c38,0x34588c,0x40544c,0xb04a5c,0xb8b0a0,0xb4a88c};Look z=p;z.top=mt(RT[i],shade_(RT[i]));z.legs=cs[i].m?z.top:mt(RC[i],shade_(RC[i]));if(cs[i].m)z.trim=mt(RC[i],shade_(RC[i]));cai("cai"+std::to_string(i),z);}if(q=="soltos")continue;
         {Pose o;o.outL=o.outR=.25f;o.elL=o.elR=.4f;ro.push_back(boneco(olha(o,.30f),p,dir(0),54,104,120,.86f));}if(q=="rostosp")continue;
         std::vector<Img> v;for(int d=0;d<5;d++){anda(p,d,.60f,27,42,48,v);for(int z=0;z<2;z++){Pose o;o.outL=o.outR=.22f;o.elL=o.elR=.35f;o.lift=-.008f*z;o.hipL=.05f;o.hipR=-.05f;o.headY=z?.18f:0;v.push_back(boneco(olha(o),p,dir(d),27,42,48));}}
         for(int z=0;z<4;z++){Pose o;f u=z/3.f;o.lean=.25f+.45f*u;o.hipL=.6f+.9f*u;o.kneeL=.7f+.9f*u;o.hipR=.5f+.8f*u;o.kneeR=.7f+.9f*u;o.shL=.4f+.4f*u;o.shR=.6f+.5f*u;o.elL=.5f;o.elR=.2f;o.headP=.25f*u;v.push_back(boneco(olha(o,.1f),p,dir(4),27,42,48));}
         for(int z=0;z<2;z++){Pose o;o.shL=o.shR=1.15f+.05f*z;o.elL=o.elR=.75f;o.outL=o.outR=.06f;o.headP=.12f;v.push_back(boneco(olha(o,.05f),p,dir(0),27,42,48));}
         salva("praia"+std::to_string(i),v);}
+      if(q=="soltos")return 0;
       // retratos: 0-5 de praia, 6-29 de manto (seis crianças vezes quatro elementos), 30-35 mãe e pai em três tons
       {int mai=mt(0xf48464,0xe0705a),cmp=mt(0xfcf6e4,0xe4d8c0),pal=mt(0xf0cc74,0xc8a04c,STRAW);for(int t=0;t<3;t++){int pl=t==0?skin:t==1?skin2:skin3;Look a1;a1.H=1.62f;a1.headS=1.62f;a1.fat=1.16f;a1.skin=pl;a1.hair=t?hblack:hbrown;a1.hairT=2;a1.top=mai;a1.sleeve=pl;a1.legs=pl;a1.shoe=pl;a1.hatT=2;a1.hatM=pal;a1.brilho=brl;Look b1=a1;b1.H=1.74f;b1.headS=1.56f;b1.fat=1.30f;b1.hairT=1;b1.hatT=0;b1.top=b1.sleeve=cmp;for(Look*L:{&a1,&b1}){Pose p;p.outL=p.outR=.25f;p.elL=p.elR=.4f;ro2.push_back(boneco(olha(p,.30f),*L,dir(0),52,104,120,1.02f));}}}
       ro.insert(ro.end(),ro2.begin(),ro2.end());salva("rosto_praia",ro);
