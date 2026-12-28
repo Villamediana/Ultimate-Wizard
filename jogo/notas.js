@@ -1,5 +1,6 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.13.4',d:'28/12/2026',n:['O inimigo recupera metade só do que perdeu desde a última vez que você levantou']},
  {v:'0.13.3',d:'28/12/2026',n:['Quando você levanta, o inimigo recupera metade do que perdeu, nas duas vezes']},
  {v:'0.13.2',d:'28/12/2026',n:['A chama que levanta você se espalha, e o inimigo que ela toca também recupera parte da vida','As listas agora deslizam no embalo do dedo']},
  {v:'0.13.1',d:'28/12/2026',n:['Agora dá para levantar duas vezes antes de voltar para a fogueira, e não três']},

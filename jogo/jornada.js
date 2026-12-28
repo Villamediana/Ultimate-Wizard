@@ -6,7 +6,7 @@ const el_=s=>s>15?4:s&3; // cor de um símbolo: os dois escondidos não têm ele
 const OPOSTA={N:'S',S:'N',L:'O',O:'L'},BARRA=['espinho','fogo','nevoa','racha'];
 const {FORCA,DOR}=G,ALMA={sombra:1,brasa:1,morcego:1,arqueira:2,lodo:2,armadura:3,golem:5,invocador:4,cavaleiro:4,lobo:2,bruto:6,assassino:4,xama:4};
 const VIDAS=2,LEVA=[1,.5,.25]; // quantas vezes ele levanta antes de voltar para a fogueira, e quanto da alma sobra para quem levantou nenhuma, uma ou duas vezes na mesma luta
-const SARA=.5; // a chama da vida não escolhe: a luz que levanta ele se espalha, e o inimigo vivo que ela toca recupera metade do que perdeu
+const SARA=.5; // a chama da vida não escolhe: a luz que levanta ele se espalha, e o inimigo vivo que ela toca recupera metade do que perdeu naquela rodada, contada desde a última vez que ele levantou
 const PASSAGEIRO='PcbeJB"EF',volta=id=>PASSAGEIRO.includes(id[0])&&id!=='cad'; // o que volta ao lugar quando se descansa; a trava do baú não muda
 const DURA=['esc','efs','cmk','casca','cascat','cesp','cfim','cel','espelho','colosso','cok','tita','vela','velax','voo','barato','bracos','brk','rastro','veloz','forte','cdcouro','cdfonte','certos','cdamp','cdref'];  // o que continua valendo ao passar de sala
 // um livro aberto: uma folha por vez, toca para virar
@@ -352,7 +352,7 @@ class Jornada{
   ressurge(){const L=this.L,m=this.eu,V=this.V,X=m.x*E,Y=m.y*E,t=this.res_++,c=this.s.f.corvo2?[.66,.88,1]:[.80,.66,1],som=this.app.som;if(t===11){som?.toca('segredo');this.app.vibra(25);V.fx.anel(X,Y-3,20,c,.5);}
     if(t>8&&t<30)for(let i=0;i<4;i++){const a=R()*6.283,q=22+R()*26;this.P.solta({x:X+Math.cos(a)*q,y:Y-8+Math.sin(a)*q*.7,vx:-Math.sin(a)*46,vy:Math.cos(a)*34,v:.55,r:c[0],gg:c[1],b:c[2],f:3,s:R()<.35?2:1,puxa:[X,Y-10],fo:260,gi:50});}
     if(t>=12&&t<32)m.cai=Math.max(0,Math.round(26*(1-(t-12)/18)));
-    if(t===32){m.hp=m.max;m.fol=m.mfol;m.cai=0;m.salvo=1;m.girou=16;m.conj=16;this.s.hp=m.hp;this.vida_={x:m.x,y:m.y,r:4,c,l:L.m.filter(q=>q.time===1&&q.hp>0&&!q.fora&&q.tipo!=='mao').map(q=>({q,t:0,falta:Math.round((q.max-q.hp)*SARA)}))};L.desprende(m);V.treme=8;V.fx.anel(X,Y-6,40,[1,1,1],.5);V.fx.racha(X,Y);som?.toca('nivel');som?.toca('trombada');this.app.vibra(80);for(let i=0;i<40;i++){const a=R()*6.283,q=50+R()*90;this.P.solta({x:X,y:Y-8,vx:Math.cos(a)*q,vy:Math.sin(a)*q*.7,v:.4+R()*.4,r:c[0],gg:c[1],b:c[2],f:2.4,s:R()<.4?2:1});}
+    if(t===32){m.hp=m.max;m.fol=m.mfol;m.cai=0;m.salvo=1;m.girou=16;m.conj=16;this.s.hp=m.hp;this.vida_={x:m.x,y:m.y,r:4,c,l:L.m.filter(q=>q.time===1&&q.hp>0&&!q.fora&&q.tipo!=='mao').map(q=>{const falta=Math.round(Math.max(0,(q.rodada_??q.max)-q.hp)*SARA);q.rodada_=q.hp+falta;return{q,t:0,falta};})};L.desprende(m);V.treme=8;V.fx.anel(X,Y-6,40,[1,1,1],.5);V.fx.racha(X,Y);som?.toca('nivel');som?.toca('trombada');this.app.vibra(80);for(let i=0;i<40;i++){const a=R()*6.283,q=50+R()*90;this.P.solta({x:X,y:Y-8,vx:Math.cos(a)*q,vy:Math.sin(a)*q*.7,v:.4+R()*.4,r:c[0],gg:c[1],b:c[2],f:2.4,s:R()<.4?2:1});}
       for(const q of L.m){if(q.time!==1||q.hp<=0||q.fora||N.TIPOS[q.tipo].enorme)continue;const x=q.x-m.x,y=q.y-m.y,l=Math.hypot(x,y)||1;if(l<48){q.kx+=x/l*(9-l*.12);q.ky+=y/l*(9-l*.12);}}}
     if(t>=38){this.res_=0;m.pisca=96;}}
   // a onda da chama corre pelo chão, com o jogo já andando. em quem ela encosta, a mesma luz desce e devolve um pouco de vida
