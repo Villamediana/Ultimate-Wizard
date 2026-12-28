@@ -121,6 +121,26 @@ class Historia{
     const g=O+104;for(let x=x0+6;x<x1-5;x++)if((x*7)%11>1)pinta(P,x,g+Math.round(Math.sin(x*.12)*1.4),fr);ventoinha(P,58,g,ink,.9);for(let j=0;j<9;j++)for(let i=0;i<5;i++)pinta(P,56+i,g-j,[60,36,44]);
     // o cachorro sentado na porta
     ['...xx.','..xxxx','..xxx.','x.xx..','xxxxx.','.xxxx.','.x.x..'].forEach((l,j)=>[...l].forEach((c,i)=>{if(c==='x')pinta(P,70+i,g-6+j,ink);}));for(let i=0;i<26;i++)pinta(P,60+i+Math.round(Math.sin(i*.4)*2),g+2+i*.8,fr);for(const [x,y] of [[24,O+40],[34,O+36],[92,O+48]])for(let i=-3;i<=3;i++)pinta(P,x+i,y+(Math.abs(i)>1?0:1),fr);}});}
+  // o mapa que ela está fazendo: a tinta vai andando no papel, e um pedaço fica em branco de propósito
+  if(qual==='mapa'){
+  C.push({d:9.6,mus:'amor',entra:.5,sai:.6,falas:[[5.2,[['lia','Aqui é a vila. Aqui é a gente.'],[EU,'Esse sou eu? Tá sem cabeça.'],['lia','Acabou a folha.']]],[7.4,[[EU,'E esse pedaço em branco?'],['lia','Não fui ainda. É a parte que eu mais gosto.']]]],ini(P,s,A){s.f=[...Array(5)].map((_,i)=>[20+i*24,-10-i*34,i]);},anda(P,t,s,A){for(const f of s.f){f[1]+=.42+.06*f[2];f[0]+=Math.sin(A.v*1.3+f[2]*2)*.45-.12;if(f[1]>H+8){f[1]=-8;f[0]=30+R()*90;}}},des(P,t,s,A){const x0=8,x1=112,y0=O+6,y1=O+138,ink=[84,54,58],fr=[150,112,96],ag=[92,128,150],n_=Math.max(0,(t-.5)*260),mancha=(x,y,r,c,a)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r)P.ponto(x+i,y+j,c,a);};
+    // a grama de perto, com a sombra da árvore
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const g=Arte.ruido(x*.10,y*.16)*.6+Arte.ruido(x*.5,y*.22)*.4,so=Arte.ruido(x*.045+3,y*.05+Math.sin(A.v*.4)*.12)>.52?.78:1,c=g>.62?[118,148,74]:g>.46?[98,130,64]:g>.32?[80,112,56]:[64,94,50];pinta(P,x,y,c.map(v=>v*so));}
+    // o papel, dobrado em quatro
+    for(let y=y0;y<=y1+3;y++)for(let x=x0;x<=x1+3;x++){if(x>x1-9&&y<y0+9&&(x1-x)+(y-y0)<9)continue;if(x>x1||y>y1){if(x>x0+2&&y>y0+2)P.ponto(x,y,[.10,.14,.08],.45);continue;}const b=x===x0||x===x1||y===y0||y===y1,do_=x===60||y===O+72,n=Arte.ruido(x*.3,y*.3)*10,so=Arte.ruido(x*.045+3,y*.05+Math.sin(A.v*.4)*.12)>.52?.90:1;pinta(P,x,y,(b?[190,164,124]:do_?[216-n,196-n,158-n]:[234-n,217-n,180-n]).map(v=>v*so));}
+    let k=0,px=0,py=0;const risca=(a,c,o={})=>{for(let i=1;i<a.length;i++){const [x,y]=a[i-1],[X,Y]=a[i],l=Math.max(1,Math.round(Math.max(Math.abs(X-x),Math.abs(Y-y))));for(let q=0;q<l;q++,k++){if(k>=n_)continue;px=x+(X-x)*q/l;py=y+(Y-y)*q/l;if(!o.t||k%5<3)pinta(P,Math.round(px),Math.round(py),c);}}};
+    const casa_=(x,y,w=6)=>{risca([[x-w,y],[x-w,y-6],[x,y-12],[x+w,y-6],[x+w,y],[x-w,y]],ink);risca([[x-1,y],[x-1,y-4],[x+2,y-4],[x+2,y]],ink);};
+    const rio=[];for(let i=0;i<=26;i++)rio.push([x0+2+i*3.9,O+127+Math.sin(i*.5)*4-i*.35]);risca(rio,ag);risca(rio.map(([x,y])=>[x,y+4]),ag);
+    casa_(24,O+46);casa_(40,O+38);casa_(20,O+70);casa_(38,O+64,7);
+    // o moinho do Nico, do jeito que ele desenhou
+    risca([[53,O+98],[56,O+80],[64,O+80],[67,O+98],[53,O+98]],ink);risca([[56,O+80],[60,O+75],[64,O+80]],ink);risca([[60,O+79],[49,O+70]],ink);risca([[60,O+79],[71,O+70]],ink);risca([[60,O+79],[50,O+89]],ink);risca([[60,O+79],[70,O+88]],ink);
+    risca([[30,O+74],[40,O+88],[52,O+101],[70,O+103],[84,O+98]],fr,{t:1});
+    // a árvore e os dois embaixo dela. o dele ficou sem cabeça
+    risca([[84,O+94],[84,O+78]],ink);risca([[87,O+94],[87,O+78]],ink);const co=[];for(let a=0;a<=16;a++)co.push([85.5+Math.cos(a*.3927)*(12+(a&1)*2),O+70+Math.sin(a*.3927)*(8+(a&1)*2)]);risca(co,ink);
+    const gente_=(x,cab)=>{risca([[x,O+104],[x,O+96]],ink);risca([[x-3,O+99],[x+3,O+99]],ink);risca([[x,O+104],[x-2,O+109]],ink);risca([[x,O+104],[x+2,O+109]],ink);if(cab)risca([[x-2,O+95],[x+2,O+95],[x+2,O+91],[x-2,O+91],[x-2,O+95]],ink);};gente_(95,1);gente_(104,0);
+    // o lápis segue o traço e depois descansa em cima da folha
+    const pr=n_>=k,lx=pr?80:px,ly=pr?O+44:py+Math.sin(t*30)*.6;if(t>.45)for(let i=0;i<26;i++)for(let q=-1;q<=1;q++){const X=lx+i*(pr?.95:.62)-q*.5,Y=ly-i*(pr?.25:.85)+q*.8;P.ponto(X+2,Y+3,[.2,.14,.12],.16);pinta(P,Math.round(X),Math.round(Y),i<3?[60,44,52]:i>22?[214,120,120]:i>20?[180,180,190]:q<0?[250,204,100]:[222,160,58]);}
+    for(const [x,y,i] of s.f){mancha(x+2,y+4,2,[.1,.1,.06],.22);for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[2,-1],[1,-1]])P.ponto(x+a,y+b,i&1?[.90,.48,.18]:[.96,.68,.26],1);P.ponto(x-2,y+1,[.6,.3,.14],1);}}});}
   if(qual==='rua'){
   // fim de tarde em 1958: as lojas acesas, gente voltando do trabalho e o bonde chegando
   const placas=[['Discos',18.6],['Sapataria',68.5],['Café',123.8],['Flores',177.6],['Rádio',226]],rua=(P,A,t)=>{P.clima([.74,.52,.52],[.34,.31,.54],[-.4,.62,.62]);P.brilho=[1.7,1.12,.46];P.vazio=[24,22,44];P.pulso=1+.05*Math.sin(A.v*5);const cx=Math.round(L(96,34,sv(0,8.5,t))),cy=Math.round(Math.max(0,290-H)*.34);P.fundo('rua58',cx,cy);
@@ -155,7 +175,7 @@ class Historia{
   // ============================== FINAIS ==============================
   if(qual==='luz'){
   C.push({d:7,entra:1.2,sai:1,falas:[[1.8,[['narra','Nico cresceu de novo. Dessa vez, devagar.'],['narra','Aprendeu a fazer pão. Todo sábado ia no moinho.']]]],ini(P){TARDE(P);},des(P,t,s,A){P.fundo('vila',22,Math.round(L(70,40,cl(t/7))));P.ilumina();P.pinta();P.raios(A.v,1);}});
-  C.push({d:7,entra:1,sai:1.4,falas:[[1.6,[['narra','Doze anos depois, achou outra pedra.'],['narra','Dessa vez, avisou a Dona Berta.']]]],ini(P){noite(P);},des(P,t,s,A){P.fundo('vila',22,Math.round(L(40,20,cl(t/7))));P.pulso=1.1+.25*Math.sin(A.v*5);P.ilumina();P.pinta();}});
+  C.push({d:7,entra:1,sai:1.4,falas:[[1.6,[['narra','Fez o mapa da Lia de cabeça, pra não perder a rua.'],['narra','Doze anos depois, achou outra pedra.'],['narra','Dessa vez, avisou a Dona Berta.']]]],ini(P){noite(P);},des(P,t,s,A){P.fundo('vila',22,Math.round(L(40,20,cl(t/7))));P.pulso=1.1+.25*Math.sin(A.v*5);P.ilumina();P.pinta();}});
   C.push({d:4,entra:.6,sai:1.2,ini(P){P.estrelas=false;},des(P,t){P.chapado([8,6,14]);const a=sv(.6,1.4,t)*(1-sv(2.8,3.6,t));P.texto('1958',W/2,H*.44,[236,226,206],{meio:1,a});}});}
   if(qual==='fim58'){C.push({d:9,entra:1.6,sai:1.6,ini(P,s,A){A.fT=new N.Fluido(62,140);A.fT.it=8;P.clima([.62,.52,.52],[.27,.24,.35],[-.4,.62,.62]);},anda(P,t,s,A){const TT=Arte.a.t,q=(m,x,y,n)=>{for(let i=0;i<n;i++){const a=(R()*m.w)|0,b=(R()*m.h)|0;if(m.m[b*m.w+a])A.fT.sopra((x+a)/2,(y+b)/2,1.5,(R()-.5)*.5,-.6-R()*.6,N.FOGO,.18,.35);}};if(t>1.4){q(TT.ultimate_p,24,H*.34|0,20);q(TT.wizard_p,31,(H*.34|0)+20,16);}A.fT.passo();},des(P,t,s,A){P.chapado([8,6,14]);P.tinta(A.fT,0,[[.08,112,20,38],[.24,176,40,42],[.52,236,104,56],[.95,252,206,120]]);const a=sv(1.2,2.4,t);if(a>0){P.titulo('ultimate_p',24,H*.34|0,a);P.titulo('wizard_p',31,(H*.34|0)+20,a);}if(t>4){const a=cl((t-4)/1);P.texto('Fim da',W/2,H*.60,[255,240,206],{meio:1,a});P.texto('primeira parte',W/2,H*.60+13,[255,240,206],{meio:1,a});}}});}
   if(qual==='ficar'){
