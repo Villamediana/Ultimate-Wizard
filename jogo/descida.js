@@ -48,7 +48,9 @@ window.Descida=(app,H,nm,cor,EU,volta)=>{const F=app.foto||vazia(H),gente=recort
       // vem rodando do clarão, acha o eixo e fica olhando para cima
       const g=-8.2*(1-sv(0,2.9,t))+Math.sin(A.v*1.3)*.10,qd=(2+((A.v*.6|0)&1))*31+20+((A.v*(4+s.v)|0)%3),mz=L(L(.7,2,sv(0,2.6,t)),3,sv(5,7,t)),y=L(L(H*.40,H*.56,sv(0,2.8,t)),H*1.22,sv(5.2,7,t)**2)+Math.sin(A.v*1.8)*2.5;gira(P,nm,qd,cor,60+Math.sin(A.v*.8)*3,y,mz,g,.55*(1-some*.5));}}
   ];
-  if(!volta)return F.pri?ida:[corre(ida[0],1,2.7,4.2,{mus:'ceu'}),corre(ida[1],.45,3.3,2.7,{mus:'ceu',sai:.1})];
+  // a queda correndo: as pedras passam inteiras, o meio parado some e ele já despenca no escuro
+  const pressa=t=>t<1?t*2.4:t<1.3?2.4+(t-1)*8:4.8+(t-1.3)*3.7,despenca={...ida[2],d:1.9,falas:null,mus:'ceu',entra:.12,sai:.2,anda:(P,t,s,A,par)=>ida[2].anda(P,pressa(t),s,A,par),des:(P,t,s,A)=>ida[2].des(P,pressa(t),s,A)};
+  if(!volta)return F.pri?ida:[corre(ida[0],1,2.7,4.2,{mus:'ceu'}),corre(ida[1],.45,3.3,2.7,{mus:'ceu',sai:.1}),despenca];
   // ---------- a volta ----------
   const S=F.arena,quem=S?recorta(S):[],ABRE=1.5,azul=F.azul?1:0;
   const erguer={d:2.3,mus:'sonho',entra:0,sai:0,ini(){app.som?.toca('segredo');app.vibra(50);},

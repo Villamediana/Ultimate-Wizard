@@ -1,5 +1,6 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.14.2',d:'28/12/2026',n:['A entrada rápida da Câmara do Tempo agora tem a queda pelo poço de tijolos','O Nico não aparece mais no chão da Câmara antes de cair']},
  {v:'0.14.1',d:'28/12/2026',n:['Na Câmara do Tempo o Nico entra sozinho: quem anda com ele espera na fogueira']},
  {v:'0.14.0',d:'28/12/2026',n:['Quadro de feitiços na história e no Cooperativo: arraste para arrumar, trocar e tirar','Toque em dois símbolos para formar uma mistura e pôr na pedra','Runas maiores na pedra de desenhar']},
  {v:'0.13.6',d:'28/12/2026',n:['Nico agarra a pedra de verdade, e a luz sai pelas frestas dos dedos','Na praia, as crianças pegam a pedra em concha, cavando a areia','Anéis de vida e maná mais grossos']},

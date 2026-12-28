@@ -48,7 +48,7 @@ class Jornada{
     if(M.p[7]&&d.papel==='bilhete')this.pecas.push({n:'altar',x:M.p[7][0],y:M.p[7][1],le:1});this.cheiro=null;if(d.trecho&&d.trecho.bib&&!s.f['bib_'+d.trecho.id]){const e=this.escrito_();if(e!=null){if(d.papel==='biblioteca'&&M.p[7])this.pecas.push({n:'altar',x:M.p[7][0],y:M.p[7][1],grim:1,usa:j=>j.leEscrito()});else{const q=d.trecho.salas[d.sorte].portas;for(const k in q)if(d.trecho.salas[q[k]].papel==='biblioteca')this.cheiro=k;}}}else if(d.papel==='biblioteca'&&M.p[7])this.pecas.push({n:'altar',x:M.p[7][0],y:M.p[7][1]});if(d.pecas)for(const q of d.pecas(s,M))this.pecas.push(q);
     if(d.inim&&!s.limpas[uid]&&!(M.f&&s.f['c_'+nome]))for(const [tp,p,af,eli] of d.inim){const q=typeof p==='string'||typeof p==='number'?M.p[p]:[(p[0]+.5)*TX,(24+(p[1]+.5)*13)/E];if(q)this.nasce(tp,q,af,eli);}this.estantes();this.portas();
     // chegar numa fogueira já marca o lugar de volta; encher a vida continua sendo sentar nela
-    if(M.f&&!d.trecho&&SALAS[nome]&&s.els.length&&nome[0]!=='e'){if(s.fog!==nome)this.salvou=80;s.fog=nome;(s.fogs=s.fogs||{})[nome]=1;}this.abreCena();this.portas();this.app.salva();}
+    if(M.f&&!d.trecho&&SALAS[nome]&&s.els.length&&nome[0]!=='e'){if(s.fog!==nome)this.salvou=80;s.fog=nome;(s.fogs=s.fogs||{})[nome]=1;}this.abreCena();if(nome==='arena'){/* ainda está caindo quando a sala aparece */this.eu.queda=150;this.trava=1;}this.portas();this.app.salva();}
   abreCena(){const s=this.s,d=this.def,f=d.fase?d.fase(s):'';if(d.cena&&f!=null&&(d.sempre||!s.f['c_'+this.nome+f])){this.cenaK=this.nome+f;this.fio=this.guia(d.cena(this,f),this.cenaK);}}
   *guia(g,nome){yield*g;this.s.f['c_'+nome]=1;this.trava=0;this.portas();this.app.salva();}
   // com um elemento só, ninguém pode se curar com ele: a luta não teria saída
