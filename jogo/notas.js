@@ -1,5 +1,6 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.15.0',d:'28/12/2026',n:['Cooperativo: em grupo, uma horda ou outra tem um impostor com a cara de um amigo','História: uma manhã com a Lia, entre o telhado e o lago','A Lia está na fogueira com o Nico na chegada do Cooperativo','Amigos não mostram mais duas barras de vida','Para jogar em grupo, todos precisam desta versão']},
  {v:'0.14.7',d:'28/12/2026',n:['Chegada do Cooperativo refeita: a praia vira a boca do túnel, a criança cai até a fogueira do Nico e entra pelo fogo','Água, vento e pedra agora aparecem na mão quando a criança ganha o poder']},
  {v:'0.14.6',d:'28/12/2026',n:['Na entrada da Câmara do Tempo, o redemoinho vira direto o túnel de tijolos','Na queda da pedra, o Nico cai de costas, com braços e pernas soltos, olhando para a boca do túnel']},
  {v:'0.14.5',d:'28/12/2026',n:['Quando pega a pedra pela primeira vez, o Nico cai pelo poço de tijolos até a cela','Entradas e saídas da Câmara do Tempo sem clarão branco, com a luz do fogo iluminando os tijolos','A saída rápida da Câmara agora também sobe pelo poço']},
