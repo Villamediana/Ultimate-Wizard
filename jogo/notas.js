@@ -1,5 +1,6 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.13.1',d:'28/12/2026',n:['Agora dá para levantar duas vezes antes de voltar para a fogueira, e não três']},
  {v:'0.13.0',d:'28/12/2026',n:['Levantar continua a mesma luta: você inteiro, o rival com a vida que já perdeu','Cada vez que levanta, a vitória dá menos alma','Animação nova de ressurreição','A fogueira não dá mais poção']},
  {v:'0.12.3',d:'28/12/2026',n:['A fogueira oferece duas opções: Descansar ou Câmara do Tempo','Descansar solta a magia de cura em você','Animação para sair da Câmara do Tempo, e a de entrar fica curta depois da primeira vez']},
  {v:'0.12.2',d:'28/12/2026',n:['O lugar dentro da fogueira agora se chama Câmara do Tempo','Toque na fogueira e o botão Entrar aparece embaixo']},
