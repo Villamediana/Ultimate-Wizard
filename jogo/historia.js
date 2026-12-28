@@ -4,12 +4,16 @@
 const N=window.Nucleo,W=120,L=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sv=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x);},R=Math.random,LUZ=[232,214,255];
 class Historia{
   constructor(P,U,app,qual='abertura'){this.P=P;this.U=U;this.app=app;this.H=P.H;this.O=(P.H-180)>>1;this.fx=new Efeitos();this.v=0;this.qual=qual;this.cenas=this.monta(qual);this.vai(0);}
-  vai(i){this.i=i;this.t=0;this.k=0;this.conv=null;const P=this.P;P.part=[];P.Hy=P.H;this.fx.limpa();P.estrelas=false;P.escuro=null;P.pulso=1;P.vivo=1.2;P.cam=[0,0];P.vazio=[8,6,14];P.brilho=[1,.78,.36];P.alt=0;this.f=null;this.s={};this.cenas[i].ini?.(P,this.s,this);}
+  vai(i){this.i=i;this.t=0;this.k=0;this.conv=null;this.desce=0;const P=this.P;P.part=[];P.Hy=P.H;this.fx.limpa();P.estrelas=false;P.escuro=null;P.pulso=1;P.vivo=1.2;P.cam=[0,0];P.vazio=[8,6,14];P.brilho=[1,.78,.36];P.alt=0;this.f=null;this.s={};this.cenas[i].ini?.(P,this.s,this);}
   proxima(){if(this.i<this.cenas.length-1)this.vai(this.i+1);else this.acaba();}
+  // até onde a câmera desce num chão desta altura
+  fundoCy(h){return Math.max(0,h-this.H+Math.round(62*this.desce));}
   acaba(){const f=this.fim;this.fim=null;f?.();}
   pula(){this.acaba();}
   toque(){if(this.conv)this.conv.toque();}
   passo(){const c=this.cenas[this.i],par=!!this.conv;this.v+=1/30;this.P.t+=1/30;if(par)this.conv.passo();else{this.t+=1/30;const f=(c.falas||[])[this.k];if(f&&this.t>=f[0]){this.k++;this.conv=new Conversa(f[1],()=>{this.conv=null;});}}
+    // a câmera só passa do fim do chão enquanto alguém fala: começa a descer um pouco antes de a caixa abrir e volta quando ela fecha
+    const pf=(c.falas||[])[this.k];this.desce+=((this.conv||pf&&this.t>pf[0]-.5?1:0)-this.desce)*.13;
     if(this.t>=c.d&&!this.conv){this.proxima();return;}c.anda?.(this.P,this.t,this.s,this,par);if(this.f){this.f.passo();if((this.v*30|0)%2)this.f.chao();}}
   desenha(){const c=this.cenas[this.i],P=this.P,t=this.t;P.beira=1;c.des(P,t,this.s,this,!!this.conv);P.beira=0;P.fimY=1e9;const e=c.entra??.5,s=c.sai??.5;if(t<e)P.apaga(1-t/e,c.cor0);if(t>c.d-s)P.apaga(1-(c.d-t)/s,c.cor1);if(c.lugar&&t>.6&&t<c.d-.6){const w=this.U.larg(c.lugar)+12;this.U.painel((W-w)/2,this.H-34,w,15);this.U.txt(c.lugar,W/2,this.H-30,[236,218,184],{meio:1});}if(this.conv)this.conv.desenha(this.U);}
   gente(P,n,x,y,vx,vy,d,o={}){const [k,esp]=Arte.lado(vx,vy),q=o.q!=null?o.q:k*(o.por||8)+(o.par?0:Math.floor(d/2.3)&7);P.sombra(n,q,x,y,{esp});P.boneco(n,q,x,y,{esp,...o});}
@@ -47,7 +51,7 @@ class Historia{
     anda(P,t,s,A,par){for(const g of s.g){if(g.para)continue;g.x+=g.vx/30;g.y+=g.vy/30;g.d+=Math.hypot(g.vx,g.vy)/30;}if(t>.9){s.cx+=54/30;if(s.cx>-60&&s.cx<250&&R()<.7)A.f.sopra((s.cx-34)/2,93,2,-.32,-.10,N.TERRA,.22,.4);}
       if(!par){s.par=true;if(t>.8&&t<8.4){const al=s.e===0?[94,344]:[90,214];s.par=false;if(A.segue(s,al,25)){if(s.e===0)s.e=1;else{s.par=true;s.vx=0;s.vy=-1;}}}/* só atravessa quando o último da fila já passou. até lá fica parado, olhando eles irem */if(t>13.2){if(s.gx+44<s.x-18)s.foi=1;if(s.foi)s.par=A.segue(s,[91,92],31);else{s.vx=-1;s.vy=0;}}s.ps=t>=11.2&&t<12.8;if(t>6&&!s.ps){const v=t>12.8?34:22;s.gx-=v/30;s.gd+=v/30;}}
       if(t>9)for(const [x,y] of [[43,29],[179,29]])A.f.sopra(x/2,y/2,1.6,.10,-.32,N.VAPOR,.24,.5);},
-    des(P,t,s,A,par){const cy=cl(s.y-H*.50-sv(7,9,t)*10,0,398-H+62),cx=cl(s.x-W/2,0,62);P.fundo('mercado',cx,cy);P.escuro=y=>y<118?.74:1;for(const [x,y] of s.l)P.luz(x,y+6,1.2,.72,.24,1.1+.15*Math.sin(A.v*9+x));
+    des(P,t,s,A,par){const cy=cl(s.y-H*.50-sv(7,9,t)*10,0,A.fundoCy(398)),cx=cl(s.x-W/2,0,62);P.fundo('mercado',cx,cy);P.escuro=y=>y<118?.74:1;for(const [x,y] of s.l)P.luz(x,y+6,1.2,.72,.24,1.1+.15*Math.sin(A.v*9+x));
       const b=[];for(const [n,x,y] of s.v)b.push([y,()=>P.boneco(n,((A.v*5+x)|0)%6,x,y-1)]);for(const g of s.g)b.push([g.y,()=>A.gente(P,g.n,g.x,g.y,g.vx,g.vy,g.d,{par:g.para})]);if(s.cx>-70&&s.cx<260)b.push([181,()=>{const q=(((s.cx/4.4)|0)%8+8)%8;P.sombra('carroca',q,s.cx,181);P.boneco('carroca',q,s.cx,181);}]);
       // marcham para a esquerda: um guarda abre caminho, o Bento vai de mãos amarradas, outro segura a corda e o último fecha
       const parou=par||s.ps;if(s.gx<250&&s.gx>-70){const X=s.gx,k=Math.floor(s.gd/2.2)&7,rs=(A.v*2|0)&1,puxa=s.ps?Math.sin(A.v*7)*.8:0,g=(dx,yy,q)=>b.push([yy,()=>{P.sombra('escolta',q,X+dx,yy,{esp:true});P.boneco('escolta',q,X+dx,yy,{esp:true});}]);g(-30,179,parou?16+rs:k);g(44,176,parou?16+rs:(k+5)&7);g(24+puxa,181,parou?18+rs:8+((k+3)&7));
@@ -56,7 +60,7 @@ class Historia{
   C.push({d:13,mus:'cinzas',falas:[[3.4,[['nico','Ué. Que luz é essa?']]],[8.8,[['guarda','Ali! O menino!'],['guarda2','Ei! Vem cá!'],['nico','Eu não fiz nada!']]],[10.7,[['guarda','Não tem saída aí, moleque.'],['nico','Não, não, não…']]]],
     ini(P,s,A){beco(P);A.f=new N.Fluido(60,123);A.f.it=8;Object.assign(s,{x:59,y:238,d:0,vx:0,vy:-1,g:270});},
     anda(P,t,s,A,par){s.par=par||s.y<=64||(t>3.2&&t<3.9);if(!s.par){s.y-=28/30;s.d+=28/30;}if(t>8.1&&!par&&s.g>214)s.g-=70/30;if(t>9&&!par)s.g-=(t>10.7?34:30)/30;if(R()<.5)A.f.sopra(33+R()*2,27,1.4,(R()-.5)*.3,-.28,N.FOGO,.18+.10*Math.sin(A.v*3),.4);},
-    des(P,t,s,A,par){const mx=246-H+62;let cy=cl(s.y-H*.52,0,mx);const w=sv(8,8.4,t)*(1-sv(8.9,9.8,t));cy=Math.round(L(cy,mx,w));P.fundo('beco',0,cy);const k=.62+.38*Math.sin(A.v*3.1);P.pulso=.6+.8*k;P.luz(68,53,.8,.46,1.55,10+k*9);P.boneco('runa_p',0,68,58);if(t>8.1)guardas(P,A,[[50,s.g,0],[70,s.g+12,3]],par);if(t>11.4){const u=cl((t-11.4)/.8);P.sombra('garoto_runa',Math.min(4,u*5|0),s.x,s.y);P.boneco('garoto_runa',Math.min(4,u*5|0),s.x,s.y);}else A.garoto(P,s,t>8.1?0:.4,t>8.1&&t<11?1:-1,s.par);A.poe(P,'roxo');P.particulas(1/30);}});
+    des(P,t,s,A,par){const mx=A.fundoCy(246);let cy=cl(s.y-H*.52,0,mx);const w=sv(8,8.4,t)*(1-sv(8.9,9.8,t));cy=Math.round(L(cy,mx,w));P.fundo('beco',0,cy);const k=.62+.38*Math.sin(A.v*3.1);P.pulso=.6+.8*k;P.luz(68,53,.8,.46,1.55,10+k*9);P.boneco('runa_p',0,68,58);if(t>8.1)guardas(P,A,[[50,s.g,0],[70,s.g+12,3]],par);if(t>11.4){const u=cl((t-11.4)/.8);P.sombra('garoto_runa',Math.min(4,u*5|0),s.x,s.y);P.boneco('garoto_runa',Math.min(4,u*5|0),s.x,s.y);}else A.garoto(P,s,t>8.1?0:.4,t>8.1&&t<11?1:-1,s.par);A.poe(P,'roxo');P.particulas(1/30);}});
   // vem de longe, se abre em cima da pedra, treme, desce e agarra
   C.push({d:5.4,mus:'cinzas',cor1:LUZ,sai:.5,ini(P,s,A){P.clima([.66,.58,.70],[.25,.22,.38],[-.4,.62,.62]);P.brilho=[.85,.62,1.2];A.f=new N.Fluido(60,140);A.f.it=8;},
     anda(P,t,s,A){for(let i=0;i<2;i++){const a=R()*6.28;A.f.sopra(30+Math.cos(a)*10,70+Math.sin(a)*8,1.9,Math.cos(a+1.4)*.6,Math.sin(a+1.4)*.5-.15,N.FOGO,.08+.08*sv(0,3,t)+(t>3.3?.14:0),.5);}if(t>3.25&&t<3.4)for(let i=0;i<64;i+=8)A.f.sopra(30+N.DX[i]*9,70+N.DY[i]*8,2.6,N.DX[i]*2.2,N.DY[i]*2.2,N.FOGO,.4,.7);if(t>4.3)for(let i=0;i<64;i+=4)A.f.sopra(30+N.DX[i]*7,69+N.DY[i]*6,3.4,N.DX[i]*3.6,N.DY[i]*3.6,N.FOGO,.6,.9);},
@@ -186,7 +190,7 @@ class Historia{
   if(qual==='sombra'){
   C.push({d:3,entra:.6,sai:.3,falas:[[1.4,[['rei','Ninguém mais me dá medo.'],['rei','É só eu olhar que eles ajoelham.'],['rei','Só faz um pouco de frio aqui.']]]],ini(P,s,A){novoF(A,.05);for(let i=0;i<50;i++){fogo(A);A.f.passo();}},anda(P,t,s,A){fogo(A);},des(P,t,s,A){P.chapado([40,12,46]);P.tinta(A.f,0,ROXA);P.vulto('mago3_0',(A.v*4|0)&3,60,O+146,4,PRETO,{olho:[214,170,255]});for(let i=0;i<5;i++)rei(P,10+i*23,O+118,5+(i%2),[1,.95,.84]);}});
   C.push({d:9,lugar:'Outra vila, 1612',entra:1,sai:1.6,falas:[[5.4,[['menina','Oi? Tem alguém aí?'],[{n:'Nico',c:[196,150,255],voz:1},'Calma.'],[{n:'Nico',c:[196,150,255],voz:1},'Não solta a pedra.']]]],ini(P,s,A){P.clima([.5,.5,.72],[.22,.22,.40],[-.4,.62,.62]);P.brilho=[.9,.62,1.25];A.f=new N.Fluido(60,123);A.f.it=8;Object.assign(s,{y:226,d:0});},anda(P,t,s,A,par){s.par=par||s.y<=78;if(!s.par){s.y-=28/30;s.d+=28/30;}if(R()<.5)A.f.sopra(33+R()*2,27,1.4,(R()-.5)*.3,-.28,N.FOGO,.2+.10*Math.sin(A.v*3),.4);},
-    des(P,t,s,A){P.fundo('beco',0,cl(s.y-H*.52,0,246-H+62));const k=.62+.38*Math.sin(A.v*3.1);P.pulso=.6+.8*k;P.luz(68,53,.8,.46,1.55,12+k*10);P.boneco('runa_p',0,68,58);A.gente(P,'mulher2',60,s.y,0,-1,s.d,{par:s.par});A.poe(P,'roxo');if(t>6.6)P.texto('Fim?',W/2,H*.36,[226,206,255],{meio:1,a:cl((t-6.6)/.8)});}});}
+    des(P,t,s,A){P.fundo('beco',0,cl(s.y-H*.52,0,A.fundoCy(246)));const k=.62+.38*Math.sin(A.v*3.1);P.pulso=.6+.8*k;P.luz(68,53,.8,.46,1.55,12+k*10);P.boneco('runa_p',0,68,58);A.gente(P,'mulher2',60,s.y,0,-1,s.d,{par:s.par});A.poe(P,'roxo');if(t>6.6)P.texto('Fim?',W/2,H*.36,[226,206,255],{meio:1,a:cl((t-6.6)/.8)});}});}
   return C;}
 }
 window.Historia=Historia;
