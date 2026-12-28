@@ -122,6 +122,7 @@ function pose(m,t){const dx=N.DX[m.mira],dy=N.DY[m.mira],anda=m.anda&&(m.vx*m.vx
   if(mo==='cinza'){vv();q=m.deita!=null?12+m.deita:anda?4+((t*.4|0)&7):(t>>3)&3;return{n:'cinza',q:k*15+q,esp,z:0};}
   if(mo==='garoto'&&(m.gesto_||m.lanc>5||m.girou>9||m.conj>2)){vira(dx,dy);return{n:'garoto_g',q:k*4+({29:0,30:3,31:2,32:1}[m.gesto_]??1),esp,z:0};}
   if(mo==='garoto'){vv();if(m.deita!=null)return{n:'garoto_d',q:k*3+m.deita,esp,z:0};return{n:'garoto',q:k*10+(anda?(t*.42|0)&7:8+((t>>4)&1)),esp,z:0};}
+  if(mo==='bento'){vv();q=m.ajoelha?13:m.gesto_||m.lanc>0?12:anda?4+((t*.38|0)&7):(t>>3)&3;return{n:'bento',q:k*14+q,esp,z:0};}
   if(mo==='lia'){if(m.danca)return{n:'lia',q:((t>>3)%8<4?0:18)+14+((t>>3)&3),esp:(t>>4)%2,z:0};vv();q=m.ajoelha?13:m.gesto_||m.lanc>0?12:anda?4+((t*.38|0)&7):(t>>3)&3;return{n:'lia',q:k*18+q,esp,z:0};}
   if(typeof mo==='string'){vv();return{n:mo,q:mo.startsWith('vende')?(t>>3)%6:k*(mo==='soldado'?6:8)+(anda?(t>>2)%(mo==='soldado'?6:8):0),esp,z:0};}
   const el=m.el;

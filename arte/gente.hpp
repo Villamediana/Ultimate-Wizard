@@ -4,7 +4,7 @@
 inline V C3(int h){return{((h>>16)&255)/255.f,((h>>8)&255)/255.f,(h&255)/255.f};}
 inline int mt(int a,int b,int tex=CLOTH,f sc=1,f bump=0,f emis=0){Mat m;m.c=C3(a);m.c2=C3(b);m.tex=tex;m.sc=sc;m.bump=bump;m.emis=emis;MT.push_back(m);return MT.size()-1;}
 struct Pose{f lean=0,twist=0,headP=0,headY=0,hipL=0,kneeL=.08f,hipR=0,kneeR=.08f,shL=0,outL=.12f,elL=.25f,shR=0,outR=.12f,elR=.25f,sway=0,lift=0,sit=0,tilt=0,abre=0,solto=0;};/* solto: caindo, o manto acompanha as coxas e as canelas aparecem */
-struct Look{f H=1.75f,headS=1.12f,fat=1;int skin=0,hair=0,top=0,sleeve=0,legs=0,shoe=0,hatM=0,belt=0,trim=0;int hairT=1,hatT=0,bottom=0,cloak=-1,apron=-1,beard=-1,staff=-1,gem=-1,carry=0,carryM=0,sword=-1,eye=-1,mant=-1,tab=-1,pouch=-1,spear=-1,shield=-1,torch=-1,brilho=-1;f olho=1;int pad=-1,echarpe=-1,bracel=-1,bota=-1;f barra=1,mangaW=1;int penas=-1,pelo=-1,canela=-1;};
+struct Look{f H=1.75f,headS=1.12f,fat=1;int skin=0,hair=0,top=0,sleeve=0,legs=0,shoe=0,hatM=0,belt=0,trim=0;int hairT=1,hatT=0,bottom=0,cloak=-1,apron=-1,beard=-1,staff=-1,gem=-1,carry=0,carryM=0,sword=-1,eye=-1,mant=-1,tab=-1,pouch=-1,spear=-1,shield=-1,torch=-1,brilho=-1;f olho=1;int pad=-1,echarpe=-1,bracel=-1,bota=-1;f barra=1,mangaW=1;int penas=-1,pelo=-1,canela=-1,bigode=-1;};
 extern int EYE;
 struct Olho{V p,n;int m;};inline std::vector<Olho> OLHOS; // onde ficam os olhos, para carimbar em pixel exato
 // frente do boneco = +x; yaw gira no eixo y
@@ -41,7 +41,8 @@ inline void human(Scene&S,V pos,f yaw,const Pose&P,const Look&L){
     for(int s=-1;s<=1;s+=2){f a=s<0?P.hipL:P.hipR,b=s<0?P.kneeL:P.kneeR;V h{0,hip,s*.052f*H};V k=h+V{sinf(a)*th*1.05f,-cosf(a)*th,0};V ft=k+V{sinf(a-b)*sh*.8f,-cosf(a-b)*sh*.8f,0};S.cap(W(h),W(k),.07f*H,.066f*H,L.top,.06f);S.cap(W(k),W(ft),.066f*H,.075f*H,L.top,.06f);}
   }
   if(L.belt){S.open();S.con(U({0,.045f*H,0}),.013f*H,.092f*H*F,.092f*H*F,L.belt,.008f,0,Wt);S.box(U({.095f*H*F,.045f*H,0}),{.012f*H,.02f*H,.02f*H},L.trim?L.trim:L.belt,0,0,Wt);}
-  if(L.apron>=0){S.open();S.box(U({.082f*H*F,-.05f*H,0}),{.022f*H,.17f*H,.075f*H},L.apron,.015f,0,Wt);S.box(U({.080f*H*F,.16f*H,0}),{.02f*H,.06f*H,.05f*H},L.apron,.012f,0,Wt);}
+  if(L.apron>=0&&L.bottom==0){/* avental de trabalho: peito, cintura e a aba por cima da túnica curta */S.open();S.box(U({.092f*H*F,.13f*H,0}),{.016f*H,.095f*H,.070f*H},L.apron,.010f,0,Wt);S.box(U({.118f*H*F,-.055f*H,0}),{.016f*H,.095f*H,.092f*H},L.apron,.012f,0,Wt);}
+  else if(L.apron>=0){S.open();S.box(U({.082f*H*F,-.05f*H,0}),{.022f*H,.17f*H,.075f*H},L.apron,.015f,0,Wt);S.box(U({.080f*H*F,.16f*H,0}),{.02f*H,.06f*H,.05f*H},L.apron,.012f,0,Wt);}
   if(L.mant>=0){S.open();S.con(U({-.005f*H,tor*.87f,0}),.066f*H,.178f*H*F,.088f*H,L.mant,.014f,.02f,Wt);if(L.trim){S.open();S.con(U({-.005f*H,tor*.87f-.066f*H,0}),.009f*H,.190f*H*F,.186f*H*F,L.trim,.004f,0,Wt);}S.open();S.sph(U({.088f*H,tor*.93f,0}),.020f*H,L.trim?L.trim:L.mant);}
   if(L.tab>=0&&P.solto<=0){S.open();f bl=hip-.035f*H;auto B=[&](V p){return W({p.x,p.y+hip,p.z});};V a=U({.088f*H*F,.10f*H,0}),b=B({.105f*H*F+P.sway*.03f*H,-bl*.42f,0}),c=B({.150f*H*F+P.sway*.09f*H,-bl*.90f,0});for(int k=-1;k<=1;k++){V o=mul(Ry,V{0,0,k*.022f*H});S.cap(a+o,b+o,.018f*H,.020f*H,L.tab,.01f);S.cap(b+o,c+o,.020f*H,.022f*H,L.tab,.01f);}}
   if(L.pad>=0){for(int k=-1;k<=1;k+=2){S.open();S.box(U({0,tor*.86f,k*.205f*H}),{.095f*H,.060f*H,.082f*H},L.pad,.008f,0,Wt);S.open();S.box(U({0,tor*.86f+.075f*H,k*.225f*H}),{.055f*H,.028f*H,.045f*H},L.pad,.006f,0,Wt);}}
@@ -64,6 +65,7 @@ inline void human(Scene&S,V pos,f yaw,const Pose&P,const Look&L){
   for(int k=-1;k<=1;k+=2){V a=Hd({R*.96f,R*.04f,k*R*.40f}),b=Hd({R*1.96f,R*.04f,k*R*.40f});OLHOS.push_back({a,norm(b-a),ey});}
   if(false&&L.brilho>=0){S.open();for(int k=-1;k<=1;k+=2)S.sph(Hd({R*.98f,R*.15f,k*R*.36f-R*.05f}),R*.062f,L.brilho);}
   if(L.eye>=0&&L.beard>=0){S.open();for(int k=-1;k<=1;k+=2)S.cap(Hd({R*.86f,R*.46f,k*R*.62f}),Hd({R*1.02f,R*.24f,k*R*.13f}),R*.10f,R*.13f,L.beard,.0f);}
+  if(L.bigode>=0){S.open();for(int k=-1;k<=1;k+=2)S.ell(Hd({R*.93f,-R*.36f,k*R*.24f}),{R*.16f,R*.15f,R*.32f},L.bigode,.015f,Wh);}
   if(L.beard>=0){S.open();S.cap(Hd({R*.45f,-R*.5f,0}),Hd({R*.55f,-R*1.5f,0}),R*.55f,R*.16f,L.beard,.02f).disp=.01f;S.ell(Hd({R*.86f,-R*.32f,0}),{R*.2f,R*.13f,R*.42f},L.beard,.02f,Wh);}
   if(L.hairT){S.open();auto hs=[&](f x,f y,f z,f r){Pr&p=S.sph(Hd({R*x,R*y,R*z}),R*r,L.hair,.02f);p.disp=.007f*H;p.dsc=22/H;};
     if(L.hairT==1){hs(-.18f,.35f,0,.98f);hs(.35f,.72f,.3f,.48f);hs(.42f,.70f,-.28f,.46f);hs(-.45f,-.05f,.35f,.62f);hs(-.45f,-.05f,-.35f,.62f);hs(.1f,.95f,.1f,.4f);hs(.66f,.62f,.02f,.3f);hs(-.75f,.1f,0,.45f);hs(-.2f,1.05f,-.25f,.3f);}
@@ -73,6 +75,7 @@ inline void human(Scene&S,V pos,f yaw,const Pose&P,const Look&L){
     if(L.hairT==6){hs(-.2f,.32f,0,.98f);hs(.42f,.70f,.28f,.42f);hs(.42f,.70f,-.28f,.42f);for(int s=-1;s<=1;s+=2)for(int i=0;i<5;i++)hs(-.15f+.05f*i,-.10f-.36f*i,s*(.92f+.05f*i),.36f-.035f*i);} // tranças
     if(L.hairT==7){hs(-.15f,.42f,0,1.02f);for(int i=0;i<9;i++){f a=i*.698f;hs(-.10f+.72f*cosf(a),.66f,.78f*sinf(a),.40f);}for(int i=0;i<5;i++){f a=i*1.2566f;hs(-.10f+.42f*cosf(a),1.12f,.42f*sinf(a),.40f);}hs(-.75f,.1f,.4f,.42f);hs(-.75f,.1f,-.4f,.42f);} // crespo curto
     if(L.hairT==8){hs(-.18f,.36f,0,1.0f);for(int i=-2;i<=2;i++)hs(.62f,.52f,i*.27f,.30f);hs(-.40f,-.10f,.55f,.60f);hs(-.40f,-.10f,-.55f,.60f);hs(-.70f,-.05f,0,.55f);} // liso de franja
+    if(L.hairT==9){for(int s=-1;s<=1;s+=2){hs(-.10f,-.02f,s*.86f,.40f);hs(-.38f,.02f,s*.74f,.46f);hs(-.62f,-.05f,s*.40f,.50f);}hs(-.78f,-.05f,0,.48f);} // careca com tufos dos lados
     if(L.hairT==4){hs(-.35f,0,.4f,.55f);hs(-.35f,0,-.4f,.55f);hs(-.6f,.1f,0,.55f);}}
   if(L.hatT==1){ // chapéu de mago
     S.open();S.con(Hd({-.05f*R,R*.52f,0}),R*.05f,R*1.75f,R*1.6f,L.hatM,R*.05f,.02f,Wh);S.cap(Hd({-.05f*R,R*.7f,0}),Hd({-.25f*R,R*1.7f,0}),R*.92f,R*.55f,L.hatM,.03f);S.cap(Hd({-.25f*R,R*1.7f,0}),Hd({-.85f*R,R*2.5f,0}),R*.55f,R*.26f,L.hatM,.03f);S.cap(Hd({-.85f*R,R*2.5f,0}),Hd({-1.6f*R,R*2.55f,0}),R*.26f,R*.07f,L.hatM,.02f);

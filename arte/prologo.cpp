@@ -12,8 +12,8 @@ static void salva(const char*n,const std::vector<Img>&v){FILE*o=fopen((std::stri
 int main(){PIXT=true;mt(0,0,PLAIN);EYE=mt(0x180e12,0x180e12,PLAIN);
   int skin=mt(0xe8ac84,0xcc8c60,PLAIN),shade=mt(0x4c3a34,0x342824,PLAIN),shoe=mt(0x54321f,0x341f18,PLAIN),leather=mt(0x7c4826,0x482818,PLAIN),brass=mt(0xf0c058,0xac7c30,METAL),steel=mt(0xacb8c8,0x647088,METAL),wine=mt(0x9c3c40,0x642430),trou=mt(0x645a54,0x443c3a),robeD=mt(0x4c2834,0x301a26),corda=mt(0xd8b878,0xa08048,PLAIN),eyeG=mt(0xffd890,0xffd890,GLOW,1,0,1);
   int robe=mt(0xc8c8c8,0x747474),robeT=mt(0xd8d8d8,0x949494);MT[robe].sw=1;MT[robeT].sw=2;MT[EYE].pr=MT[eyeG].pr=3.2f;MT[robeT].pr=1.7f;MT[leather].pr=MT[steel].pr=1.35f;MT[corda].pr=2.2f;MT[skin].pele=MT[shade].pele=true;
-  // o mesmo Bento do jogo: capuz, manga larga
-  Look b;b.H=1.60f;b.headS=2.02f;b.skin=shade;b.top=b.sleeve=robe;b.trim=robeT;b.legs=robeD;b.shoe=shoe;b.bottom=2;b.belt=leather;b.fat=1.56f;b.hatT=5;b.hatM=robe;b.hairT=0;b.eye=eyeG;b.tab=robeT;b.pouch=leather;b.mangaW=1.1f;b.barra=.98f;
+  // o mesmo Bento do jogo (elenco.cpp): relojoeiro, de bigode e avental
+  int linen=mt(0xe8d8b0,0xbca074);Look b;b.H=1.66f;b.headS=1.74f;b.fat=1.36f;b.skin=skin;b.hair=b.bigode=mt(0xf0e8dc,0xb4aca0,HAIR);b.hairT=9;b.top=mt(0x4c6c74,0x344c54);b.sleeve=linen;b.legs=trou;b.shoe=shoe;b.belt=leather;b.apron=mt(0xa8703c,0x744824,PLAIN);b.pouch=leather;
   Look s;s.headS=1.66f;s.fat=1.36f;s.skin=skin;s.top=steel;s.sleeve=wine;s.legs=trou;s.shoe=shoe;s.belt=leather;s.hatT=7;s.hatM=steel;s.trim=brass;s.spear=steel;s.staff=-1;s.shield=wine;s.hairT=0;Look sc=s;sc.shield=-1;
   std::vector<Img> v;const f PI=3.14159265f;
   auto foto=[&](const Look&L,Pose p,f yaw,int W,int H,int modo,const Look*L2=nullptr,Pose p2={}){OLHOS.clear();QUAD=true;QR=rotY(-yaw);Scene S;p.headP-=.22f;V o2{.0f,0,-.46f};human(S,L2?V{0,0,.30f}:V{0,0,0},yaw,p,L);if(L2){p2.headP-=.22f;human(S,o2+V{.10f,0,0},yaw,p2,*L2);}
