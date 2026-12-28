@@ -91,8 +91,8 @@ class Jornada{
   *respira_(q){this.respiro=q;yield()=>{if(!this.trava)this.eu.fol=Math.min(this.eu.mfol,this.eu.fol+.5);return--this.respiro<=0;};this.respiro=0;}
   *guardaFundo(n){const a=this.and,g=this.novaGente('guardiao',this.M.p[1]);g.el=this.s.els.length>1?this.proxEl():(this.s.els[0]===3?0:3);g.y-=26;this.s.horda=n;this.hordat=70;this.gente.push(g);this.V.fx.anel(g.x*E,g.y*E-6,34,[.45,.65,1],.8);yield this.espera(1);const vi=[600,3000,4700,8500,9500,12000][a],fo=[.6,2.0,2.6,2.7,2.9,3.1][a],GO=[['leque','pancada','chuva'],['onda','pancada','leque'],['investida','leque','corte'],['pancada','raiz','investida']][g.el];
     yield this.duelo(g,{hp:vi/(G.CHEFEV[a]||1),n:[1.9,2.4,2.7,2.9,3.1,3.3][a],forca:fo/(G.CHEFED[a]||1),chefe:1,nome:['Guardião do Fogo','Guardião das Águas','Guardião do Vento','Guardião de Pedra'][g.el],golpes:GO,auras:[g.el,g.el,g.el]});this.trava=0;this.gente=this.gente.filter(z=>z!==g);}
-  // sair do treino devolve as poções que se tinha ao entrar
-  saiTreino(){const s=this.s;if(s.antes_){s.pao=s.antes_.pao;s.antes_=null;}s.hp=null;this.mao_=null;this.tr={t:0,vai:s.fogv||s.fog||'f1_fogo',fogo:1};}
+  // sair da Câmara devolve as poções que se tinha ao entrar. quem faz a cena da volta é o app
+  saiTreino(){const s=this.s;if(s.antes_){s.pao=s.antes_.pao;s.antes_=null;}s.hp=null;this.mao_=null;this.quersair=1;}
   alma(n,de){if(!n||this.def.semperda&&!this.paga)return;const p=de||this.eu,cada=Math.min(12,n);let f=n;this.V.soltaAlmas(n,p.x,p.y,this.eu,()=>{});for(let i=0;i<cada;i++){const q=i===cada-1?f:Math.floor(n/cada);f-=q;this.fila=(this.fila||[]);this.fila.push({t:22+i*3,n:q});}}
   // a partir daqui a cena não se repete, mesmo que o aplicativo feche no meio da despedida
   feito(){this.s.f['c_'+(this.fio?this.cenaK:this.nome)]=1;this.app.salva();}
@@ -283,10 +283,11 @@ class Jornada{
     if(p.t==='usa'||p.t==='livro'){vira(p.p);const r=p.p.usa(this);if(r&&r.next){this.fio=this.guia2(r);this.esp=null;this.trava=1;}return true;}
     if(p.t==='olha'){vira(p.o);this.olhar(p.o);return true;}
     if(p.t==='fala'){vira(p.g);p.g.mira=N.angulo(eu.x-p.g.x,eu.y-p.g.y);p.g.anda=0;const f=this.def.papo[p.g.id],r=typeof f==='function'?f(s,this):f;if(r&&r.next){this.fio=this.guia2(r);this.esp=null;this.trava=1;}else this.fala(Array.isArray(r)?r:[[p.g.id,r]]);return true;}
-    this.descansa();return true;}
+    // aberta, a fogueira pergunta: descansar ou entrar. a azul só descansa
+    if(G.fechada(s,this.nome)){this.descansa();return true;}this.fogao=1;this.fogt=0;this.app.som?.toca('risco');this.app.vibra(12);return true;}
   *guia2(g){yield*g;this.trava=0;this.portas();this.app.salva();}
-  // sentar enche tudo e deixa pelo menos duas poções, mas quem morava nas salas também volta. daqui só se vai para o treino
-  descansa(){const s=this.s,f=this.nome;s.fog=f;s.vidas=3;s.pao=Math.max(s.pao,2);s.limpas={};for(const u in s.obj)for(const id in s.obj[u])if(volta(id))delete s.obj[u][id];for(const k in s.tre)if(k[2]==='b'){const q=s.tre[k];for(const u in s.obj)if(u.endsWith(':'+q))delete s.obj[u];delete s.tre[k];}this.tc=null;this.memo.clear();this.cura(1);this.app.salva();this.fogao=1;this.fogt=0;}
+  // descansar solta a cura nele, enche tudo e deixa pelo menos duas poções, mas quem morava nas salas também volta
+  descansa(){const s=this.s,f=this.nome;s.fog=f;s.vidas=3;s.pao=Math.max(s.pao,2);s.limpas={};for(const u in s.obj)for(const id in s.obj[u])if(volta(id))delete s.obj[u][id];for(const k in s.tre)if(k[2]==='b'){const q=s.tre[k];for(const u in s.obj)if(u.endsWith(':'+q))delete s.obj[u];delete s.tre[k];}this.tc=null;this.memo.clear();const m=this.eu;m.mira=16;m.girou=26;m.conj=26;this.cura(1);this.V.conta(this.L,[{t:'cura',i:this.L.m.indexOf(m),x:m.x,y:m.y,nv:5}],m,this.app.som);this.app.vibra(30);this.app.salva();this.fogao=0;}
   // móveis: só chama a atenção o que ainda tem algo para dizer. cada frase aparece uma vez no jogo inteiro
   estantes(){const M=this.M,s=this.s,ob=s.obj[this.uid]||{};this.mudo=new Set();const cont={},bib=this.and===4&&this.nome[0]!=='v',L=X_.LIVROS.length;for(const o of M.olha){const id='o'+o.tx+'_'+o.ty;if(o.c==='F')continue;const lista=X_.OLHAR[o.c]?.[this.and]||X_.OLHAR[o.c]?.x||[],k=o.c+(X_.OLHAR[o.c]?.[this.and]?this.and:'x'),usado=(s.lidos[k]||0)+(cont[k]||0);if(ob['t'+id]!=null)continue;if(o.c==='k'&&bib){const n=(s.livros||0)+(cont.livro||0);if(n>=L||X_.LIVROS[n].apos&&!s.f[X_.LIVROS[n].apos>1?'corvo2':'bento']||(cont.livro||0)>2||cont.lx!=null&&Math.abs(cont.lx-o.tx)+Math.abs(cont.ly-o.ty)<5){this.mudo.add(id);continue;}cont.livro=(cont.livro||0)+1;cont.lx=o.tx;cont.ly=o.ty;o.livro=1;continue;}
       if(usado>=lista.length){this.mudo.add(id);continue;}cont[k]=(cont[k]||0)+1;}}
@@ -340,7 +341,7 @@ class Jornada{
   renasce(){const s=this.s;s.vidas=Math.max(0,s.vidas-1);s.hp=null;this.mao_=null;this.fol_=null;this.fila=null;this.comendo=0;this.entra(s.sala,this.vem_,{});this.eu.pisca=96;this.eu.salvo=1;this.hudv=130;this.tr={t:10};this.app.salva();}
   // sem chama, ou por escolha, acorda na última fogueira. só perde alma quem ficou sem chama
   custo(){return this.s.vidas>0?0:G.queda(this.s);}
-  cai(){const s=this.s,n=this.def.semperda?0:this.custo();if(n)G.perde(s,n);if(this.def.semperda&&s.antes_){s.pao=s.antes_.pao;s.antes_=null;}if(!this.def.semperda){s.vidas=3;s.pao=Math.max(s.pao,2);}this.comendo=0;s.limpas={};this.tc=null;for(const u in s.obj)for(const id in s.obj[u])if(volta(id))delete s.obj[u][id];for(const k in s.tre)if(k[2]==='b'){const q=s.tre[k];for(const u in s.obj)if(u.endsWith(':'+q))delete s.obj[u];delete s.tre[k];}s.hp=null;this.mao_=null;this.fol_=null;this.fila=null;this.memo.clear();this.hud=120;this.tr={t:0,vai:this.def.semperda&&s.fogv||s.fog||'f1_cela',fogo:s.fog?1:0,caiu:1};}
+  cai(){const s=this.s,n=this.def.semperda?0:this.custo();if(n)G.perde(s,n);if(this.def.semperda&&s.antes_){s.pao=s.antes_.pao;s.antes_=null;}if(!this.def.semperda){s.vidas=3;s.pao=Math.max(s.pao,2);}this.comendo=0;s.limpas={};this.tc=null;for(const u in s.obj)for(const id in s.obj[u])if(volta(id))delete s.obj[u][id];for(const k in s.tre)if(k[2]==='b'){const q=s.tre[k];for(const u in s.obj)if(u.endsWith(':'+q))delete s.obj[u];delete s.tre[k];}s.hp=null;this.mao_=null;this.fol_=null;this.fila=null;this.memo.clear();this.hud=120;if(this.nome==='arena'){this.quersair=2;return;}this.tr={t:0,vai:s.fog||'f1_cela',fogo:s.fog?1:0,caiu:1};}
   passagem(){const t=this.tr;if(t.texto&&t.t===9&&(t.h=(t.h||0)+1)<70)return;t.t++;if(t.t===9){const v=t.vai;if(t.caiu&&!this.s.fog)this.entra('f1_cela',null,{});else this.entra(v,t.de,{fogo:t.fogo,ponto:t.ponto});this.tr=t;}if(t.t>18)this.tr=null;}
   // ---------- cadeado mágico: só abre com o risco, ou com a mistura, que está em cima dele ----------
   cadeado(ob){if(ob.cad===undefined){const s=this.s,k=[...Array(16).keys()].filter(i=>this.sabe(i));let c=0;if(k.length&&R()<.62){const a=um(k),b=um(k);if(a!==b&&R()<.72)c={a,b,k:N.chaveFusao(a,b)};else if(R()<.3&&k.length<12){const x=(R()*16)|0,y=(x+1+((R()*15)|0))%16;c={a:x,b:y,k:N.chaveFusao(x,y),raro:1};}else c={a};}ob.cad=c;}return ob.cad;}
@@ -368,6 +369,7 @@ class Jornada{
   placas(){const U=this.U,P=this.P,{W}=P,s=this.s,y=4+this.app.topo;if(this.chefe){const c=this.chefe.m,[lo,hi]=this.chefe.barra,v=lo+(hi-lo)*Math.max(0,c.hp/c.max);c.vv=c.vv==null?v:Math.max(v,c.vv-.006);U.txt(this.chefe.nome,8,y,T.claro,{liso:0});const lw=W-50;U.barra(8,y+10,lw,c.vv,[250,226,190],{h:5});U.ret(9,y+11,Math.round((lw-2)*v),3,c.aura>=0?COR8[c.aura]:T.mal);if(this.chefe.duas)U.ret(8+lw*.5,y+10,1,5,T.esc);}
     else if(this.hud>0){const mx=G.precisa(s.nivel);U.icone('alma',6,y-2,T.alma);const b=this.sobe>0&&this.sobe%6<3;U.txt(''+s.nivel,20,y+1,b?[255,255,255]:T.ouro,{liso:0});U.barra(34,y+1,46,s.ped/mx,T.alma,{h:6});}
     if(!this.chefe&&!this.def.semmapa){const h=window.Cartas.mini(this,5,y+(this.hud>0?13:0));if(h)U.toca('mapa',2,y-2,46,h+(this.hud>0?17:6));}
+    if(this.fogao)this.app.aofogo();
     if(this.respiro>0&&this.nome==='arena')P.texto(''+Math.ceil(this.respiro/30),W/2,y+34,[255,236,190],{meio:1});
     if(this.hordat>0){const a=Math.min(1,--this.hordat/14);P.texto('Horda '+(s.horda||1),W/2,y+26,[255,226,150],{meio:1,a});}
     if(this.hudv>0){this.hudv--;for(let i=0;i<3;i++)U.icone('fogo',W/2-20+i*14,y-2,i<s.vidas?T.alma:[62,52,74]);}else if(this.salvou>0&&!this.chefe){const a=Math.min(1,--this.salvou/14),w=U.larg('Salvo');U.icone('fogo',(W-w)/2-8,y-2,COR8[0],{k:a});U.txt('Salvo',(W-w)/2+6,y,T.ouro,{a,liso:0});}
