@@ -1,5 +1,6 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.15.3',d:'28/12/2026',n:['Abertura nova: a pedra enche, cai e vira a fogueira','A vila some na noite aos poucos, com estrelas por cima','Voltar funciona na primeira vez, sem aparecer a barra do Android']},
  {v:'0.15.2',d:'28/12/2026',n:['Tela inicial mais calma: só o fogo do título e a fogueira se mexem','A vila some no céu escuro aos poucos']},
  {v:'0.15.1',d:'28/12/2026',n:['Tela inicial nova: a vila no céu e a fogueira, que muda conforme a sua história','Ícone novo: a pedra']},
  {v:'0.15.0',d:'28/12/2026',n:['Cooperativo: em grupo, uma horda ou outra tem um impostor com a cara de um amigo','História: uma manhã com a Lia, entre o telhado e o lago','A Lia está na fogueira com o Nico na chegada do Cooperativo','Amigos não mostram mais duas barras de vida','Para jogar em grupo, todos precisam desta versão']},
