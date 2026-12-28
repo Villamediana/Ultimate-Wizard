@@ -7,7 +7,7 @@ const mix=(a,b,k=.5)=>a.map((v,i)=>v+(b[i]-v)*k),chave=(a,b)=>N.chaveFusao(a,b),
 Object.assign(A,{
   // aba 0 a 3: um elemento, uma linha por magia, cinco formas em cada linha. aba 4: as misturas
   ini_arvore(){this.saiu=1;this.nosA=[];if(this.avs!==this.s){this.avs=this.s;this.abaA=null;}if(this.abaA==null)this.vaiAba_(this.Jn?.el??this.s.els[0]??0);this.cena=this.cena||new window.Cena(this.P,this.U);this.cena.id='';this.cenaK='';this.volA=0;this.rolaA=0;this.selR=null;},
-  vaiAba_(a){this.abaA=a;this.voltaF=0;this.rolaA=0;const s=this.s;if(a<4)this.sel=this.prox_(ORDEM.find(i=>(i&3)===a&&this.sabeA(i))??a);else{const F=Object.keys(s.fus).map(k=>N.FUSOES[k]).find(Boolean);this.sel=F?this.par_(F.a,F.b):{i:null,b:null};}},
+  vaiAba_(a){this.abaA=a;this.voltaF=0;this.rolaA=0;this.vR=0;const s=this.s;if(a<4)this.sel=this.prox_(ORDEM.find(i=>(i&3)===a&&this.sabeA(i))??a);else{const F=Object.keys(s.fus).map(k=>N.FUSOES[k]).find(Boolean);this.sel=F?this.par_(F.a,F.b):{i:null,b:null};}},
   // uma mistura escolhida mostra a próxima forma quando dá para subir, e a que ele tem quando não dá
   par_(i,b){if(i==null||b==null)return{i,b};const s=this.s,k=chave(i,b),f=G.formaDe(s,k);return{i,b,n:G.podeFus(s,k)?f+1:f};},
   podeCom_(i){const s=this.s;return s.pts>0&&ORDEM.some(q=>q!==i&&G.podeFus(s,chave(i,q)));},
