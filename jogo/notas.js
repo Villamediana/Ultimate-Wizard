@@ -1,5 +1,6 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.14.6',d:'28/12/2026',n:['Na entrada da Câmara do Tempo, o redemoinho vira direto o túnel de tijolos','Na queda da pedra, o Nico cai de costas, com braços e pernas soltos, olhando para a boca do túnel']},
  {v:'0.14.5',d:'28/12/2026',n:['Quando pega a pedra pela primeira vez, o Nico cai pelo poço de tijolos até a cela','Entradas e saídas da Câmara do Tempo sem clarão branco, com a luz do fogo iluminando os tijolos','A saída rápida da Câmara agora também sobe pelo poço']},
  {v:'0.14.4',d:'28/12/2026',n:['Na subida da Câmara do Tempo, o Nico vira pedacinhos dentro do poço e só aparece quando sai da fogueira']},
  {v:'0.14.3',d:'28/12/2026',n:['Na saída da Câmara do Tempo, o facho puxa o Nico em pedacinhos, e eles saem da fogueira e armam ele de novo']},

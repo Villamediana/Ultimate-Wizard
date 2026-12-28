@@ -56,9 +56,12 @@ int main(int ac,char**av){PIXT=true;
     for(int i=0;i<3;i++){Pose p;f k=i/2.f;p.shR=1.2f+.45f*k;p.elR=.3f-.25f*k;p.lean=.3f+.25f*k;p.hipL=-.6f;p.hipR=.75f;p.kneeR=.6f;p.shL=-.4f;p.elL=.6f;p.sway=-1.1f;P(p,b,dir(4)-.25f);}salva("irmao",v);
     // rosto do Arquimago olhando para cima, direto para nós
     v.clear();{QUAD=true;QR=rotY(-dir(0));Look g=a;g.staff=-1;g.gem=-1;g.headS=1.25f;g.olho=.62f;Pose p;p.headP=-.42f;p.outL=p.outR=.35f;Scene S;human(S,{0,0,0},dir(0),p,g);S.seal();Cam C{{0,1.70f,.12f},.80f,68,104,92};Opt O;O.pix=true;O.edge=.05f;OLHOS.clear();O.sil=.5f;O.edgeK=.6f;O.aoR=.05f;O.maxd=14;v.push_back(render(S,C,O));}salva("rosto",v);}
-  if(on("duelo")||on("capa")||on("roupas")||on("jato")||q=="criancas"||q=="rostosp"){const bool SJ=q=="jato";
+  if(on("duelo")||on("capa")||on("roupas")||on("jato")||q=="criancas"||q=="rostosp"||q=="solto"){const bool SJ=q=="jato";
     Look m;m.brilho=brl;m.H=1.60f;m.headS=2.02f;m.skin=skin;m.top=m.sleeve=robe;m.trim=robeT;m.legs=robeD;m.shoe=shoe;m.bottom=2;m.belt=leather;m.fat=1.56f;m.cloak=robeD;m.mant=robe;m.tab=robeT;m.pouch=leather;
     Look a=m;a.hair=hbrown;a.hairT=1;Look b=m;b.hatT=1;b.hatM=robe;b.beard=hgrey;b.hair=hgrey;b.hairT=4;Look c=m;c.hatT=5;c.hatM=robe;c.hairT=0;c.eye=eyeG;c.skin=shade;c.mant=-1;c.brilho=-1;Look d=m;d.hatT=8;d.hatM=robe;d.hairT=0;d.beard=hgrey;d.eye=eyeG;d.skin=pale;d.mant=-1;d.brilho=-1;
+    // caindo de costas, de manto cinza: corpo dobrado, braços e pernas ficando para cima. aqui ele está em pé e de lado; quem deita é a cena. no dobro do tamanho porque na queda ele aparece de perto
+    if(q=="solto"||q=="all"){Look b=a;b.mant=-1;std::vector<Img> v;for(int i=0;i<8;i++){Pose p;f u=i*.7854f,s=sinf(u),c=cosf(u);p.lean=-.05f+.04f*s;p.headP=.04f+.06f*c;p.twist=.08f*s;p.shR=1.62f+.18f*s;p.outR=.22f;p.elR=.10f+.10f*c;p.shL=2.0f+.20f*c;p.outL=.45f;p.elL=.35f-.12f*s;
+        p.hipL=1.30f+.14f*s;p.hipR=1.02f-.16f*s;p.kneeL=.70f+.18f*c;p.kneeR=.85f-.18f*c;p.abre=.12f;p.solto=.80f;p.sway=u;p.lift=.42f;v.push_back(boneco(p,b,dir(2)-.30f+.05f*s,50,140,140,.92f,.22f));}salva("solto",v);if(q=="solto")return 0;}
     // quadros por direção: 0-3 parado, 4-11 andando, 12 arma, 13-15 conjura, 16 golpe, 17-19 cai, 20-22 esquiva
     int pedra=mt(0xa89888,0x7c6c64,PLAIN),pano=mt(0xe8f4ec,0xb0ccc4,PLAIN),couro=mt(0x5c3a28,0x3c241a,PLAIN);
     auto veste=[&](Look L,int e){

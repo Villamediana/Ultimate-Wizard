@@ -5,3 +5,4 @@ test('no prólogo o Nico não atravessa a fila dos guardas, e ainda chega ao bec
   A.ok(perto>22,'chegou a '+perto.toFixed(1)+' de alguém da fila');A.ok(y<96,'parou em '+y);
   // depois dos guardas ele cai pelo mesmo poço da Câmara do Tempo, e só então vem a cela
   const u=h.cenas[h.cenas.length-1];A.ok(u.d>7&&u.falas.length===1&&u.anda&&u.des);});
+test('na queda da pedra o Nico usa o desenho solto, com oito quadros',()=>{const m=JSON.parse(fs.readFileSync(__dirname+'/../jogo/arte.json','utf8')).meta.solto;A.equal(m.f.length,8);A.ok(m.f.every(q=>q[2]>25&&q[3]>45));A.match(fs.readFileSync(__dirname+'/../jogo/historia.js','utf8'),/window\.Poco\(this\.app,boca,H,'solto'/);});

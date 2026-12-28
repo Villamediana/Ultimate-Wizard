@@ -3,7 +3,7 @@
 #include "sdf.hpp"
 inline V C3(int h){return{((h>>16)&255)/255.f,((h>>8)&255)/255.f,(h&255)/255.f};}
 inline int mt(int a,int b,int tex=CLOTH,f sc=1,f bump=0,f emis=0){Mat m;m.c=C3(a);m.c2=C3(b);m.tex=tex;m.sc=sc;m.bump=bump;m.emis=emis;MT.push_back(m);return MT.size()-1;}
-struct Pose{f lean=0,twist=0,headP=0,headY=0,hipL=0,kneeL=.08f,hipR=0,kneeR=.08f,shL=0,outL=.12f,elL=.25f,shR=0,outR=.12f,elR=.25f,sway=0,lift=0,sit=0,tilt=0,abre=0;};
+struct Pose{f lean=0,twist=0,headP=0,headY=0,hipL=0,kneeL=.08f,hipR=0,kneeR=.08f,shL=0,outL=.12f,elL=.25f,shR=0,outR=.12f,elR=.25f,sway=0,lift=0,sit=0,tilt=0,abre=0,solto=0;};/* solto: caindo, o manto acompanha as coxas e as canelas aparecem */
 struct Look{f H=1.75f,headS=1.12f,fat=1;int skin=0,hair=0,top=0,sleeve=0,legs=0,shoe=0,hatM=0,belt=0,trim=0;int hairT=1,hatT=0,bottom=0,cloak=-1,apron=-1,beard=-1,staff=-1,gem=-1,carry=0,carryM=0,sword=-1,eye=-1,mant=-1,tab=-1,pouch=-1,spear=-1,shield=-1,torch=-1,brilho=-1;f olho=1;int pad=-1,echarpe=-1,bracel=-1,bota=-1;f barra=1,mangaW=1;int penas=-1,pelo=-1,canela=-1;};
 extern int EYE;
 struct Olho{V p,n;int m;};inline std::vector<Olho> OLHOS; // onde ficam os olhos, para carimbar em pixel exato
@@ -30,6 +30,9 @@ inline void human(Scene&S,V pos,f yaw,const Pose&P,const Look&L){
   S.cap(U({0,tor*.86f,-.085f*H}),U({0,tor*.86f,.085f*H}),.052f*H,.052f*H,L.top,.05f);
   if(L.bottom==0){ // túnica curta
     S.con(U({0,-.055f*H,0}),.085f*H,.125f*H*F,.086f*H*F,L.top,.01f,.03f,Wt);}
+  else if(P.solto>0){V h{0,hip,0},c{0,0,0};f co=P.solto*th;
+    for(int s=-1;s<=1;s+=2){f a=s<0?P.hipL:P.hipR;V q{0,hip,s*.052f*H},k=q+V{sinf(a)*co,-cosf(a)*co,s*(.004f+P.abre*.5f)*H*P.solto};c=c+k*.5f;S.cap(W(q),W(k),.080f*H*F,.082f*H,L.top,.07f);}
+    V d=norm(W(c)-W(h));f l=len(c-h);S.con(W(h+(c-h)*.62f),l*.40f,.098f*H*F,.112f*H*F,L.top,.03f,.03f,alignY(d));S.open();S.con(W(c),.012f*H,.132f*H*F,.134f*H*F,L.trim?L.trim:L.top,.004f,0,alignY(d));}
   else { // vestido / manto até o chão, com o movimento das pernas
     f bl=hip-.035f*H;V bot{P.sway*.10f*H-P.lean*.1f,-bl,0};V mid{P.sway*.03f*H,-bl*.45f,0};
     auto B=[&](V p){return W({p.x,p.y+hip,p.z});};
@@ -40,7 +43,7 @@ inline void human(Scene&S,V pos,f yaw,const Pose&P,const Look&L){
   if(L.belt){S.open();S.con(U({0,.045f*H,0}),.013f*H,.092f*H*F,.092f*H*F,L.belt,.008f,0,Wt);S.box(U({.095f*H*F,.045f*H,0}),{.012f*H,.02f*H,.02f*H},L.trim?L.trim:L.belt,0,0,Wt);}
   if(L.apron>=0){S.open();S.box(U({.082f*H*F,-.05f*H,0}),{.022f*H,.17f*H,.075f*H},L.apron,.015f,0,Wt);S.box(U({.080f*H*F,.16f*H,0}),{.02f*H,.06f*H,.05f*H},L.apron,.012f,0,Wt);}
   if(L.mant>=0){S.open();S.con(U({-.005f*H,tor*.87f,0}),.066f*H,.178f*H*F,.088f*H,L.mant,.014f,.02f,Wt);if(L.trim){S.open();S.con(U({-.005f*H,tor*.87f-.066f*H,0}),.009f*H,.190f*H*F,.186f*H*F,L.trim,.004f,0,Wt);}S.open();S.sph(U({.088f*H,tor*.93f,0}),.020f*H,L.trim?L.trim:L.mant);}
-  if(L.tab>=0){S.open();f bl=hip-.035f*H;auto B=[&](V p){return W({p.x,p.y+hip,p.z});};V a=U({.088f*H*F,.10f*H,0}),b=B({.105f*H*F+P.sway*.03f*H,-bl*.42f,0}),c=B({.150f*H*F+P.sway*.09f*H,-bl*.90f,0});for(int k=-1;k<=1;k++){V o=mul(Ry,V{0,0,k*.022f*H});S.cap(a+o,b+o,.018f*H,.020f*H,L.tab,.01f);S.cap(b+o,c+o,.020f*H,.022f*H,L.tab,.01f);}}
+  if(L.tab>=0&&P.solto<=0){S.open();f bl=hip-.035f*H;auto B=[&](V p){return W({p.x,p.y+hip,p.z});};V a=U({.088f*H*F,.10f*H,0}),b=B({.105f*H*F+P.sway*.03f*H,-bl*.42f,0}),c=B({.150f*H*F+P.sway*.09f*H,-bl*.90f,0});for(int k=-1;k<=1;k++){V o=mul(Ry,V{0,0,k*.022f*H});S.cap(a+o,b+o,.018f*H,.020f*H,L.tab,.01f);S.cap(b+o,c+o,.020f*H,.022f*H,L.tab,.01f);}}
   if(L.pad>=0){for(int k=-1;k<=1;k+=2){S.open();S.box(U({0,tor*.86f,k*.205f*H}),{.095f*H,.060f*H,.082f*H},L.pad,.008f,0,Wt);S.open();S.box(U({0,tor*.86f+.075f*H,k*.225f*H}),{.055f*H,.028f*H,.045f*H},L.pad,.006f,0,Wt);}}
   if(L.echarpe>=0){S.open();S.con(U({0,tor*.99f,0}),.030f*H,.100f*H,.092f*H,L.echarpe,.01f,0,Wt);f v=P.sway;for(int k=-1;k<=1;k+=2){S.open();V a0=U({-.08f*H,tor*.97f,k*.04f*H}),a1=U({-.21f*H,tor*(.92f+.10f*v*k),k*.09f*H}),a2=U({-.36f*H,tor*(.86f-.22f*v*k),k*.06f*H+.05f*H*v});S.cap(a0,a1,.034f*H,.036f*H,L.echarpe,.02f);S.cap(a1,a2,.036f*H,.022f*H,L.echarpe,.02f);}}
   if(L.pouch>=0){S.open();S.ell(U({.03f*H,-.01f*H,.105f*H*F}),{.034f*H,.040f*H,.026f*H},L.pouch,.01f,Wt);S.open();S.cap(U({.03f*H,.028f*H,.112f*H*F}),U({.055f*H,.0f,.112f*H*F}),.010f*H,.008f*H,L.belt?L.belt:L.pouch,0);}
@@ -89,7 +92,8 @@ inline void human(Scene&S,V pos,f yaw,const Pose&P,const Look&L){
   if(L.hatT==9){S.open();S.con(Hd({-.05f*R,R*.72f,0}),R*.12f,R*.90f,R*.96f,L.hatM,R*.02f,0,Wh);for(int i=0;i<7;i++){f a=i*.8976f;S.cap(Hd({-.05f*R+cosf(a)*R*.92f,R*.8f,sinf(a)*R*.92f}),Hd({-.05f*R+cosf(a)*R*1.02f,R*1.28f,sinf(a)*R*1.02f}),R*.12f,R*.03f,L.hatM,.01f);}}
   if(L.cloak>=0){S.open();f sw=P.sway;auto Ck=[&](V p){return U(p);};
     f ct=L.mant>=0?.60f:.90f,cr=L.mant>=0?.045f:.06f;S.cap(Ck({-.05f*H,tor*ct,-.08f*H}),Ck({-.05f*H,tor*ct,.08f*H}),cr*H,cr*H,L.cloak,.05f);
-    for(int i=0;i<5;i++){f z=(i-2)*.062f*H;S.cap(Ck({-.065f*H,tor*(L.mant>=0?.55f:.75f),z*.8f}),Ck({-.10f*H-sw*.06f*H,-.02f*H,z*1.25f}),.042f*H,.046f*H,L.cloak,.05f);S.cap(Ck({-.10f*H-sw*.06f*H,-.02f*H,z*1.25f}),Ck({-.125f*H-sw*.17f*H+(i%2)*.012f*H,-.33f*H+fabsf(sw)*.05f*H,z*1.6f}),.046f*H,.04f*H,L.cloak,.05f);}}
+    if(P.solto>0)for(int i=0;i<5;i++){f z=(i-2)*.055f*H,o=sinf(i*.7f+sw)*.035f*H;V a{-.085f*H,tor*.80f,z*.7f},b{-.125f*H,.03f*H,z*1.1f},c{-.075f*H,-.17f*H,z*1.3f},d{.055f*H+o,-.33f*H+o*.5f,z*1.5f};S.cap(Ck(a),Ck(b),.034f*H,.040f*H,L.cloak,.05f);S.cap(Ck(b),Ck(c),.040f*H,.040f*H,L.cloak,.05f);S.cap(Ck(c),Ck(d),.040f*H,.028f*H,L.cloak,.05f);}
+    else for(int i=0;i<5;i++){f z=(i-2)*.062f*H;S.cap(Ck({-.065f*H,tor*(L.mant>=0?.55f:.75f),z*.8f}),Ck({-.10f*H-sw*.06f*H,-.02f*H,z*1.25f}),.042f*H,.046f*H,L.cloak,.05f);S.cap(Ck({-.10f*H-sw*.06f*H,-.02f*H,z*1.25f}),Ck({-.125f*H-sw*.17f*H+(i%2)*.012f*H,-.33f*H+fabsf(sw)*.05f*H,z*1.6f}),.046f*H,.04f*H,L.cloak,.05f);}}
   if(L.staff>=0){V h=U(hr);S.open();V up=mul(Ry,V{.06f,1,.0f});S.cap(h-up*(.42f*H),h+up*(.52f*H),.026f*H,.028f*H,L.staff,.01f);for(int i=0;i<4;i++){f a=i*1.5708f;S.cap(h+up*(.50f*H),h+up*(.60f*H)+V{cosf(a)*.045f*H,0,sinf(a)*.045f*H},.020f*H,.016f*H,L.staff,.01f);}if(L.gem>=0){S.open();S.sph(h+up*(.60f*H),.050f*H,L.gem);}}
   if(L.sword>=0){V h=U(hr);S.open();V d=norm(U(hr+V{1,.15f,0})-h);S.cap(h,h+d*(.62f*H),.030f*H,.012f*H,L.sword,.0f);S.open();V z=norm(cross(d,V{0,0,1}));S.cap(h+d*(.05f*H)-z*(.05f*H),h+d*(.05f*H)+z*(.05f*H),.012f*H,.012f*H,L.trim,0);}
   if(L.spear>=0){V h=U(hr);S.open();V d=norm(mul(Ry,V{P.lean>.2f?.9f:.18f,P.lean>.2f?.25f:1,0}));S.cap(h-d*(.45f*H),h+d*(.62f*H),.020f*H,.020f*H,L.staff>=0?L.staff:L.spear,0);S.open();S.cap(h+d*(.62f*H),h+d*(.76f*H),.026f*H,.004f*H,L.spear,0);}
