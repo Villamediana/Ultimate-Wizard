@@ -13,7 +13,7 @@ const cai=(L,m,x,y,o={})=>L.quedas.push({x:Math.max(8,Math.min(L.W-9,x)),y:Math.
 const poca=(L,m,o)=>L.zonas.push({r:16,t:200,d:3,de:m,...o});
 const onda=(L,m,o)=>L.avisa({tipo:'onda',x:m.x,y:m.y,r:8,v:2.2,max:70,t:1,d:14,k:5,de:m,...o});
 const depois=(L,t,f)=>L.agenda.push({t,f});
-const perto=(L,m,q,n=99)=>L.m.filter(o=>o.time!==m.time&&L.vivo(o)&&!o.calmo&&q2(o.x-m.x)+q2(o.y-m.y)<q*q).sort((a,b)=>q2(a.x-m.x)+q2(a.y-m.y)-q2(b.x-m.x)-q2(b.y-m.y)).slice(0,n);
+const perto=(L,m,q,n=99)=>L.m.filter(o=>o.time!==m.time&&L.vivo(o)&&!o.calmo&&!o.disfarce&&q2(o.x-m.x)+q2(o.y-m.y)<q*q).sort((a,b)=>q2(a.x-m.x)+q2(a.y-m.y)-q2(b.x-m.x)-q2(b.y-m.y)).slice(0,n);
 // força cresce junto com as duas magias; cura cresce mais devagar
 const sua=k=>1+(k-1)*.35;
 const cura=(L,m,v)=>{if(L.equipe&&m.eu_)N.reparte.cura(L,m,v);m.hp=Math.min(m.max,m.hp+m.max*v*(L.her(m)?1:.3));L.ev('cura',{i:L.m.indexOf(m),x:m.x,y:m.y,nv:3});};
