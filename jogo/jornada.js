@@ -208,7 +208,7 @@ class Jornada{
   mao(){const m=this.eu;return[m.x*E-this.P.cam[0]+N.DX[m.mira]*7,m.y*E-this.P.cam[1]-9+N.DY[m.mira]*4];}
   pega(p,s,nota){const f=this.s.f,bom=nota>=Simbolos.PERFEITO,h=this.eu.mao;this.risco.pega(p,el_(s),()=>this.mao(),{perfeito:bom});f['d_'+s]=(f['d_'+s]||0)+1;if(s<16&&h&&h.s2==null&&h.s!==s){const F=N.FUSOES[N.chaveFusao(h.s,s)];this.V.diz(this.eu,F.n,COR8[s&3]);}else if(f['d_'+s]<6)this.V.diz(this.eu,Simbolos.S[s].n,COR8[el_(s)]);this.app.vibra(bom?26:14);this.bom_=bom?1:0;return s+1;}
   // aprender é fazer: o risco aparece no ar e só passa quem desenha
-  aprende(s){let k=0;return()=>{if(!k){k=1;this.s.sim[s]=1;this.s.mag[s]=this.s.mag[s]||G.nasce(this.s,this.and);this.licao={s,t:0,err:0,ok:0};this.C.zera();return false;}return!this.licao;};}
+  aprende(s){let k=0;return()=>{if(!k){k=1;this.s.sim[s]=1;this.s.mag[s]=this.s.mag[s]||G.nasce(this.s,this.and);this.app.novoNaPedra_(s);this.licao={s,t:0,err:0,ok:0};this.C.zera();return false;}return!this.licao;};}
   ensina(s){if(s>15||this.s.els.includes(s&3))return this.aprende(s);this.s.sim[s]=1;this.s.mag[s]=this.s.mag[s]||G.nasce(this.s,this.and);return()=>true;}
   // uma magia por vez: o guardião dá só o elemento, e a proteção dele vem numa fogueira mais adiante
   *escudos(){yield this.aprende(12+this.s.els[0]);}

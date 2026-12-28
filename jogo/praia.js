@@ -125,7 +125,7 @@ Object.assign(A,{
   des_chegada(){this.P.Hy=this.H;this.P.cam=[0,0];this.ch.desenha();},
   clicaChegada(a,b){const c=this.ch;if(!c||c.conv)return;const na=f=>c.fase===f;if(a==='kid'&&na('quem')){c.sel=+b;c.kids[+b].pula=.52;this.som?.toca('ponto');this.vibra(15);}else if(a==='souEu'&&na('quem')&&c.sel!=null){c.c=c.sel;c.vai('pais');}else if(a==='okNome'&&na('nome')){const n=MG.limpa(c.nome);if(n.length<2)return;c.nome=n;this.tiraCampo_();c.vai('oi');}else if(a==='mantoC'&&na('manto')){if(c.cor!==+b){c.cor=+b;c.troca=.6;this.som?.toca('ponto');}}else if(a==='okManto'&&na('manto'))c.vai('mao');else if(a==='poder'&&na('poder')){c.el=+b;c.vai('brilha');}},
   // a criança vira o personagem que joga
-  acabaChegada(){const c=this.ch;this.ch=null;const cfg=this.s.cfg;this.s=this.mago=MG.novo({nome:c.nome,el:c.el,cara:c.c,cor:c.cor});this.s.cfg=cfg;this.s.qua=[];for(const i of Object.keys(this.s.sim).map(Number))this.noQuadro(i);this.salva();this.rede.liga(()=>MG.ficha(this.s));this.vai('online');}
+  acabaChegada(){const c=this.ch;this.ch=null;const cfg=this.s.cfg;this.s=this.mago=MG.novo({nome:c.nome,el:c.el,cara:c.c,cor:c.cor});this.s.cfg=cfg;this.salva();this.rede.liga(()=>MG.ficha(this.s));this.vai('online');}
 });
 window.Chegada=Chegada;
 })();
