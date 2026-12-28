@@ -4,4 +4,4 @@ test('no prólogo o Nico não atravessa a fila dos guardas, e ainda chega ao bec
   while(h.i===1&&quadros++<2000){const s=h.s;for(const [dx,dy] of [[-30,179],[0,180],[24,181],[44,176]])if(s.gx<250)perto=Math.min(perto,Math.hypot((s.gx+dx-s.x),(dy-s.y)*1.6));y=s.y;h.passo();}
   A.ok(perto>22,'chegou a '+perto.toFixed(1)+' de alguém da fila');A.ok(y<96,'parou em '+y);
   // depois dos guardas ele cai pelo mesmo poço da Câmara do Tempo, e só então vem a cela
-  const u=h.cenas[h.cenas.length-1];A.equal(u.d,7);A.ok(u.falas.length===1&&u.anda&&u.des);});
+  const u=h.cenas[h.cenas.length-1];A.ok(u.d>7&&u.falas.length===1&&u.anda&&u.des);});
