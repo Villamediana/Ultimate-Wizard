@@ -6,20 +6,23 @@ const R=Math.random,ESC=[0,2,3,5,7,9,10],nota=(g,o=0)=>146.83*Math.pow(2,(ESC[((
 const filtro=(c,tipo)=>{const f=c.createBiquadFilter();if(tipo)f.type=tipo;for(const p of [f.frequency,f.Q,f.gain,f.detune])try{p.automationRate='k-rate';}catch{}return f;};
 const MAX=34; // efeitos ao mesmo tempo. passou disso o ouvido não separa mais, e aparelho fraco engasga e fica mudo
 class Som{
-  constructor(){this.v=1;this.modo='titulo';this.k=0;this.n=0;}
+  constructor(){this.v=1;this.vm=1;this.modo='titulo';this.k=0;this.n=0;}
   // conta quem está tocando. com a casa cheia, só entra o que é alto
   cabe(v){return this.n<MAX*.6||this.n<MAX&&v>.2||this.n<MAX+8&&v>.6;}
   conta(s){this.n++;s.onended=()=>{this.n--;};}
-  monta(c){this.c=c;const g=this.g=c.createGain();g.gain.value=this.v?.8:0;const cp=c.createDynamicsCompressor();cp.threshold.value=-12;cp.ratio.value=4;cp.attack.value=.004;cp.release.value=.12;g.connect(cp);cp.connect(c.destination);
+  monta(c){this.c=c;const g=this.g=c.createGain();g.gain.value=this.v*.8;/* a música tem saída própria, com volume separado dos efeitos */const gm=this.gm=c.createGain();gm.gain.value=this.vm*.8;const cp=c.createDynamicsCompressor();cp.threshold.value=-12;cp.ratio.value=4;cp.attack.value=.004;cp.release.value=.12;g.connect(cp);gm.connect(cp);cp.connect(c.destination);
     const n=this.ru=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){const w=R()*2-1;b=.97*b+.03*w;d[i]=w*.6+b*3;}
     // eco curto de sala de pedra
     const e=this.eco=c.createDelay(.5);e.delayTime.value=.17;const fb=c.createGain();fb.gain.value=.34;const lp=filtro(c);lp.frequency.value=1500;const eg=c.createGain();eg.gain.value=.30;e.connect(lp);lp.connect(fb);fb.connect(e);lp.connect(eg);eg.connect(g);
     // leitos contínuos dos quatro elementos
     this.el=[[520,.8,'bandpass'],[1250,.6,'bandpass'],[760,1.6,'bandpass'],[170,.7,'lowpass']].map(([f,q,t])=>{const s=c.createBufferSource();s.buffer=n;s.loop=true;s.playbackRate.value=.8+R()*.3;const fl=filtro(c);fl.type=t;fl.frequency.value=f;fl.Q.value=q;const a=c.createGain();a.gain.value=0;s.connect(fl);fl.connect(a);a.connect(g);s.start();return{a,fl,f};});this.prox=c.currentTime+.3;}
   liga(){if(!this.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{this.monta(new A({latencyHint:'balanced'}));}catch{return;}}this.acorda();}
+  // deixa o som e a música prontos enquanto o jogo carrega. no aplicativo toca sem ninguém encostar na tela; no navegador, só depois do primeiro toque
+  prepara(){if(!this.v&&!this.vm)return;this.liga();if(this.c&&!this.mus){this.mus=new Musica(this);this.mus.monta();}}
   // o aparelho às vezes cala o jogo sozinho (ligação, alarme, fone). volta assim que der
   acorda(){if(this.c&&this.c.state!=='running'&&this.c.state!=='closed'&&!document.hidden)this.c.resume()?.catch?.(()=>{});}
-  volume(v){this.v=v;if(this.c)this.g.gain.setTargetAtTime(v?.8:0,this.c.currentTime,.05);}
+  // música e efeitos, de 0 a 100. a curva acompanha o ouvido: 50 soa como metade
+  volume(mus,efe){this.vm=(mus/100)**1.5;this.v=(efe/100)**1.5;if(this.c)for(const [n,v] of [[this.gm,this.vm],[this.g,this.v]]){const t=this.c.currentTime;n.gain.cancelScheduledValues(t);n.gain.setTargetAtTime(v*.8,t,.04);}}
   pausa(p){if(this.c)p?this.c.suspend():this.c.resume();}
   cena(t){this.modo=t;if(this.c&&t!=='luta'&&t!=='jogo')this.el.forEach(e=>e.a.gain.setTargetAtTime(0,this.c.currentTime,.2));}
   // mar: um leito grave que nunca para e o chiado da espuma, que sobe e desce junto com a onda da tela
@@ -63,7 +66,7 @@ class Som{
     if(n==='nivel')[0,2,4,7,9].forEach((g,i)=>this.corda(nota(5+g),.24,i*.09,1.3));if(n==='ponto')[4,7].forEach((g,i)=>this.corda(nota(7+g),.18,i*.07,.7));}
   // cada personagem tem a própria voz de sílabas
   letra(q){const f={Nico:330,'Dona Berta':262,Clara:300,Guarda:150,'Outro guarda':135,Corvo:210,Ysolda:280,Bianca:310,'Tomé':140,Bento:185,'Guardião':84,Elias:120,Malaquias:100,'Nico?':240,voz:98}[q]||(120+(String(q).length*37)%140);const g=f*(1+(R()-.5)*.16);if(q==='voz'){this.tom(g,g*.94,.16,.34,{onda:'sawtooth',lp:520,eco:1});}else this.tom(g,g*1.06,.07,.22,{onda:'square',lp:900+f*2});}
-  passo(){if(!this.c||!this.v)return;if((this.kp=(this.kp||0)+1)%30===0)this.acorda();if(!this.mus)this.mus=new Musica(this);this.mus.passo();}
+  passo(){if(!this.c||!this.v&&!this.vm)return;if((this.kp=(this.kp||0)+1)%30===0)this.acorda();if(!this.mus)this.mus=new Musica(this);this.mus.passo();}
   // rugido dos bichos de magia e dos gigantes
   ruge(f,d,v,o={}){this.tom(f*1.6,f*.6,d,v,{onda:'sawtooth',lp:o.lp||640,eco:1,a:.05});this.tom(f*1.1,f*.42,d*1.1,v*.8,{onda:'square',lp:o.lp?o.lp*.6:380,a:.08});this.ch(f*6,f*2.4,d,v*.42,{q:1.4,eco:1,a:.05});}
   pisa(chao){this.pe=!this.pe;const q=this.pe?1:.86;if(chao===2)this.ch(2600*q,1500,.06,.045,{q:.7});else if(chao===1)this.ch(900*q,380,.06,.055,{q:.8});else{this.ch(520*q,200,.045,.07,{q:1.2});this.tom(150*q,90,.03,.05);}}

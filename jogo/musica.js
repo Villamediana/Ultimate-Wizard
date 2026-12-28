@@ -34,7 +34,7 @@ const lista=t=>t.map(l=>{const o=[];let p=0;for(const k of l.split(' ')){const n
 for(const k in T)T[k].m_=lista(T[k].mel);
 class Musica{
   constructor(som){this.S=som;this.tema='';this.quer='';this.luta=0;this.int=0;this.p=0;this.prox=0;}
-  monta(){const c=this.c=this.S.c,g=this.g=c.createGain();g.gain.value=0;g.connect(this.S.g);
+  monta(){const c=this.c=this.S.c,g=this.g=c.createGain();g.gain.value=0;g.connect(this.S.gm);
     // sala grande: ruído que morre devagar
     const L=c.sampleRate*1.8|0,b=c.createBuffer(1,L,c.sampleRate);for(let k=0;k<1;k++){const d=b.getChannelData(k);let y=0;for(let i=0;i<L;i++){y=.72*y+.28*(Math.random()*2-1);d[i]=y*Math.pow(1-i/L,2.6);}}const cv=this.sala=c.createConvolver();cv.buffer=b;const w=c.createGain();w.gain.value=.55;cv.connect(w);w.connect(g);
     // corda dedilhada (Karplus-Strong), uma amostra a cada oitava
@@ -54,7 +54,7 @@ class Musica{
     const [f0,f1,d,a]={b:[118,46,.16,.85],t:[92,38,.42,1.15],p:[230,150,.09,.5]}[k],o=c.createOscillator(),g=this.env(v*a,t,.002,d*.6);o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);o.connect(g);this.sai(g,.8,k==='t'?.5:.15);o.start(t);o.stop(t+d*5);if(k==='p'){const s=c.createBufferSource();s.buffer=this.S.ru;const l=Som.filtro(c);l.type='bandpass';l.frequency.value=1400;const h=this.env(v*.5,t,.001,.045);s.connect(l);l.connect(h);this.sai(h,.7,.25);s.start(t,Math.random());s.stop(t+.3);}}
   // quer = tema pedido; luta = 0 calmo, 1 brigando
   pede(tema,luta){this.quer=T[tema]?tema:'';this.luta=luta;}
-  passo(){const S=this.S;if(!S.c||!S.v)return;if(!this.pronta)this.monta();const c=this.c,t=c.currentTime;this.int+=((this.luta?1:0)-this.int)*(this.luta?.05:.008);
+  passo(){const S=this.S;if(!S.c||!S.vm)return;if(!this.pronta)this.monta();const c=this.c,t=c.currentTime;this.int+=((this.luta?1:0)-this.int)*(this.luta?.05:.008);
     if(this.quer===this.tema&&this.saindo){this.saindo=0;this.g.gain.cancelScheduledValues(t);this.g.gain.setTargetAtTime(this.tema?.62:0,t,.12);}
     if(this.quer!==this.tema){if(!this.saindo){this.saindo=t+(this.tema?.3:0);this.g.gain.cancelScheduledValues(t);this.g.gain.setTargetAtTime(0,t,.12);}if(t<this.saindo)return;this.tema=this.quer;this.saindo=0;this.p=0;this.prox=t+.04;this.g.gain.cancelScheduledValues(t);this.g.gain.setTargetAtTime(this.tema?.62:0,t,.10);}
     if(!this.tema)return;const M=T[this.tema];if(this.prox<t-.4)this.prox=t+.05;let k=0;while(this.prox<t+.22&&k++<6){const n=M.n,co=M.ac.length,ba=Math.floor(this.p/n),q=this.p%n,ac=M.ac[ba%co],E=ESC[M.e],vel=this.int>.5&&!M.bat?1.22:1,d=30/M.b/vel,at=this.prox,gr=(g,o=0)=>M.r+o+E[((g%7)+7)%7]+12*Math.floor(g/7),vez=Math.floor(ba/M.m_.length)%3;
