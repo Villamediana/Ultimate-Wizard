@@ -37,7 +37,7 @@ class Historia{
     fumo(A,s){for(const [x,y] of s.ch)if(R()<.7)A.f.sopra(x/2,y/2-1,1.5,.10+R()*.10,-.30,N.VAPOR,.22,.5);},
     anda(P,t,s,A){this.fumo(A,s);for(const g of s.g){g.y+=g.v/30;if(g.y<100)g.y=326;if(g.y>327)g.y=102;}},
     des(P,t,s,A){P.fundo('vila',22,Math.round(L(Math.max(40,328-H),0,sv(0,5,t))));P.pulso=.9+.1*Math.sin(A.v*7);A.poe(P);for(const g of s.g){const a=(g.y*.8|0)%2;P.ponto(g.x+1,g.y+1,[.1,.06,.1],.5);for(let j=0;j<3;j++)for(let i=0;i<2;i++)if(!(j===2&&i===a))P.ponto(g.x+i,g.y-2+j,j?g.c:[.92,.70,.50]);}P.raios(A.v,1.15);}});
-  C.push({d:18,mus:'feira',falas:[
+  C.push({d:19.8,mus:'feira',falas:[
     [.8,[['berta','Nico, leva esse pão pro seu Anselmo?'],['nico','Pela ponte?'],['berta','Não, lá tá cheio de guarda. Vai pelo beco.'],['nico','Tá.']]],
     [8.4,[['nico','Aquele é o seu Bento!'],['clara','Fala baixo. Tão falando que ele é bruxo.'],['nico','Mas ele conserta relógio!']]],
     [12,[['bento','Nico! Sai do…'],['guarda','Cala a boca!'],['guarda','Ei. Quem é aquele menino?']]],
@@ -45,7 +45,7 @@ class Historia{
     ini(P,s,A){TARDE(P);A.f=new N.Fluido(91,199);A.f.it=6;Object.assign(s,{x:104,y:356,d:0,vx:1,vy:-.3,gx:217,gd:0,e:0});s.v=[['vende1',29,354],['vende2',153,346],['vende3',29,294],['vende1',153,286],['vende2',29,234],['vende3',153,226]];s.l=[[60,358],[122,352],[60,293],[122,287],[60,233],[122,227],[60,121],[122,119]];
       s.g=[['mulher1',120,352,-1,.3,1],['homem1',72,268,0,-12],['homem2',84,398,0,-9],['mulher2',74,318,0,11],['velho',118,300,-6,-7],['mulher2',107,216,0,-1,1],['homem1',58,214,0,-1,1],['homem2',70,232,0,14],['crianca',140,250,-28,-12],['crianca',148,257,-28,-12]].map(([n,x,y,vx,vy,para])=>({n,x,y,vx,vy,d:R()*40,para}));s.cx=-70;},
     anda(P,t,s,A,par){for(const g of s.g){if(g.para)continue;g.x+=g.vx/30;g.y+=g.vy/30;g.d+=Math.hypot(g.vx,g.vy)/30;}if(t>.9){s.cx+=54/30;if(s.cx>-60&&s.cx<250&&R()<.7)A.f.sopra((s.cx-34)/2,93,2,-.32,-.10,N.TERRA,.22,.4);}
-      if(!par){s.par=true;if(t>.8&&t<8.4){const al=s.e===0?[94,344]:[90,214];s.par=false;if(A.segue(s,al,25)){if(s.e===0)s.e=1;else{s.par=true;s.vx=0;s.vy=-1;}}}if(t>13.4)s.par=A.segue(s,[91,92],31);s.ps=t>=11.2&&t<12.8;if(t>6&&!s.ps){s.gx-=22/30;s.gd+=22/30;}}
+      if(!par){s.par=true;if(t>.8&&t<8.4){const al=s.e===0?[94,344]:[90,214];s.par=false;if(A.segue(s,al,25)){if(s.e===0)s.e=1;else{s.par=true;s.vx=0;s.vy=-1;}}}/* só atravessa quando o último da fila já passou. até lá fica parado, olhando eles irem */if(t>13.2){if(s.gx+44<s.x-18)s.foi=1;if(s.foi)s.par=A.segue(s,[91,92],31);else{s.vx=-1;s.vy=0;}}s.ps=t>=11.2&&t<12.8;if(t>6&&!s.ps){const v=t>12.8?34:22;s.gx-=v/30;s.gd+=v/30;}}
       if(t>9)for(const [x,y] of [[43,29],[179,29]])A.f.sopra(x/2,y/2,1.6,.10,-.32,N.VAPOR,.24,.5);},
     des(P,t,s,A,par){const cy=cl(s.y-H*.50-sv(7,9,t)*10,0,398-H+62),cx=cl(s.x-W/2,0,62);P.fundo('mercado',cx,cy);P.escuro=y=>y<118?.74:1;for(const [x,y] of s.l)P.luz(x,y+6,1.2,.72,.24,1.1+.15*Math.sin(A.v*9+x));
       const b=[];for(const [n,x,y] of s.v)b.push([y,()=>P.boneco(n,((A.v*5+x)|0)%6,x,y-1)]);for(const g of s.g)b.push([g.y,()=>A.gente(P,g.n,g.x,g.y,g.vx,g.vy,g.d,{par:g.para})]);if(s.cx>-70&&s.cx<260)b.push([181,()=>{const q=(((s.cx/4.4)|0)%8+8)%8;P.sombra('carroca',q,s.cx,181);P.boneco('carroca',q,s.cx,181);}]);
