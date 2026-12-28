@@ -58,7 +58,8 @@ Img render(const Scene&S,const Cam&C,const Opt&O){
     for(int j=0;j<ss;j++)for(int i=0;i<ss;i++){
       f sx=(x+(i+.5f)/ss-W*.5f)/C.ppm,sy=(H*.5f-(y+(j+.5f)/ss))/C.ppm;V o=C.c+R*sx+U*sy-F*(O.maxd*.5f);f t=0;Hit h;bool ok=false;
       for(int k=0;k<260;k++){h=S.map(o+F*t,O.vis);if(h.d<.0012f){ok=true;break;}t+=h.d*.82f;if(t>O.maxd)break;}
-      if(!ok)continue;V p=o+F*t;f e=.0015f;auto D=[&](V a){return S.map(a,O.vis).d;};
+      if(!ok)continue;if(O.tampa){bool tap=false;f t3=0;for(int k=0;k<260;k++){f d=S.map(o+F*t3,O.tampa).d;if(d<.0012f){tap=t3<t-.003f;break;}t3+=d*.82f;if(t3>=t)break;}if(tap)continue;}
+      V p=o+F*t;f e=.0015f;auto D=[&](V a){return S.map(a,O.vis).d;};
       V n=norm(V{D(p+V{e,0,0})-D(p-V{e,0,0}),D(p+V{0,e,0})-D(p-V{0,e,0}),D(p+V{0,0,e})-D(p-V{0,0,e})});
       const Pr&q=S.g[h.g].p[h.pi];const Mat&M=MT[h.m];bool loc=q.t==BOX||q.t==ELL||q.t==CON||q.t==PRI||q.t==TOR;
       V lq=loc?mul(q.R,p-q.a):(q.t==PLN?p:p-q.a),ln=loc?mul(q.R,n):n;V c;f hh,em;tex(M,p,lq,ln,c,hh,em);

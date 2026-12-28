@@ -106,7 +106,8 @@ int main(int ac,char**av){PIXT=true;
     S.seal();Cam C=cam(120,246,15.36f);Opt O;O.pix=true;O.sprite=false;O.sun=norm(V{-.42f,.62f,.62f});O.sky=.34f;O.maxd=60;O.aoR=.09f;O.edge=.12f;O.soft=6;salva("beco",{render(S,C,O)});}
   if(on("runa")){ int g=mt(0x8c8494,0x4c4654,GLYPH,1/.16f,2);std::vector<Img> v;{Scene S;S.open();Pr&p=S.ell({0,.08f,0},{.165f,.085f,.15f},g,0,rotX(-.5f));p.disp=.018f;p.dsc=11;S.seal();Cam C{{0,.10f,0},.85f,19,14,12};Opt O;O.pix=true;O.maxd=6;v.push_back(render(S,C,O));}salva("runa_p",v);
     v.clear();int g2=mt(0x8c8494,0x4c4654,GLYPH,1/.115f,2);MT[g2].w=.034f;{Scene S;S.open();Pr&p=S.ell({0,.05f,0},{.118f,.055f,.108f},g2,0,rotX(-.25f));p.disp=.012f;p.dsc=16;S.seal();Cam C{{0,.05f,0},.95f,196,60,54};Opt O;O.pix=true;O.maxd=4;O.edge=.03f;O.aoR=.01f;v.push_back(render(S,C,O));}salva("runa_g",v);
-    {Scene S;S.open();S.pln(0,mt(0x8c8084,0x544a54,COBBLE,.17f));{int s=8;for(int i=0;i<16;i++){f x=(rnd(s)-.5f)*.6f,z=(rnd(s)-.5f)*.9f,a=rnd(s)*3;S.open();S.cap({x,.012f,z},{x+cosf(a)*.09f,.016f,z+sinf(a)*.09f},.004f,.003f,thatch);}}S.open();{Pr&w=S.ell({.19f,.0f,.27f},{.17f,.008f,.10f},water);w.disp=.007f;w.dsc=9;}S.lay=1;S.open();S.ell({0,.05f,0},{.118f,.055f,.108f},rock);S.seal();Cam C{{0,.0f,0},.95f,196,120,280};Opt O;O.vis=1;O.sprite=false;O.sun=norm(V{-.7f,.5f,.4f});O.maxd=6;O.aoR=.012f;O.edge=.05f;O.sky=.3f;salva("chao_perto",{render(S,C,O)});}
+    v.clear();for(f k:{1.f,.88f}){int g3=mt(0x8c8494,0x4c4654,GLYPH,1/(.076f*k),2);MT[g3].w=.040f;Scene S;S.open();Pr&p=S.ell({0,.045f,0},{.078f*k,.047f*k,.072f*k},g3,0,rotX(-.25f));p.disp=.008f*k;p.dsc=22;S.seal();Cam C{{0,.045f,0},.95f,196,42,38};Opt O;O.pix=true;O.maxd=4;O.edge=.03f;O.aoR=.01f;v.push_back(render(S,C,O));}salva("runa_m",v);
+    {Scene S;S.open();S.pln(0,mt(0x8c8084,0x544a54,COBBLE,.17f));{int s=8;for(int i=0;i<16;i++){f x=(rnd(s)-.5f)*.6f,z=(rnd(s)-.5f)*.9f,a=rnd(s)*3;S.open();S.cap({x,.012f,z},{x+cosf(a)*.09f,.016f,z+sinf(a)*.09f},.004f,.003f,thatch);}}S.open();{Pr&w=S.ell({.19f,.0f,.27f},{.17f,.008f,.10f},water);w.disp=.007f;w.dsc=9;}S.lay=1;S.open();S.ell({0,.045f,0},{.068f,.041f,.063f},rock);S.seal();Cam C{{0,.0f,0},.95f,196,120,280};Opt O;O.vis=1;O.sprite=false;O.sun=norm(V{-.7f,.5f,.4f});O.maxd=6;O.aoR=.012f;O.edge=.05f;O.sky=.3f;salva("chao_perto",{render(S,C,O)});}
     v.clear();int skin=mt(0xe0a878,0xc98a5c,PLAIN),sl=mt(0xe2d2ac,0xb89c70);for(int k=0;k<3;k++){Scene S;f c=.25f+.22f*k;auto R=[&](V p){return mul(rotZ(-.32f),p);};S.open();S.cap(R({-.30f,.0f,0}),R({-.045f,0,0}),.034f,.024f,skin,.02f);S.ell(R({0,0,0}),{.046f,.018f,.040f},skin,.02f,rotZ(.32f));
         for(int i=0;i<4;i++){f z=(i-1.5f)*.0205f,L=.034f-.004f*fabsf(i-1.2f);V a{.038f,.0f,z};V b=a+V{cosf(c*.5f)*L,-sinf(c*.5f)*L,z*.15f};V d=b+V{cosf(c*1.6f)*L*.9f,-sinf(c*1.6f)*L*.9f,z*.1f};S.cap(R(a),R(b),.0108f,.0098f,skin,.006f);S.cap(R(b),R(d),.0098f,.0078f,skin,.004f);}
         S.cap(R({-.012f,-.004f,.036f}),R({.028f,-.016f,.054f}),.012f,.0095f,skin,.012f);S.cap(R({.028f,-.016f,.054f}),R({.052f,-.026f,.048f}),.0095f,.008f,skin,.004f);
@@ -262,7 +263,7 @@ int main(int ac,char**av){PIXT=true;
   // ================= 0.8: mão que agarra, rua de 1958, bonde, espelhos =================
   const int TOM[3][6]={{0xe4ae7e,0xcf9264,0xd89a6c,0xb87c50,0xf4cfae,0xe4b48e},{0xc88a5c,0xa86c44,0xb07448,0x885434,0xe4b48c,0xc8946c},{0x8c5c40,0x6c4430,0x784c34,0x583624,0xc89878,0xa87858}};
   for(int tm=on("mao_pega")?-1:0;tm<(q=="mao_praia"?3:0);tm++)if(on("mao_pega")||q=="mao_praia"){ // de cima: o braço entra pelo canto, a mão se abre em cima da pedra, desce e fecha. centro da tela = centro da pedra
-    std::vector<Img> v;const int*tq=TOM[tm<0?0:tm];int pele=mt(tq[0],tq[1],PLAIN),peleE=mt(tq[2],tq[3],PLAIN),unha=mt(tq[4],tq[5],PLAIN),pano=tm<0?mt(0xe6d6b0,0xbca078,CLOTH):pele,punho=tm<0?mt(0xcdb88c,0x9c8458,CLOTH):pele;const f K=1.42f;
+    std::vector<Img> v;const int*tq=TOM[tm<0?0:tm];int pele=mt(tq[0],tq[1],PLAIN),peleE=mt(tq[2],tq[3],PLAIN),unha=mt(tq[4],tq[5],PLAIN),pano=tm<0?mt(0xe6d6b0,0xbca078,CLOTH):pele,punho=tm<0?mt(0xcdb88c,0x9c8458,CLOTH):pele;const f K=tm<0?1.74f:1.42f,PK=tm<0?.88f:1.f;
     Scene S;auto mao1=[&](V W,V F,f baixa,const f*c1,const f*c2,const f*c3,f abre,f pol,f lado,f rola){F=norm(F+V{0,baixa,0});V N=norm(V{0,1,0}-F*F.y),R=cross(F,N);if(rola!=0){V n2=N*cosf(rola)+R*sinf(rola)*1.f;R=norm(cross(F,n2));N=n2;}R=R*lado;M3 B{F,N,R*lado};auto P=[&](f a,f b,f c){return W+F*(a*K)+N*(b*K)+R*(c*K);};
       // manga e antebraço
       if(tm<0){S.open();Pr&m=S.cap(P(-.60f,-.02f,.02f),P(-.135f,.0f,0),.066f*K,.046f*K,pano,.01f);m.disp=.006f;m.dsc=16;S.open();S.tor(P(-.130f,.0f,0),.040f*K,.0125f*K,punho,0,alignY(F));}else{/* braço nu, mais fino no pulso */S.open();S.cap(P(-.60f,-.02f,.01f),P(-.20f,-.004f,0),.050f*K,.038f*K,pele,.02f);S.cap(P(-.22f,-.004f,0),P(-.09f,0,0),.037f*K,.028f*K,pele,.03f);}
@@ -276,25 +277,36 @@ int main(int ac,char**av){PIXT=true;
       // polegar: sai do lado de dentro e vem para a frente
       {f r=.0132f*K;V b=P(.010f,-.002f,-.036f),D=norm(F*(.42f+.55f*pol)+R*(-.92f+.62f*pol)-N*(.10f+.75f*pol)),D2=norm(F*(.72f+.10f*pol)+R*(-.55f+.85f*pol)-N*(.18f+.85f*pol));V q1=b+D*(.034f*K),q2=q1+D2*(.030f*K);S.open();S.cap(P(.0f,-.002f,-.018f),b,r*1.12f,r*1.08f,pele,.016f);S.cap(b,q1,r*1.05f,r*.95f,pele,.010f);S.sph(q1+N*(.001f*K),r*.98f,peleE,.008f);S.cap(q1,q2,r*.95f,r*.76f,pele,.006f);V un=norm(N-D2*dot(N,D2));S.open();S.ell(q2+un*(r*.5f),{r*.74f,r*.3f,r*.6f},unha,0,M3{D2,un,cross(D2,un)});}
       };
-    auto bate=[&](){S.lay=1;S.open();S.ell({0,.05f,0},{.118f,.055f,.108f},rock);S.open();S.pln(0,rock);S.seal();Cam C{{0,.05f,0},.95f,196,120,150};Opt O;O.pix=true;O.vis=1;O.maxd=4;O.edge=.020f;O.aoR=.010f;O.ss=4;v.push_back(render(S,C,O));S=Scene();};
+    // sobe: a altura da pedra. chao: a altura da areia, que tampa o que está enterrado
+    auto bate=[&](f sobe=0,f chao=0){S.lay=1;S.open();S.ell({0,.045f+sobe,0},{.076f*PK,.045f*PK,.070f*PK},rock);S.open();S.pln(chao,rock);S.seal();Cam C{{0,.05f,0},.95f,196,120,150};Opt O;O.pix=true;O.vis=1;O.tampa=2;O.maxd=4;O.edge=.020f;O.aoR=.010f;O.ss=4;v.push_back(render(S,C,O));S=Scene();};
     auto mao=[&](V W,V F,f baixa,const f*c1,const f*c2,const f*c3,f abre,f pol){mao1(W,F,baixa,c1,c2,c3,abre,pol,1,0);bate();};
-    const V F=norm(V{.80f,0,-.60f});auto quadro=[&](f longe,f alto,f fecha,f abre,f pol,f trem){f c1[4],c2[4],c3[4];for(int i=0;i<4;i++){f a=i*.05f;c1[i]=mixf(-.16f,.30f+a,fecha);c2[i]=mixf(.12f,.92f+a,fecha);c3[i]=mixf(.10f,.80f,fecha);}V W=F*(-.128f*1.42f-longe)+V{trem*.0035f,alto+trem*.002f,trem*.003f};mao(W,F,mixf(-.16f,-.10f,fecha),c1,c2,c3,abre,pol);};
-    if(tm>=0){// as duas mãos da criança, vindas de baixo. 0-9 chegam abertas, 10-13 tremem em volta, 14-21 fecham em concha, 22-25 seguram
-      auto duas=[&](f longe,f alto,f fecha,f abre,f lat,f trem){for(int k=0;k<2;k++){f l=k?-1.f:1.f;f c1[4],c2[4],c3[4];for(int i=0;i<4;i++){f a=i*.06f;c1[i]=mixf(-.10f,.26f+a,fecha);c2[i]=mixf(.16f,.66f+a,fecha);c3[i]=mixf(.12f,.52f,fecha);}V D=norm(V{-l*mixf(.10f,.62f,fecha),0,-1});V W=V{l*lat,alto,0}-D*(.118f*1.42f+longe)+V{trem*.0034f*l,trem*.002f,trem*.003f};mao1(W,D,mixf(-.14f,-.10f,fecha),c1,c2,c3,abre,mixf(.10f,.62f,fecha),l,l*mixf(.10f,.42f,fecha));}bate();};
-      for(int i=0;i<10;i++){f u=i/9.f,e=u*u*(3-2*u);duas(.40f*(1-e),.150f+.03f*sinf(u*3.1416f),mixf(.45f,.05f,sst(.2f,.9f,u)),mixf(.05f,.17f,u),mixf(.20f,.150f,e),0);}
-      for(int i=0;i<4;i++)duas(0,.145f,.05f+.03f*(i&1),.18f,.150f,(i&1)?1.f:-1.f);
-      for(int i=0;i<8;i++){f u=(i+1)/8.f,e=u*u*(3-2*u);duas(-.012f*e,mixf(.145f,.112f,e),e,mixf(.18f,.10f,e),mixf(.150f,.030f,e),0);}
-      for(int i=0;i<4;i++)duas(-.012f,.112f,1.02f+.03f*(i&1),.10f,.029f,(i&1)?.7f:-.7f);
+    bool prova=ac>2;
+    if(tm>=0){// as duas mãos da criança, como quem pega água. 0-7 chegam pelos lados, 8-11 encostam na areia, 12-19 afundam e passam por baixo, 20-25 sobem em concha com a pedra dentro, 26-29 seguram
+      struct Q{f longe,lat,alto,rola,baixa,abre,cur,conv,pol;};auto mist=[&](const Q&a,const Q&b,f t){return Q{mixf(a.longe,b.longe,t),mixf(a.lat,b.lat,t),mixf(a.alto,b.alto,t),mixf(a.rola,b.rola,t),mixf(a.baixa,b.baixa,t),mixf(a.abre,b.abre,t),mixf(a.cur,b.cur,t),mixf(a.conv,b.conv,t),mixf(a.pol,b.pol,t)};};
+      const Q fora{.40f,.200f,.150f,.95f,-.20f,.06f,.30f,.30f,.30f},lado{0,.150f,.085f,1.25f,-.34f,.05f,.22f,.16f,.35f},fundo{0,.118f,-.012f,1.95f,-.36f,.04f,.45f,.12f,.40f},baixo{0,.056f,-.030f,2.62f,-.20f,.03f,.95f,.10f,.30f},concha{0,.052f,.070f,2.66f,-.16f,.03f,1.10f,.10f,.25f};
+      auto duas=[&](const Q&q,f trem,f sobe,f chao){for(int k=0;k<2;k++){f l=k?-1.f:1.f;f c1[4],c2[4],c3[4];for(int i=0;i<4;i++){f a=i*.05f;c1[i]=q.cur*(.38f+a);c2[i]=q.cur*(.46f+a);c3[i]=q.cur*.36f;}V D=norm(V{-l*q.conv,0,-1});V W=V{l*q.lat,q.alto,0}-D*(.050f*K+q.longe)+V{trem*.0030f*l,trem*.002f,trem*.002f};mao1(W,D,q.baixa,c1,c2,c3,q.abre,q.pol,l,l*q.rola);}bate(sobe,chao);};
+      auto s3=[](f u){return u*u*(3-2*u);};
+      if(prova){duas(mist(fora,lado,.6f),0,0,0);duas(lado,0,0,0);duas(mist(lado,fundo,.5f),0,0,0);duas(fundo,0,0,0);duas(mist(fundo,baixo,.6f),0,0,0);duas(baixo,0,0,0);duas(mist(baixo,concha,.5f),0,.05f,-.05f);duas(concha,0,.10f,-.3f);salva("prova_praia",v);break;}
+      for(int i=0;i<8;i++)duas(mist(fora,lado,s3(i/7.f)),0,0,0);
+      for(int i=0;i<4;i++)duas(lado,(i&1)?1.f:-1.f,0,0);
+      for(int i=0;i<4;i++)duas(mist(lado,fundo,s3((i+1)/4.f)),0,0,0);
+      for(int i=0;i<4;i++)duas(mist(fundo,baixo,s3((i+1)/4.f)),0,0,0);
+      for(int i=0;i<6;i++){f u=s3((i+1)/6.f);duas(mist(baixo,concha,u),0,.10f*u,mixf(-.01f,-.12f,u));}
+      for(int i=0;i<4;i++)duas(concha,(i&1)?.7f:-.7f,.10f,-.3f);
       salva(("maos_praia"+std::to_string(tm)).c_str(),v);continue;}
+    // o Nico: a mão passa por cima da pedra, os dedos dobram do outro lado e o polegar fecha por trás
+    const V F=norm(V{.80f,0,-.60f});struct G{f c1,c2,c3,abre,pol,x,z,alto,baixa;};
+    auto quadro=[&](f longe,f alto,f fecha,f abre,f pol,f trem,const G*g=nullptr){const G pega{.32f,1.08f,.90f,.21f,.60f,-.009f,.040f,.113f,-.14f};const G&q=g?*g:pega;f c1[4],c2[4],c3[4];for(int i=0;i<4;i++){f a=i*.04f;c1[i]=mixf(-.14f,q.c1+a,fecha);c2[i]=mixf(.12f,q.c2+a,fecha);c3[i]=mixf(.10f,q.c3,fecha);}V W=V{q.x,0,q.z}-F*(.040f*K+longe)+V{trem*.0032f,alto+trem*.002f,trem*.003f};mao1(W,F,mixf(-.14f,q.baixa,fecha),c1,c2,c3,abre,pol,1,0);bate();};
+    if(prova){quadro(0,.116f,1,.22f,.60f,0);const G t[7]={{.30f,1.05f,.85f,.22f,.60f,-.010f,.042f,.116f,-.14f},{.36f,1.12f,.95f,.20f,.60f,-.006f,.044f,.114f,-.15f},{.42f,1.15f,1.0f,.16f,.70f,-.004f,.046f,.114f,-.15f},{.36f,1.20f,1.05f,.24f,.70f,.002f,.044f,.114f,-.16f},{.40f,1.10f,.90f,.12f,.85f,-.004f,.040f,.112f,-.12f},{.46f,1.10f,1.0f,.20f,.80f,.004f,.046f,.112f,-.12f},{.34f,1.18f,1.1f,.18f,.50f,.0f,.050f,.114f,-.18f}};for(auto&g:t)quadro(0,g.alto,1,g.abre,g.pol,0,&g);salva("prova_nico",v);continue;}
     // 0-13 vem de longe, meio fechada, e vai abrindo
-    for(int i=0;i<14;i++){f u=i/13.f,e=u*u*(3-2*u),fe=mixf(.62f,.0f,sst(.25f,.95f,u));quadro(.42f*(1-e),.150f+.030f*sinf(u*3.1416f),fe,mixf(.03f,.21f,sst(.3f,1,u)),mixf(.5f,.0f,u),0);}
+    for(int i=0;i<14;i++){f u=i/13.f,e=u*u*(3-2*u),fe=mixf(.62f,.0f,sst(.25f,.95f,u));quadro(.42f*(1-e),.160f+.030f*sinf(u*3.1416f),fe,mixf(.03f,.20f,sst(.3f,1,u)),mixf(.5f,.0f,u),0);}
     // 14-17 parada em cima, tremendo de medo
-    for(int i=0;i<4;i++)quadro(0,.150f,.0f,.22f,.0f,(i&1)?1.f:-1.f);
-    // 18-24 desce e fecha os dedos em volta
-    for(int i=0;i<7;i++){f u=(i+1)/7.f,e=u*u*(3-2*u);quadro(-.022f*e,mixf(.150f,.108f,e),e,mixf(.22f,.12f,e),e,0);}
+    for(int i=0;i<4;i++)quadro(0,.160f,.0f,.21f,.0f,(i&1)?1.f:-1.f);
+    // 18-24 desce e abraça a pedra
+    for(int i=0;i<7;i++){f u=(i+1)/7.f,e=u*u*(3-2*u);quadro(0,mixf(.160f,.113f,e),e,.21f,.60f*e,0);}
     // 25-28 agarrada, com força
-    for(int i=0;i<4;i++)quadro(-.022f,.106f,1.06f+.05f*(i&1),.11f,1.0f,(i&1)?.8f:-.8f);
-    salva(tm<0?"mao_pega":("mao_praia"+std::to_string(tm)).c_str(),v);}
+    for(int i=0;i<4;i++)quadro(0,.112f,1.02f+.03f*(i&1),.205f,.62f,(i&1)?.7f:-.7f);
+    salva("mao_pega",v);}
   if(on("rua58")){ int par[6]={mt(0xb86c58,0x84443c,BRICK,.20f),mt(0xd8c49c,0xa88c68,PLASTER),mt(0x7c98a8,0x506878,PLASTER),mt(0xc88c64,0x945c44,BRICK,.20f),mt(0x98a884,0x687858,PLASTER),mt(0xe0b8a0,0xb0806c,PLASTER)},asf=mt(0x5c5a6c,0x444254,DIRT),calc=mt(0xb0a8b0,0x807888,BRICK,.52f),guia_=mt(0xc8c0c4,0x988e98,PLASTER),trilho=mt(0xb8bccc,0x7c8094,METAL),faixa=mt(0xe8e4dc,0xc4bcb8,PLAIN),cimT=mt(0x8c8490,0x645c6c,PLASTER),bco=mt(0xf0ece0,0xc8c0b4,PLAIN),neonR=mt(0xff6a78,0xff6a78,GLOW,1,0,1),neonA=mt(0x78d8ff,0x78d8ff,GLOW,1,0,1),luzB=mt(0xffe6b0,0xffe6b0,GLOW,1,0,1),pretoB=mt(0x2c2a38,0x1c1a26,PLAIN),verdeB=mt(0x3c7464,0x245044,PLAIN),pneu=mt(0x24222c,0x16141c,PLAIN),cromo=mt(0xd8dce8,0x9498ac,METAL),vidE=mt(0x2c4058,0x1c2c40,GLASS,.2f),poca=mt(0x4c5c84,0x38466c,PLAIN);
     int tl[4]={mt(0xc83c40,0xf4ecd8,STRIPES,.42f),mt(0x3c7c74,0xf4ecd8,STRIPES,.42f),mt(0xe0a040,0xf4ecd8,STRIPES,.42f),mt(0x4c6ca4,0xf4ecd8,STRIPES,.42f)};
     Scene S;S.open();S.pln(0,asf);const f ZF=-5.2f;

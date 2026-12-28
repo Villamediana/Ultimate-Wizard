@@ -88,6 +88,6 @@ struct Scene{
 };
 struct Cam{V c;f pitch=0,ppm=25;int w=64,h=64;};
 struct Img{int w,h;std::vector<unsigned char> d;std::vector<int> mid;}; // rgb nx ny bake emis mask
-struct Opt{bool pix=false;V sun=norm(V{-.5f,.8f,.6f});int vis=~0;int shad=~0;f edge=.07f;f edgeK=.6f;f sil=.7f;int ss=4;bool sprite=true;f ao=1;f aoR=.12f;f soft=10;f sky=.35f;f maxd=60;};
+struct Opt{bool pix=false;V sun=norm(V{-.5f,.8f,.6f});int vis=~0;int shad=~0;int tampa=0;/* camadas que não aparecem, mas escondem o que está atrás */f edge=.07f;f edgeK=.6f;f sil=.7f;int ss=4;bool sprite=true;f ao=1;f aoR=.12f;f soft=10;f sky=.35f;f maxd=60;};
 Img render(const Scene&S,const Cam&C,const Opt&O);
 void tex(const Mat&M,V p,V q,V n,V&col,f&h,f&em);
