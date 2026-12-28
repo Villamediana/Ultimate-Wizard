@@ -12,7 +12,7 @@ const nivelG=l=>{const m=l.reduce((a,b)=>a+b,0)/l.length,x=Math.max(...l);return
 const parte=n=>Math.max(1,n<=50?.80*n-.8:39.2+.45*(n-50));
 const nivelIn=(h,n=1)=>parte(n)+.62*(h-1)+.0026*(h-1)*(h-1);
 // cada horda pode vir com um jeito próprio, e cada jeito pede outra resposta. a força sozinha não resolve
-const JEITO=['Blindados','Velozes','Brutamontes','Explosivos','Sanguessugas','Gêmeos'],LIMITE=5400;
+const JEITO=['Blindados','Velozes','Brutamontes','Explosivos','Sanguessugas','Gêmeos','Impostor'],LIMITE=5400;
 const ALMA={sombra:1,brasa:1,morcego:1,arqueira:2,lodo:2,armadura:3,golem:5,invocador:4,cavaleiro:4,lobo:2,bruto:6,assassino:4,xama:4};
 // a partir de que horda cada tipo aparece e quanto ele pesa
 const TIPO=[['sombra',1,1],['brasa',1,1],['morcego',2,.6],['lodo',2,1.4],['arqueira',3,1.6],['lobo',4,1.5],['armadura',6,2.2],['invocador',8,3],['cavaleiro',9,2.8],['xama',11,2.6],['golem',12,3.6],['assassino',14,2.8],['bruto',16,4.2]];
@@ -37,7 +37,7 @@ class Infinito{
   static plano(sem,sec){const g=chefeDe(sec,sem).t==='gigante';return{l:CP.sorteia((sem^(sec*65537))|0,{limpo:g,seco:g}),t:CP.TEMAS[(sec-1)%CP.TEMAS.length]};}
   // sorteia quem vem e quando
   monta_(){const {h,P,r}=this,f=this.fila;if(this.chefe_){const c=this.quem=chefeDe(this.sec,this.ini.semente);f.push({t:40,chefe:c});return;}
-    const je=this.jeito=h>2&&r()<.72?(r()*JEITO.length)|0:-1;if(je===0)this.jel=this.elBlinda_();let peso=(4.2+1.15*Math.min(h,40)*.60+(h>40?(h-40)*.12:0))*(1+.85*(P-1))*(je===2?.62:1);const l=TIPO.filter(q=>q[1]<=h);let t=20,n=0;while(peso>.5&&n<46){const novos=l.slice(-6),q=(r()<.6?novos:l)[(r()*(r()<.6?novos:l).length)|0]||l[0];const el=h>5&&r()<.06+.005*Math.min(h,40);f.push({t,tipo:q[0],af:r()<Math.min(.55,.12+h*.012)?(r()*4)|0:-1,elite:el?1:0});peso-=q[2]*(el?2:1);n++;t+=n%(3+(P>>1)+(h>>3))===0?70:4;}}
+    /* o impostor só vem em grupo, na última horda antes do chefe, a partir da segunda seção */const im=P>1&&h>5&&h%HORDAS===HORDAS-1&&(h===9||r()<.5);if(im)this.imp={f:'espera',t:0,m:null,quem:-1,ja:[]};const je=this.jeito=im?6:h>2&&r()<.72?(r()*6)|0:-1;if(je===0)this.jel=this.elBlinda_();let peso=(4.2+1.15*Math.min(h,40)*.60+(h>40?(h-40)*.12:0))*(1+.85*(P-1))*(je===2?.62:je===6?.42:1);const l=TIPO.filter(q=>q[1]<=h);let t=20,n=0;while(peso>.5&&n<46){const novos=l.slice(-6),q=(r()<.6?novos:l)[(r()*(r()<.6?novos:l).length)|0]||l[0];const el=h>5&&r()<.06+.005*Math.min(h,40);f.push({t,tipo:q[0],af:r()<Math.min(.55,.12+h*.012)?(r()*4)|0:-1,elite:el?1:0});peso-=q[2]*(el?2:1);n++;t+=n%(3+(P>>1)+(h>>3))===0?70:4;}}
   // a blindagem cede ao elemento oposto, então precisa ser de um que o grupo tenha
   elBlinda_(){const tem=new Set(this.ini.jog.flatMap(j=>j.ficha.els)),l=[0,1,2,3].filter(e=>tem.has([1,0,3,2][e]));return l[(this.r()*l.length)|0]??-1;}
   veste_(m,vale){const je=this.jeito;if(je==null||je<0||m.chefe)return;if(je===0&&this.jel>=0){m.blinda=this.jel;}else if(je===1){m.vel*=1.38;m.max=m.hp=Math.max(1,Math.round(m.hp*.72));}else if(je===2){m.max=m.hp=Math.round(m.hp*2.3);m.dano=(m.dano||0)*1.25;m.forca*=1.2;m.r+=1;m.grande=1;}else if(je===3)m.bomba=1;else if(je===4)m.suga=1;else if(je===5&&vale){if(this.par_&&this.par_.hp>0&&!this.par_.gemeo){m.gemeo=this.par_;this.par_.gemeo=m;this.par_=null;}else this.par_=m;}}
@@ -54,9 +54,9 @@ class Infinito{
   passo(cmds){const L=this.L;this.t++;const luta=this.fase==='luta';if(luta){while(this.fila.length&&this.fila[0].t<=0&&this.inimigos<Math.min(16,7+this.P*3)){const q=this.fila.shift();if(q.chefe)this.chega_(q.chefe);else{const [x,y]=this.canto_();this.nasce(q.tipo,x,y,q.af,q.elite);L.ev('chega',{x,y});}}if(this.fila.length){this.fila[0].t--;for(let i=1;i<this.fila.length;i++)this.fila[i].t--;if(!this.inimigos&&this.fila[0].t>8)for(const q of this.fila)q.t-=6;}}
     const antes=L.eventos.slice(),es=this.jog.map((m,i)=>this.fase==='escolha'?this.escolhe_(m,i,cmds[i]||N.nada()):cmds[i]||N.nada()),ev=antes.concat(L.passo(es));for(const v of ev)this.evento_(v);this.socorre_();
     // horda que não acaba: uma hora ninguém mais se cura com o próprio elemento, e depois todos batem cada vez mais forte. gêmeo sozinho traz o outro de volta
-    if(luta&&this.jeito===5&&this.t%6===0)this.gemeos_();
+    if(luta&&this.jeito===5&&this.t%6===0)this.gemeos_();if(luta&&this.imp)this.impostor_();
     const lim=this.chefe_?LIMITE*3:LIMITE;if(luta&&this.t===(lim*.6|0))L.semcura=1;if(luta&&this.t>=lim&&this.t%300===0){this.brava=(this.brava||0)+1;for(const m of L.m)if(m.time===1){m.forca*=1.18;m.pt=(m.pt||1)*1.18;}L.ev('brava',{x:L.W/2,y:30});}
-    if(luta){if(!this.fila.length&&!this.inimigos)this.vence_();else if(!this.vivos().length)this.acaba_();}
+    if(luta){if(!this.fila.length&&!this.inimigos&&!(this.imp&&this.imp.f!=='luta'&&this.imp.f!=='fim'))this.vence_();else if(!this.vivos().length)this.acaba_();}
     else if(this.fase==='escolha'){if(--this.falta<=0||this.jog.every((m,i)=>this.escolhas[i]!=null)){this.jog.forEach((m,i)=>{if(this.escolhas[i]==null)this.escolhas[i]=0;});this.fase='respiro';this.falta=RESPIRO;}}
     else if(this.fase==='respiro'){if(--this.falta<=0)this.fase='pronto';}
     return ev;}
@@ -67,6 +67,22 @@ class Infinito{
     else if(v.t==='aliado'){const d=L.m[v.i];if(!d||d.time!==0)return;const b=L.entra({x:v.x,y:v.y,tipo:'golem',time:0,hp:Math.round(d.max*.35*v.k),dano:18*v.k*d.t.dano});b.acesa=v.brasa|0;if(!L.livre(b.x,b.y,b)){b.x=d.x;b.y=d.y+6;}b.ia=N.instinto(3+v.i);b.viu=1;b.vista=999;L.agenda.push({t:480,f:()=>{if(b.hp>0)L.fere(b,1e9,-1);}});}}
   // os dois têm de cair quase juntos: se um fica de pé por quatro segundos, o outro levanta com metade da vida
   gemeos_(){const L=this.L;for(const m of L.m){const g=m.gemeo;if(!g||m.hp<=0||g.hp>0)continue;if((g.volta_=(g.volta_||0)+6)<120)continue;g.volta_=0;g.hp=Math.round(g.max*.5);g.cai=0;g.fora=0;g.queima=g.gelo=g.preso=g.tonto=g.cipo=0;g.vale=0;g.x=Math.max(10,Math.min(L.W-11,m.x+(g.x<m.x?-9:9)));g.y=m.y;if(!L.livre(g.x,g.y,g)){g.x=m.x;g.y=m.y;}L.ev('chega',{x:g.x,y:g.y});}}
+  // IMPOSTOR: a luz apaga e, quando volta, tem um amigo a mais. mesmo nome, mesma cara, mesma vida em cima da cabeça. só não tem sombra.
+  // enquanto ninguém descobre, ele bebe a vida de quem está perto, e a magia que erra o alvo machuca o amigo de verdade. o primeiro acerto rasga o disfarce.
+  // na metade da vida a luz apaga de novo, e ele volta com a cara de outro
+  impostor_(){const I=this.imp,L=this.L,m=I.m;I.t++;const vai=f=>{I.f=f;I.t=0;};
+    if(I.f==='espera'){if(this.t>150){vai('breu');L.ev('breu',{x:L.W/2,y:L.H/2});}}
+    else if(I.f==='breu'){if(m)m.salvo=1;/* no escuro some tudo: bicho, fogo, tiro. quando a luz volta, a sala está quieta e só tem amigo */if(I.t===8){this.fila=[];for(const q of L.m)if(q.time===1&&q!==m){q.hp=0;q.fora=1;}L.f.zera();L.proj=[];L.avisos=[];L.quedas=[];L.vort=[];L.agenda=[];for(const q of this.jog){q.queima=q.gelo=q.molhado=0;q.mao=null;}}if(I.t===24)this.veste_imp_();if(I.t>=46)vai('finge');}
+    else if(I.f==='finge'){if(I.t%24===0)for(const q of this.vivos())if((q.x-m.x)*(q.x-m.x)+(q.y-m.y)*(q.y-m.y)<1500){L.fere(q,q.max*.012,-1,1);L.ev('bebeu',{x:q.x,y:q.y,X:m.x,Y:m.y});}
+      if(I.t>45)m.salvo=0;for(const p of L.proj)if(p.de.time===0&&p.de.eu_&&!p.err_)for(const q of this.jog)if(q!==p.de&&q.hp>0&&(q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y)<70){p.err_=1;p.vida=0;L.fere(q,q.max*.05,-1);L.ev('soueu',{i:L.m.indexOf(q),x:q.x,y:q.y});break;}
+      if(!(m.mexido>=88))m.hp=I.hp0;else{m.disfarce=0;m.rasgado=1;m.tonto=40;m.salvo=0;m.forca=I.forca;m.ia=N.mestre((this.r()*1e9)|0,3.1,{sabe:m.sabe});for(let k=0;k<this.P;k++){const [x,y]=this.canto_();this.nasce('sombra',x,y,-1,0,0);L.ev('chega',{x,y});}L.ev('rasga',{i:L.m.indexOf(m),x:m.x,y:m.y});vai('luta');}}
+    else if(I.f==='luta'){if(m.hp<=0||m.fora)vai('fim');else if(!I.troca&&m.hp<m.max*.55){I.troca=1;vai('breu');L.ev('breu',{x:m.x,y:m.y});}}}
+  // escolhe quem copiar e aparece do lado dele
+  veste_imp_(){const I=this.imp,L=this.L,v=this.vivos(),l=v.filter(q=>!I.ja.includes(q.vez)&&(v.length<3||q.vez>0||I.ja.length)),q=(l.length?l:v)[(this.r()*(l.length||v.length))|0]||this.jog[0],f=this.ini.jog[q.vez].ficha,k=I.m?I.m.hp/I.m.max:1;I.ja.push(q.vez);I.quem=q.vez;if(I.m){I.m.hp=0;I.m.fora=1;}
+    const m=I.m=MG.entra(L,f,{x:q.x,y:q.y,time:1});m.eu_=0;m.cp=null;m.vale=0;m.max=Math.round(95*this.kv*(1+.5*(this.P-1)));I.hp0=m.hp=Math.round(m.max*k);I.forca=this.kd*.60;m.forca=0;m.disfarce=1;m.semsombra=1;m.salvo=1;m.viu=1;m.el=q.el;m.t=m.T[m.el];m.mira=q.mira;m.copia=q.vez;
+    for(let a=0;a<16;a++){const b=(a*4+((this.r()*64)|0))&63,x=q.x+N.DX[b]*17,y=q.y+N.DY[b]*13;if(L.livre(x,y,m)){m.x=m.sx=x;m.y=m.sy=y;break;}}
+    // anda com o grupo e joga magia nos bichos, que não faz nada
+    let t=0,mov=0;const r=N.sorteio((this.r()*1e9)|0);m.ia=(L,i)=>{const e=N.nada(),o=this.jog[q.vez];let b=null,d=1e9;for(const w of L.m)if(w.time===1&&w!==m&&w.hp>0&&!w.fora){const z=(w.x-m.x)*(w.x-m.x)+(w.y-m.y)*(w.y-m.y);if(z<d){d=z;b=w;}}if(--t<=0){t=14+r()*22|0;const X=o.x-m.x,Y=o.y-m.y,z=X*X+Y*Y;mov=z>1500?((N.angulo(X,Y)+2)>>2)%16+1:r()<.45?0:1+(r()*16|0);}e.mov=mov;e.dev=r()<.3?1:0;e.el=m.el;e.mira=b?N.angulo(b.x-m.x,b.y-m.y):m.mira;if(b){if(m.mao){if(r()<.05)e.lan=1;}else if(r()<.02)e.des=m.el+1;}return e;};}
   // quem caiu levanta se um amigo ficar do lado; a chama reserva levanta sozinha
   socorre_(){for(const m of this.jog){if(m.hp>0||m.fora)continue;if(m.renasce>0){if(--m.renasce===0){this.ergue_(m,.5);this.L.avisa({tipo:'onda',x:m.x,y:m.y,r:8,v:3,max:66,t:1,d:26*m.t.dano,k:9,el:0,de:m});}continue;}let a=0;for(const o of this.jog)if(o!==m&&o.hp>0&&!o.fora&&(o.x-m.x)*(o.x-m.x)+(o.y-m.y)*(o.y-m.y)<260)a=1;m.ajuda_=a?(m.ajuda_||0)+1:Math.max(0,(m.ajuda_||0)-2);if(m.ajuda_>=LEVANTA)this.ergue_(m,.35);}}
   ergue_(m,q){m.hp=Math.round(m.max*q);m.cai=0;m.ajuda_=0;m.queima=m.gelo=m.preso=m.tonto=m.molhado=0;m.esq=0;m.bolha=45;this.L.ev('folego',{i:this.L.m.indexOf(m),x:m.x,y:m.y});}

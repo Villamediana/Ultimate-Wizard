@@ -145,7 +145,7 @@ class Luta{
   her(m){return m.time===0||!!this.duelo&&m.tipo==='mago';}
   // a força de quem fez, para o que não passa por acerta: reação, faísca, queimadura. pt é a das criaturas
   pot(de){return de?de.pt||(de.forca||1)*de.t.dano:1;}
-  alvo(i){const a=this.m[i];let b=null,d=1e9;for(const m of this.m)if(m.time!==a.time&&this.vivo(m)&&!m.calmo){const q=(m.x-a.x)*(m.x-a.x)+(m.y-a.y)*(m.y-a.y);if(q<d){d=q;b=m;}}return b;}
+  alvo(i){const a=this.m[i];let b=null,d=1e9;for(const m of this.m)if(m.time!==a.time&&this.vivo(m)&&!m.calmo&&!m.disfarce){const q=(m.x-a.x)*(m.x-a.x)+(m.y-a.y)*(m.y-a.y);if(q<d){d=q;b=m;}}return b;}
   passo(es){const f=this.f;this.eventos.length=0;this.t++;if(this.quieto){this.proj=[];this.avisos=[];this.quedas=[];}const par=this.parou>0?(this.parou--,1):0;this.par=par;const e=this.m.map((m,i)=>m.fora||m.hp<=0||par&&m.time!==0?null:(es&&es[i])||(m.ia&&!this.quieto?m.ia(this,i):nada()));
     for(let i=0;i<this.m.length;i++)if(!this.m[i].fora&&!(par&&this.m[i].time!==0&&this.m[i].hp>0))this.corpo(this.m[i],i<e.length?e[i]:nada(),i);
     for(let i=0;i<this.m.length;i++)for(let j=i+1;j<this.m.length;j++){const a=this.m[i],b=this.m[j];if(!this.vivo(a)||!this.vivo(b))continue;const ga=TIPOS[a.tipo].enorme,gb=TIPOS[b.tipo].enorme;if(ga||gb){if(ga&&gb)continue;const g=ga?a:b,q=ga?b:a;if(g.oculto_||q.salto||g.tipo==='mao'&&(g.calmo||g.alto_>12))continue;const R=g.tipo==='mao'?10:19,X=(q.x-g.x)/R,Y=(q.y-g.y)/(R*.6),l=Math.sqrt(X*X+Y*Y);if(l<1){const k=Math.min(2.4,(1-l)*R*.5)/(l||1);this.anda(q,(l?X:0)*k,(l?Y:1)*k);}continue;}const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy);if(d<10&&d>.1){const k=(10-d)*.1/d;this.anda(a,-dx*k,-dy*k);this.anda(b,dx*k,dy*k);}}
