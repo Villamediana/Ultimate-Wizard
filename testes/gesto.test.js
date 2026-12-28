@@ -32,3 +32,16 @@ test('mistura tem hora: dentro da janela junta, depois dela só troca',()=>{
  {const {L,a}=sala({mag:2});a.fol=100;roda(L,N.JUNTA+20,k=>({des:k===0?1:k===N.JUNTA+10?2:0}));A.ok(a.mao&&a.mao.s2==null&&a.mao.s===1,'fora da janela troca');}
  {const {L,a}=sala({mag:2});a.fol=100;roda(L,N.JUNTA+20,k=>({des:k===0?13:k===N.JUNTA+10?16:0}));A.ok(a.esc&&!a.esc.ativo&&a.mao&&a.mao.s===15,'escudo continua e o punho fica na mão');}
 });
+
+test('escudo, cura e casca saem sem apagar o ataque que está na mão',()=>{const mostra=h=>h&&[h.s,h.s2,h.c].join();
+ for(const at of [[1],[1,4],[3,10],[0,10],[15]])for(const s of [9,11,12,13,14]){const {L,a}=sala({mag:3});a.hp=50;const p=des=>{a.fol=100;return L.passo([{...N.nada(),mira:48,des}]).map(v=>v.t);};for(const q of at)p(q+1);for(let k=0;k<N.JUNTA+5;k++)p(0);
+  const antes=mostra(a.mao);A.ok(antes);p(s+1);A.equal(mostra(a.mao),antes,at+' com '+s);A.ok(s===9?a.hp>50:s===11?a.casca>0:a.esc&&a.esc.el===(s&3)&&a.esc.b<0,'saiu '+s);
+  // e o ataque ainda sai, com todas as cargas
+  let g=0;const c=a.mao.c,seg=at.join()==='0,10'?1:0;for(let k=0;k<700&&a.mao;k++){a.fol=100;g+=L.passo([{...N.nada(),mira:48,seg,lan:!seg&&k%4===0?1:0}]).filter(v=>v.t==='gasta'&&v.i===0).length;}A.equal(g,c,at+' depois de '+s);}});
+test('com ataque na mão, o desenho seguinte se junta ao escudo, que foi o último',()=>{const abre=()=>{const {L,a}=sala({mag:3});const p=des=>{a.fol=100;return L.passo([{...N.nada(),mira:48,des}]);};p(2);p(5);for(let k=0;k<10;k++)p(0);return{L,a,p};};
+ // mistura de defesa sai na hora e a caldeira continua na mão
+ {const {a,p}=abre();a.hp=50;p(13);const ev=p(10);A.ok(ev.some(v=>v.t==='mistura'&&v.k===N.chaveFusao(9,12)));A.ok(a.mao&&a.mao.s===1&&a.mao.s2===4);}
+ // mistura de ataque toma o lugar dela
+ {const {a,p}=abre();p(15);p(11);A.ok(a.mao&&a.mao.s===14&&a.mao.s2===10);}
+ // ataque simples que já passou do tempo não entra na mistura
+ {const {L,a}=sala({mag:3});const p=des=>{a.fol=100;L.passo([{...N.nada(),mira:48,des}]);};p(2);for(let k=0;k<N.JUNTA+5;k++)p(0);p(15);A.equal(L.par_(a,10).s,14);p(11);A.ok(a.mao.s===14&&a.mao.s2===10);}});
