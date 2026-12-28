@@ -1,4 +1,5 @@
-// CÂMARA DO TEMPO — entrar e sair pela chama. na ida o tempo congela numa onda, a chama puxa ele e ele cai por um poço que vai perdendo as pedras.
+// CÂMARA DO TEMPO — entrar e sair pela chama. o poço é o mesmo em que ele cai quando pega a pedra pela primeira vez (window.Poco, no fim).
+// na ida o tempo congela numa onda, a chama puxa ele e ele cai por um poço que vai perdendo as pedras.
 // na volta um facho puxa ele para cima, em pedacinhos; o poço passa ao contrário, os pedacinhos saem da chama e armam ele de novo, e outra onda põe tudo para andar.
 // a primeira vez de cada uma é inteira; as outras são as mesmas cenas, correndo e sem fala.
 (function(){
@@ -16,12 +17,12 @@ window.Descida=(app,H,nm,cor,EU,volta)=>{const F=app.foto||vazia(H),gente=recort
   const alturaF=(f,t)=>((f.o+t*f.v/52)%1)*52,frio=(q,p,r,g,b,k)=>{const l=r*.34+g*.44+b*.22;q[p]=r+(l*.60-r)*k;q[p+1]=g+(l*.80-g)*k;q[p+2]=b+(Math.min(255,l*1.2+16)-b)*k;};
   const chama=(P,t,k,az)=>{for(let j=0;j<20*k;j++)for(let i=-10;i<=10;i++){const h=j/(18*k),n=Arte.ruido((i+30)*.30,j*.34+t*7.5),w=(1-h)*6*k+1,d=Math.abs(i+Math.sin(t*5+j*.5)*h*2.2)/w,v=(1-d*d)*(1.25-h*1.05)-(1-n)*.75*(.35+h),x=Math.round(F.x+i),y=Math.round(base-j);if(v<.12||y>=F.h||k<1.3&&dentro[y*W+x])continue;const c=v>.80?[1,.95,.76]:v>.55?[1,.80,.36]:v>.32?[.96,.50,.14]:[.70,.20,.07],b=v>.80?[.94,.98,1]:v>.55?[.55,.86,1]:v>.32?[.22,.52,1]:[.10,.22,.66];P.ponto(x,y,[0,1,2].map(q=>L(c[q],b[q],az)),v<.2?.6:1);}};
   // o poço visto de dentro: na boca, a sala da fogueira parada; em volta, fiadas de pedra que somem conforme `some`
-  const poco=(P,A,z,cx,cy,rr,some,es=25/rr,k=0)=>{const q=P.px,K=rr*3.1;
+  const [LZ,BR,BZ]=F.luz||[[165,92,44],[255,200,130],k=>[1,.62+.3*k,.26]],poco=(P,A,z,cx,cy,rr,some,es=25/rr,k=0)=>{const q=P.px,K=rr*3.1;
       for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x-cx,Y=y-cy,d=Math.sqrt(X*X+Y*Y)+.01,p=(y*W+x)*4,n=Arte.ruido(x*.035+A.v*.12,y*.035+z*.35);let r=8+9*n,g=12+15*n,b=30+38*n;
         if(d<=rr){r*=1-k;g*=1-k;b*=1-k;const sx=Math.round(F.x+X*es),sy=Math.round(F.y+Y*es);if(sx>=0&&sy>=0&&sx<W&&sy<F.h){const i=(sy*W+sx)*4,l=1.05;r=F.sem[i]*l;g=F.sem[i+1]*l;b=F.sem[i+2]*l;if(k){const c=r*.34+g*.44+b*.22,m=k*cl((Math.hypot(sx-F.x,sy-F.y)-7)/7);r+=(c*.60-r)*m;g+=(c*.80-g)*m;b+=(Math.min(255,c*1.2+16)-b)*m;}}}
         else{const prof=K/d*2.2-z,row=Math.floor(prof*2.1),fr=prof*2.1-row,A_=(Math.atan2(Y,X)/TAU+.5)*14+(row&1)*.5,se=Math.floor(A_),fs=A_-se,h=ac(((se%14)+14)%14,row);
-          if(h>some*1.08){const junta=fr<.13||fs<.05+.35/Math.max(6,d*.45),c=junta?.34:(.66+.5*ac(h*91,row))*(fr<.30?1.22:fr>.86?.76:1),lz=cl(1.45-d/(rr*3.4)),fd=cl(.34+d/170);r=c*(70*fd+165*lz);g=c*(84*fd+92*lz);b=c*(126*fd+44*lz);}
-          const br=cl(1-Math.abs(d-rr)/4)*(d>rr?1:0);if(br>0){r+=(255-r)*br*.8;g+=(200-g)*br*.8;b+=(130-b)*br*.8;}}
+          if(h>some*1.08){const junta=fr<.13||fs<.05+.35/Math.max(6,d*.45),c=junta?.34:(.66+.5*ac(h*91,row))*(fr<.30?1.22:fr>.86?.76:1),lz=cl(1.45-d/(rr*3.4)),fd=cl(.34+d/170);r=c*(70*fd+LZ[0]*lz);g=c*(84*fd+LZ[1]*lz);b=c*(126*fd+LZ[2]*lz);}
+          const br=cl(1-Math.abs(d-rr)/4)*(d>rr?1:0);if(br>0){r+=(BR[0]-r)*br*.8;g+=(BR[1]-g)*br*.8;b+=(BR[2]-b)*br*.8;}}
         q[p]=r;q[p+1]=g;q[p+2]=b;q[p+3]=255;}fim(P);};
   const ida=[
   // 1. o fogo ainda mexe; de repente uma onda sai dele e tudo que ela toca para
@@ -38,15 +39,15 @@ window.Descida=(app,H,nm,cor,EU,volta)=>{const F=app.foto||vazia(H),gente=recort
       // o clarão abre em degraus, como tudo que é aceso aqui
       const B=sv(2.1,3.2,t)*170;if(B>1)for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot(x-cx,y-cy)+((x^y)&1)*2.5,k=cl(Math.ceil((B-d)/9)/3);if(k<=0)continue;const p=(y*W+x)*4;q[p]+=(214-q[p])*k;q[p+1]+=(234-q[p+1])*k;q[p+2]+=(255-q[p+2])*k;}}},
   // 3. caindo de costas num poço de pedra, com a fogueira parada lá na boca. as pedras vão rareando até sobrar só o escuro
-  {d:7,mus:'sonho',cor0:[214,234,255],entra:.6,sai:.5,cor1:[8,10,28],falas:[[3.6,[[EU,'A fogueira ficou lá em cima.'],[EU,'E aqui? Que lugar é esse?']]]],ini(P,s){P.clima([.95,1,1.15],[.36,.42,.62],[-.4,.6,.6]);s.z=0;s.v=5;s.p=[...Array(26)].map((_,i)=>[R()*TAU,R(),.5+R(),i]);s.f=[...Array(24)].map(()=>[R()*W,R()*H,.4+R()]);app.vibra(50);},
+  {d:7,mus:'sonho',cor0:[214,234,255],entra:.6,sai:.5,cor1:[8,10,28],falas:[[3.6,[[EU,'A fogueira ficou lá em cima.'],[EU,'Igual quando eu peguei a pedra.']]]],ini(P,s){P.clima([.95,1,1.15],[.36,.42,.62],[-.4,.6,.6]);s.z=0;s.v=5;s.p=[...Array(26)].map((_,i)=>[R()*TAU,R(),.5+R(),i]);s.f=[...Array(24)].map(()=>[R()*W,R()*H,.4+R()]);app.vibra(50);},
     anda(P,t,s,A,par){const v=par?.35:t<2.4?5:t<3.6?L(5,.35,sv(2.4,3.6,t)):L(.35,7,sv(4.6,6.6,t));s.v+=(v-s.v)*.2;s.z+=s.v/30;for(const f of s.f){f[1]-=f[2]*(.4+s.v*.9);if(f[1]<-10){f[1]=H+6;f[0]=R()*W;}}},
     des(P,t,s,A){const cx=60+Math.sin(A.v*.9)*2,cy=L(H*.36,H*.20,sv(0,3.4,t)),rr=Math.max(4,L(30,13,sv(0,3.4,t))-sv(4.6,7,t)*8),some=sv(1.9,3.7,t);
       poco(P,A,s.z,cx,cy,rr,some);
       // riscos de vento e brasas que vieram junto
       for(const f of s.f){const l=2+s.v*3.2*f[2];for(let i=0;i<l;i++)P.ponto(f[0],f[1]+i,[.66,.82,1],(.12+.30*f[2]*Math.min(1,s.v/4))*(1-i/l));}
-      for(const [a,o,v,i] of s.p){const k=(o+s.z*.055*v)%1,d=(1-k)*105+rr*.6,x=cx+Math.cos(a+k*1.4)*d*.62,y=cy+Math.sin(a+k*1.4)*d;if(i<16)P.ponto(x,y,[1,.62+.3*k,.26],.9*(1-some*.6));else{const e=Math.max(1,Math.round((1-k)*3.4)),gi=ac(i,3);for(let m=0;m<=e;m++)for(let n=0;n<=e;n++)P.ponto(x+m,y+n,m+n<e?[.44,.52,.76]:[.20,.24,.42],some>.15&&gi<some*1.6?.95:0);}}
+      for(const [a,o,v,i] of s.p){const k=(o+s.z*.055*v)%1,d=(1-k)*105+rr*.6,x=cx+Math.cos(a+k*1.4)*d*.62,y=cy+Math.sin(a+k*1.4)*d;if(i<16)P.ponto(x,y,BZ(k),.9*(1-some*.6));else{const e=Math.max(1,Math.round((1-k)*3.4)),gi=ac(i,3);for(let m=0;m<=e;m++)for(let n=0;n<=e;n++)P.ponto(x+m,y+n,m+n<e?[.44,.52,.76]:[.20,.24,.42],some>.15&&gi<some*1.6?.95:0);}}
       // vem rodando do clarão, acha o eixo e fica olhando para cima
-      const g=-8.2*(1-sv(0,2.9,t))+Math.sin(A.v*1.3)*.10,qd=(2+((A.v*.6|0)&1))*31+20+((A.v*(4+s.v)|0)%3),mz=L(L(.7,2,sv(0,2.6,t)),3,sv(5,7,t)),y=L(L(H*.40,H*.56,sv(0,2.8,t)),H*1.22,sv(5.2,7,t)**2)+Math.sin(A.v*1.8)*2.5;gira(P,nm,qd,cor,60+Math.sin(A.v*.8)*3,y,mz,g,.55*(1-some*.5));}}
+      const g=-8.2*(1-sv(0,2.9,t))+Math.sin(A.v*1.3)*.10,qd=F.pose?F.pose(A,s):(2+((A.v*.6|0)&1))*31+20+((A.v*(4+s.v)|0)%3),mz=L(L(.7,2,sv(0,2.6,t)),3,sv(5,7,t)),y=L(L(H*.40,H*.56,sv(0,2.8,t)),H*1.22,sv(5.2,7,t)**2)+Math.sin(A.v*1.8)*2.5;gira(P,nm,qd,cor,60+Math.sin(A.v*.8)*3,y,mz,g,.55*(1-some*.5));}}
   ];
   // a queda correndo: as pedras passam inteiras, o meio parado some e ele já despenca no escuro
   if(!volta)return F.pri?ida:[corre(ida[0],[[0,1],[.405,2.7]],{mus:'ceu'}),corre(ida[1],[[0,.45],[1.055,3.3]],{mus:'ceu',sai:.1}),corre(ida[2],[[0,0],[1,2.4],[1.3,4.8],[1.9,7.02]],{mus:'ceu',entra:.12,sai:.2})];
@@ -75,4 +76,6 @@ window.Descida=(app,H,nm,cor,EU,volta)=>{const F=app.foto||vazia(H),gente=recort
       for(const [x0,y0,r_,g,b] of gente){const s=ac(x0,y0),v=cl((t-.2-(F.ny+5-y0)*.010-s*.22)/.62);if(v<=0)continue;for(let k=v<1?2:0;k>=0;k--){const z=cl(v-k*.05),w=(1-z)**2,X=F.x+(s-.5)*8,Y=base-7;P.ponto(L(x0,X,w),L(y0,Y,w)-Math.sin(z*Math.PI)*(9+s*20),[L(r_/255,.80,w),L(g/255,.93,w),L(b/255,1,w)],1-k*.3);}}
       const po=t-1.15;if(po>0&&po<.6)for(let i=0;i<26;i++){const a=i/26*TAU,d=4+po*46*(.6+(i*7%5)*.12);P.ponto(F.nx+Math.cos(a)*d,F.ny+Math.sin(a)*d*.45,[.72,.80,.92],(1-po/.6)*.85);}}};
   if(F.pri&&S)return[erguer,subir,voltar];const v=corre(voltar,[[0,.1],[.75,1.5],[1.35,3.4]],{mus:null,entra:.12});return S?[corre(erguer,[[0,.12],[.95,2.3]],{mus:null,sai:.14}),v]:[v];};
+// a primeira queda: a pedra puxa ele, e lá na boca do poço fica o beco. a foto do beco chega depois, então quem chama guarda F e vai enchendo
+window.Poco=(app,F,H,nm,cor,EU,o)=>({...window.Descida(Object.assign(Object.create(app),{foto:Object.assign(F,{pri:1})}),H,nm,cor,EU)[2],...o});
 })();

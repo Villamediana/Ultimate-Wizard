@@ -10,7 +10,7 @@ const TELHA=62,vai=(j,g,x,y,v=26)=>j.anda(g,[x/1.625,y/1.625],v),todos=(...f)=>(
 // a feira da vila; o prólogo é uma cena dirigida, em historia.js
 const FEIRA={img:'mercado',p:{1:[104,366],2:[122,356],3:[86,214],4:[90,120],5:[74,300],6:[92,250]},portas:{N:[70,2,114,20]},muda:[[60,196,128,398,0],[68,0,116,152,0],[0,150,182,200,0]]};
 // ================= 1. AS CELAS =================
-S.f1_cela={N:'f1_corredor',barra:0,*cena(j){const s=j.s;j.eu.deita=2;j.trava=1;yield j.espera(1.8);j.eu.deita=1;yield j.espera(.6);j.eu.deita=0;yield j.espera(.6);j.eu.deita=null;yield j.espera(.6);
+S.f1_cela={N:'f1_corredor',barra:0,*cena(j){const s=j.s;j.eu.deita=2;yield*j.pousa_(1);yield j.espera(1.6);j.eu.deita=1;yield j.espera(.6);j.eu.deita=0;yield j.espera(.6);j.eu.deita=null;yield j.espera(.6);
   yield j.fala([[N,'Onde é que eu tô?'],[V,'Acordou.'],[N,'Quem tá falando?'],[V,'Depois eu explico. Fica parado.']]);
   yield j.sorteia();
   yield j.fala([[N,'Minha mão tá brilhando!'],[V,'É magia. Veio da pedra que você pegou no beco.'],[N,'Magia de verdade?'],[V,'De verdade. Tá vendo o desenho? Faz igual.']]);
