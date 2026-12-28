@@ -10,7 +10,11 @@ test('segurar gasta o símbolo quando solta',()=>{const {L,a,b}=sala({el:2,d:24}
 test('dois símbolos se fundem e a mistura certa acontece',()=>{for(let x=0;x<4;x++)for(let y=0;y<4;y++){if(x===y)continue;const {L}=sala({el:[0,1,2,3].find(e=>e!==x&&e!==y)});const ev=roda(L,60,k=>({des:k===0?x+1:k===3?y+1:0,lan:k===8?1:0}));const r=ev.filter(v=>v.t==='reacao'&&v.i===1);A.ok(r.length>=1&&r[0].k===N.PAR[x][y],N.COMBOS[N.PAR[x][y]]+' '+JSON.stringify(r));}});
 test('girar, meteoro, raio, cura e casca',()=>{for(const s of [4,5,6,7,8,10]){const {L,b}=sala({d:s===7?28:36,el:(s&3)<2?2:0});roda(L,110,k=>({des:k===0?s+1:0,lan:k===4?1:0}));A.ok(b.hp<298,G.S[s].n+' '+b.hp+' em '+[b.x|0,b.y|0]);}
  // o que age em quem desenha sai na hora, sem segurar nem soltar
- {const {L,a}=sala();a.hp=40;roda(L,3,k=>({des:k===0?10:0}));A.ok(a.hp>55,'curou '+a.hp);A.ok(!a.mao,'nada fica na mão');a.hp=40;a.fol=100;roda(L,24,k=>({des:k===0?10:0,lan:k===14?1:0}));A.ok(a.hp<=44,'cura tem descanso');}
+ {const {L,a}=sala();a.hp=40;roda(L,3,k=>({des:k===0?10:0}));A.ok(a.hp>55,'curou '+a.hp);A.ok(!a.mao,'nada fica na mão');}
+ // a cura repete na hora, dentro ou fora do tempo de misturar, e cada uma gasta mana. sem mana não sai
+ {const {L,a}=sala();a.fol=100;for(const f of [0,20,N.JUNTA+30]){roda(L,f,()=>({}));a.hp=40;if(f)a.fol=100;const m=a.fol,ev=roda(L,1,()=>({des:10}));A.ok(ev.some(v=>v.t==='cura')&&a.hp>55,'cura de novo depois de '+f);A.ok(a.fol<m-30,'gasta mana');}a.hp=40;a.fol=5;A.ok(!roda(L,1,()=>({des:10})).some(v=>v.t==='cura'));A.ok(a.hp<42,'sem mana não cura');}
+ // rival e aliado continuam esperando
+ {const {L,b}=sala({el:1});b.fol=100;b.hp=50;L.acende(b,9,1);A.ok(b.hp>50&&b.cdc>0);}
  {const {L,a}=sala();roda(L,3,k=>({des:k===0?12:0}));A.ok(a.casca>=2);const h=a.hp;L.acerta(a,20,0,{});A.ok(h-a.hp<8);}});
 test('raio salta entre molhados',()=>{const {L,b}=sala({mag:3});const c=L.entra({x:85,y:88,time:1,hp:300,els:[0]});b.molhado=c.molhado=1;const ev=roda(L,20,k=>({des:k===0?11:0,lan:k===4?1:0}));A.ok(ev.find(v=>v.t==='raio').p.length>=3);A.ok(c.hp<300);});
 test('os 3 bytes levam o símbolo junto',()=>{const r=dado(5);for(let k=0;k<500;k++){const e={mov:(r()*17)|0,dev:(r()*2)|0,mira:(r()*64)|0,el:(r()*4)|0,seg:(r()*2)|0,lan:(r()*2)|0,gir:(r()*2)|0,esq:(r()*2)|0,des:(r()*13)|0};const b=N.grava(e);A.ok(b.every(v=>v>=0&&v<256));A.deepEqual({...N.le(b)},e);}});
