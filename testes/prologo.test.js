@@ -5,4 +5,4 @@ test('no prólogo o Nico não atravessa a fila dos guardas, e ainda chega ao bec
   A.ok(perto>22,'chegou a '+perto.toFixed(1)+' de alguém da fila');A.ok(y<96,'parou em '+y);
   // depois dos guardas ele cai pelo mesmo poço da Câmara do Tempo, e só então vem a cela
   const u=h.cenas[h.cenas.length-1];A.ok(u.d>7&&u.falas.length===1&&u.anda&&u.des);});
-test('na queda da pedra o Nico usa o desenho solto, com oito quadros',()=>{const m=JSON.parse(fs.readFileSync(__dirname+'/../jogo/arte.json','utf8')).meta.solto;A.equal(m.f.length,8);A.ok(m.f.every(q=>q[2]>25&&q[3]>45));A.match(fs.readFileSync(__dirname+'/../jogo/historia.js','utf8'),/window\.Poco\(this\.app,boca,H,'solto'/);});
+test('ele cai e chega no Avesso com a roupa do beco; o manto só vem com o elemento',()=>{const M=JSON.parse(fs.readFileSync(__dirname+'/../jogo/arte.json','utf8')).meta,le=f=>fs.readFileSync(__dirname+'/../jogo/'+f,'utf8');A.equal(M.solto_n.f.length,8);A.ok(M.solto_n.f.every(q=>q[2]>25&&q[3]>45));A.equal(M.garoto_d.f.length,15,'deitado, apoiado e ajoelhado, para cinco lados');A.match(le('historia.js'),/window\.Poco\(this\.app,boca,H,'solto_n',0/);A.match(le('jornada.js'),/cin\?'garoto'/);});

@@ -29,6 +29,8 @@ int main(int ac,char**av){PIXT=true;
     v.clear();auto pose=[&](f k,f reach){Pose p;p.lean=.05f+.62f*k;p.hipL=.12f+1.15f*k;p.kneeL=.12f+1.75f*k;p.hipR=-.08f+.45f*k;p.kneeR=.12f+1.95f*k;p.shR=.1f+(.2f+1.05f*reach);p.elR=.3f-.12f*reach;p.shL=.1f+.35f*k;p.elL=.35f+.5f*k;p.outL=p.outR=.18f;p.headP=-.24f+.30f*k-.1f*reach;return p;};
     f ks[6]={0,.3f,.65f,.9f,1,1},rs[6]={0,0,.1f,.4f,.8f,1};for(int i=0;i<6;i++)v.push_back(boneco(pose(ks[i],rs[i]),boy,dir(3)-.35f,27,48,50));
     for(int i=0;i<4;i++){Pose r;f a=i*1.5708f;r.lift=.10f+.05f*i;r.lean=-.30f-.05f*i;r.headP=-.6f;r.outL=1.0f+.12f*sinf(a);r.outR=1.0f-.12f*sinf(a);r.shL=r.shR=-.2f;r.elL=r.elR=.35f;r.hipL=.2f+.1f*sinf(a);r.hipR=-.2f;r.kneeL=.5f;r.kneeR=.35f;v.push_back(boneco(r,boy,dir(1),27,48,50,.85f));}salva("garoto_runa",v);}
+  // o garoto quando cai no Avesso, com a mesma roupa: 0 ajoelhado, 1 apoiado nas mãos, 2 deitado (mesma ordem do manto cinza)
+  if(on("garoto_d")){std::vector<Img> v;for(int k=0;k<5;k++){auto P=[&](Pose p){v.push_back(boneco(olha(p),boy,dir(k),27,60,58,.70f));};Pose p;p.lean=.50f;p.hipL=.9f;p.kneeL=1.7f;p.hipR=.2f;p.kneeR=1.7f;p.shL=p.shR=.9f;p.headP=.5f;P(p);p.lean=1.0f;p.shL=p.shR=1.5f;P(p);p.lean=1.5f;p.hipL=-1.45f;p.hipR=-1.35f;p.kneeL=p.kneeR=.1f;p.lift=.04f;p.shL=p.shR=1.9f;p.outL=.6f;p.outR=.4f;p.headP=0;P(p);}salva("garoto_d",v);}
   if(on("povo")){struct T{const char*n;Look l;f A;};std::vector<T> t;Look a;a.headS=1.66f;a.fat=1.32f;a.skin=skin;a.hair=hbrown;a.top=blue;a.sleeve=linen;a.legs=trou;a.shoe=shoe;a.belt=leather;a.pouch=leather;a.hatT=3;a.hatM=wine;a.beard=hbrown;t.push_back({"homem1",a,.46f});
     a.top=green;a.sleeve=green;a.hatT=2;a.hatM=straw;a.beard=-1;a.legs=brown;a.carry=2;a.carryM=linen;a.pouch=-1;a.fat=1.40f;t.push_back({"homem2",a,.44f});
     Look w;w.H=1.64f;w.headS=1.70f;w.fat=1.2f;w.skin=skin;w.hair=hred;w.hairT=2;w.top=wine;w.sleeve=linen;w.trim=white;w.legs=wine;w.shoe=shoe;w.bottom=1;w.hatT=4;w.hatM=white;w.apron=white;w.carry=1;w.carryM=straw;t.push_back({"mulher1",w,.34f});
@@ -57,13 +59,15 @@ int main(int ac,char**av){PIXT=true;
     for(int i=0;i<3;i++){Pose p;f k=i/2.f;p.shR=1.2f+.45f*k;p.elR=.3f-.25f*k;p.lean=.3f+.25f*k;p.hipL=-.6f;p.hipR=.75f;p.kneeR=.6f;p.shL=-.4f;p.elL=.6f;p.sway=-1.1f;P(p,b,dir(4)-.25f);}salva("irmao",v);
     // rosto do Arquimago olhando para cima, direto para nós
     v.clear();{QUAD=true;QR=rotY(-dir(0));Look g=a;g.staff=-1;g.gem=-1;g.headS=1.25f;g.olho=.62f;Pose p;p.headP=-.42f;p.outL=p.outR=.35f;Scene S;human(S,{0,0,0},dir(0),p,g);S.seal();Cam C{{0,1.70f,.12f},.80f,68,104,92};Opt O;O.pix=true;O.edge=.05f;OLHOS.clear();O.sil=.5f;O.edgeK=.6f;O.aoR=.05f;O.maxd=14;v.push_back(render(S,C,O));}salva("rosto",v);}
-  if(on("duelo")||on("capa")||on("roupas")||on("jato")||q=="criancas"||q=="rostosp"||q=="solto"||q=="soltos"){const bool SJ=q=="jato";
+  if(on("duelo")||on("capa")||on("roupas")||on("jato")||q=="criancas"||q=="rostosp"||q=="solto"||q=="solto_n"||q=="soltos"){const bool SJ=q=="jato";
     Look m;m.brilho=brl;m.H=1.60f;m.headS=2.02f;m.skin=skin;m.top=m.sleeve=robe;m.trim=robeT;m.legs=robeD;m.shoe=shoe;m.bottom=2;m.belt=leather;m.fat=1.56f;m.cloak=robeD;m.mant=robe;m.tab=robeT;m.pouch=leather;
     Look a=m;a.hair=hbrown;a.hairT=1;Look b=m;b.hatT=1;b.hatM=robe;b.beard=hgrey;b.hair=hgrey;b.hairT=4;Look c=m;c.hatT=5;c.hatM=robe;c.hairT=0;c.eye=eyeG;c.skin=shade;c.mant=-1;c.brilho=-1;Look d=m;d.hatT=8;d.hatM=robe;d.hairT=0;d.beard=hgrey;d.eye=eyeG;d.skin=pale;d.mant=-1;d.brilho=-1;
     // caindo de costas, de manto cinza: corpo dobrado, braços e pernas ficando para cima. aqui ele está em pé e de lado; quem deita é a cena. no dobro do tamanho porque na queda ele aparece de perto
     auto cai=[&](const std::string&n,Look L){std::vector<Img> v;for(int i=0;i<8;i++){Pose p;f u=i*.7854f,s=sinf(u),c=cosf(u);p.lean=-.05f+.04f*s;p.headP=.04f+.06f*c;p.twist=.08f*s;p.shR=1.62f+.18f*s;p.outR=.22f;p.elR=.10f+.10f*c;p.shL=2.0f+.20f*c;p.outL=.45f;p.elL=.35f-.12f*s;
         p.hipL=1.30f+.14f*s;p.hipR=1.02f-.16f*s;p.kneeL=.70f+.18f*c;p.kneeR=.85f-.18f*c;p.abre=.12f;p.solto=.80f;p.sway=u;p.lift=.42f;v.push_back(boneco(p,L,dir(2)-.30f+.05f*s,50,140,140,.92f,.22f));}salva(n,v);};
     if(q=="solto"||q=="all"){Look b=a;b.mant=-1;cai("solto",b);if(q=="solto")return 0;}
+    // o Nico na primeira queda, com a roupa que ele tinha no beco. deitada ela pega luz demais: usa o tom que tem de pé
+    if(q=="solto_n"||q=="all"){Look n=boy;n.top=mt(0x6e4426,0x4a2e1a);n.sleeve=mt(0xc0b090,0x948464);n.legs=mt(0x544a46,0x3a3432);cai("solto_n",n);if(q=="solto_n")return 0;}
     // quadros por direção: 0-3 parado, 4-11 andando, 12 arma, 13-15 conjura, 16 golpe, 17-19 cai, 20-22 esquiva
     int pedra=mt(0xa89888,0x7c6c64,PLAIN),pano=mt(0xe8f4ec,0xb0ccc4,PLAIN),couro=mt(0x5c3a28,0x3c241a,PLAIN);
     auto veste=[&](Look L,int e){
