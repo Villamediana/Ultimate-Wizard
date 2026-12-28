@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -29,6 +30,7 @@ import com.miguel.wizard.update.Updates;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Collections;
 
 /** Casca do jogo: abre a página que vem dentro do próprio app, em tela cheia. Da rede, a pergunta por versão nova e, no modo online, o servidor de partidas. */
@@ -40,6 +42,7 @@ public class Jogo extends Activity {
     private Updates novas;
     private volatile boolean naTela;
     private final Runnable avisa = this::avisaPagina;
+    private final Runnable esconde = this::telaCheia;
 
     /** O que o jogo pode pedir ao aparelho. */
     private final class Ponte {
@@ -47,6 +50,8 @@ public class Jogo extends Activity {
             Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
             if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(Math.max(1, Math.min(200, ms)), ms > 30 ? 190 : 110));
         }
+        /** Na aventura, a beirada de baixo é dos controles: puxar o dedo dali não é o gesto de voltar. No resto da tela, e nos menus, é. */
+        @JavascriptInterface public void controles(boolean sim) { runOnUiThread(() -> reserva(sim)); }
         /** Altura do recorte da câmera, em pixels da tela. */
         @JavascriptInterface public int recorte() { return recorte; }
         /** Em que pé está a versão nova (JSON). A página desenha; o módulo de atualização faz o resto. */
@@ -102,6 +107,9 @@ public class Jogo extends Activity {
         tela.setOnApplyWindowInsetsListener((v, i) -> {
             if (Build.VERSION.SDK_INT >= 28) { DisplayCutout c = i.getDisplayCutout(); recorte = c == null ? 0 : c.getSafeInsetTop(); }
             tela.evaluateJavascript("window.recorte&&recorte(" + recorte + ")", null);
+            // alguém puxou a barra do Android: ela some sozinha depois de um instante
+            tela.removeCallbacks(esconde);
+            if (Build.VERSION.SDK_INT >= 30 && (i.isVisible(WindowInsets.Type.statusBars()) || i.isVisible(WindowInsets.Type.navigationBars()))) tela.postDelayed(esconde, 2500);
             return i;
         });
         setContentView(tela);
@@ -144,8 +152,16 @@ public class Jogo extends Activity {
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             WindowInsetsController c = getWindow().getInsetsController();
-            if (c != null) { c.hide(WindowInsets.Type.systemBars()); c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); }
+            if (c != null) { c.hide(WindowInsets.Type.systemBars()); 
+                // com a barra escondida, o gesto de voltar tem de valer na primeira vez. no outro modo a primeira puxada só mostra a barra
+                c.setSystemBarsBehavior(Build.VERSION.SDK_INT >= 31 ? WindowInsetsController.BEHAVIOR_DEFAULT : WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); }
         } else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    private void reserva(boolean sim) {
+        if (Build.VERSION.SDK_INT < 29) return;
+        int w = tela.getWidth(), h = tela.getHeight(); float dp = getResources().getDisplayMetrics().density; int alto = Math.round(200 * dp), lado = Math.round(60 * dp);
+        tela.setSystemGestureExclusionRects(!sim || w == 0 ? Collections.<Rect>emptyList() : Arrays.asList(new Rect(0, h - alto, lado, h), new Rect(w - lado, h - alto, w, h)));
     }
 
     @Override protected void onPause() { super.onPause(); naTela = UpdateAndroid.onScreen = false; if (novas.autoReady() != null) UpdateJob.scheduleIdle(this); tela.onPause(); }
