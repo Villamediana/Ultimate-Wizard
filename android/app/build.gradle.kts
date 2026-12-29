@@ -11,8 +11,8 @@ android {
         applicationId = "com.miguel.wizard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 63
-        versionName = "0.18.2"
+        versionCode = 64
+        versionName = "0.18.3"
     }
     // o jogo inteiro mora em ../jogo e entra no app como está
     sourceSets["main"].assets.srcDirs("../../jogo")
