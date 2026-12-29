@@ -23,7 +23,7 @@ class Cidade{
     // gente da cidade
     const v=new Map(this.gente.filter(g=>g.npc).map(g=>[g.id,g]));this.gente=[];for(const [q,pt,an] of CI.MORA[this.cid]){const g=CI.GENTE[q],c=pt==='fogo'?[M.f[0]-13,M.f[1]-5]:M.p[pt]||M.p.nasce,a=v.get(q);this.gente.push(ser({...g,id:q,npc:1,x:a?a.x:c[0],y:a?a.y:c[1],x0:c[0],y0:c[1],an,pausa:60+R()*200,mira:q==='nico'?8:16,fixa:g.fixa}));}
     const extra=op.novos||this.app.nuvem?.novos||[];this.novos=extra;extra.slice(-4).forEach((k,i)=>{const c=M.p.crianca||M.p.nasce;this.gente.push(ser({id:'novo'+i,npc:1,novo:1,n:k.nome,ano:k.ano,modelo:k.cara%2?'garoto':'crianca',x:c[0]+(i%2?16:-16),y:c[1]+8+i*5,x0:c[0],y0:c[1],an:1,pausa:30+i*40}));});
-    this.podio_();this.coisas_();this.luz_(1);}
+    this.podio_();this.coisas_();this.vida=new window.Vida(this);this.luz_(1);}
   // os três primeiros do ranking, de pedra, na praça
   podio_(){this.gente=this.gente.filter(g=>!g.pedra);for(const [i,t] of (this.topo3||[]).slice(0,3).entries()){const p=this.M.p['t'+(i+1)];if(!p||!t)continue;this.gente.push(ser({id:'estatua'+i,pedra:1,semsombra:1,fixo:1,modelo:8+(t.cara|0)%6,el:t.casa,fixa:t.casa,capa:t.casa,x:p[0],y:p[1]+1.2,alto_:13,mira:16,n:t.nome,h:t.horda}));}}
   // o que dá para mexer, além das pessoas
@@ -32,8 +32,8 @@ class Cidade{
   luz_(ja){if(!ja&&(this.kl=(this.kl||0)+1)%45)return;const h=this.h=CI.horaDe(this.agora()),q=luzDe(h),b=this.base,P=this.P,c=[0,1,2].map(i=>b[i].map((v,j)=>v*q[i][j]));this.noite=CI.noite(h);this.M.clima=[c[0],c[1],c[2],b[3]];P.clima(c[0],c[1],[-.4,.62,.62]);P.brilho=c[2];P.vazio=b[3];P.estrelas=0;this.claro=cl(this.noite?1:h>.54?(h-.54)/.08:h<.10?1-(h-.06)/.04:0);}
   // ---------- um instante ----------
   passo(fundo){this.V.t+=1/30;this.risco.passo();if(this.conv)this.conv.passo();const m=this.eu,e=fundo||this.conv||this.trava_?{mov:0}:this.comandos();if(this.cena_&&m.vx*0===0){m.vx=m.vy=0;}this.tq=(this.tq||0)+1;
-    const C=N.CORPO[m.el],ci=C.i*(m.t.arr||1),k=((e.mov-1)*4)&63,v=C.v*m.t.vel*1.22*(e.dev?.5:1),ax=e.mov?N.DX[k]:0,ay=e.mov?N.DY[k]:0;if(e.mov){m.mira=k;if(m.gesto&&m.gesto!=='')this.gesto('');}m.vx=m.vx*ci+ax*v*(1-ci);m.vy=m.vy*ci+ay*v*(1-ci);const x0=m.x,y0=m.y;this.L.t++;this.L.anda(m,m.vx,m.vy);this.barra_(m);const an=Math.hypot(m.x-x0,m.y-y0);m.anda=an>.12?(m.anda||0)+1:0;if(m.anda&&m.anda%9===0)this.app.som?.pisa(1);this.pose_(m);
-    for(const g of this.gente)if(g.npc&&!g.guia)this.vive(g);for(const o of this.outros.values())o.imp?this.finge_(o):this.desliza(o);this.carroca_();this.eventos_?.();this.procura();this.bairro_();this.luz_();
+    const C=N.CORPO[m.el],gelo=this.pl.piso[((m.y*E-TOPO)/UY)|0]?.[(m.x*E/16)|0]==='g',ci=gelo?.965:C.i*(m.t.arr||1),k=((e.mov-1)*4)&63,v=C.v*m.t.vel*1.22*(e.dev?.5:1),ax=e.mov?N.DX[k]:0,ay=e.mov?N.DY[k]:0;if(e.mov){m.mira=k;if(m.gesto&&m.gesto!=='')this.gesto('');}m.vx=m.vx*ci+ax*v*(1-ci);m.vy=m.vy*ci+ay*v*(1-ci);const x0=m.x,y0=m.y;this.L.t++;this.L.anda(m,m.vx,m.vy);this.barra_(m);const an=Math.hypot(m.x-x0,m.y-y0);m.anda=an>.12?(m.anda||0)+1:0;if(m.anda&&m.anda%9===0)this.app.som?.pisa(1);this.pose_(m);
+    for(const g of this.gente)if(g.npc&&!g.guia)this.vive(g);for(const o of this.outros.values())o.imp?this.finge_(o):this.desliza(o);this.carroca_();this.vida.passo();this.eventos_?.();this.procura();this.bairro_();this.luz_();
     for(const [id,b] of this.baloes)if(++b.t>b.dur)this.baloes.delete(id);if(this.faixa&&--this.faixa.t<=0)this.faixa=null;if(this.hud>0)this.hud--;this.manda_();
     const f=this.M.p.portao;if(f&&this.tq%2===0){const a=this.V.t*2.6+R()*.8,r=9+R()*11;this.P.solta({x:f[0]*E+Math.cos(a)*r,y:f[1]*E-26+Math.sin(a)*r*1.1,vx:-Math.sin(a)*20,vy:Math.cos(a)*20,v:.6,r:.62,gg:.34,b:1,f:3,s:R()<.3?2:1,puxa:[f[0]*E,f[1]*E-26],fo:60,gi:60});}}
   // ninguém atravessa ninguém da cidade
@@ -86,7 +86,7 @@ class Cidade{
   finge_(o){if(o.sai||o.some>0)return this.desliza(Object.assign(o,{tx:o.x,ty:o.y,tm:o.mira}));this.vive(o);if(--o.fala_<=0){o.fala_=420+R()*500;this.balao('imp',['oi','alguém vai descer?','tá frio aqui','você é novo?','vamos no portão?','eu já te vi antes','cadê todo mundo?','fica aqui comigo'][R()*8|0]);}}
   // ---------- desenho ----------
   desenha(){const {P,U,V,L,app}=this,{W,H}=P,m=this.eu,cine=!!this.conv||!!this.trava_,alt=cine?0:app.DECK;V.camera(cine?70:alt,this.foco_||m,null);const vis=([x,y])=>x>V.cx-60&&x<V.cx+W+60&&y>V.cy-50&&y<V.cy+H+50;this.M.fogos=[...this.brasas.filter(vis),...(this.claro>.05?this.luzes.filter(vis).map(([x,y])=>[x,y+2,0]):[])];
-    V.desenha(L,{alt,eu:m,gente:[...this.gente,...this.outros.values()],pecas:this.pecas,aros:0,som:app.som,risco:this.risco});if(this.evDesenha_)this.evDesenha_();U.novo();if(!cine)this.nomes();if(this.branco)P.apaga(this.branco,[250,240,255]);if(this.conv){this.conv.desenha(U);return;}if(cine)return;
+    V.desenha(L,{alt,eu:m,gente:[...this.gente,...this.outros.values()],pecas:[...this.pecas,...this.vida.lista()],aros:0,som:app.som,risco:this.risco});if(this.evDesenha_)this.evDesenha_();U.novo();if(!cine)this.nomes();if(this.branco)P.apaga(this.branco,[250,240,255]);if(this.conv){this.conv.desenha(U);return;}if(cine)return;
     this.painel_();this.placas();}
   em(o){const [cx,cy]=this.P.cam;return[Math.round(o.x*E-cx),Math.round(o.y*E-cy-alto(o)-(o.z||0)-(o.alto_||0)-5)];}
   nomes(){const {P,U}=this,{W}=P,l=[];for(const g of this.gente){if(g.pedra){const [x,y]=this.em(g);if(x>-30&&x<W+30&&y>0&&y<P.Hy)U.txt(g.n,x,y-6,[214,206,220],{meio:1,liso:0});continue;}const d=Math.hypot(g.x-this.eu.x,g.y-this.eu.y);if(d<34){const [x,y]=this.em(g);U.txt(g.n,x,y-7,[236,214,170],{meio:1,liso:0});}}
