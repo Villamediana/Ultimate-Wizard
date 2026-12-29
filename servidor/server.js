@@ -7,7 +7,7 @@ const http=require('http'),crypto=require('crypto'),path=require('path'),fs=requ
 const {WebSocketServer}=require('ws');
 process.removeAllListeners('warning');
 const {DatabaseSync}=require('node:sqlite');
-const {Motor,N,Mago,Infinitos,Duelos,Bolsa,Cidades}=require('./regras.js');
+const {Motor,N,Mago,Infinitos,Duelos,Bolsa,Cidades,Leva}=require('./regras.js');
 
 const PORT=+process.env.PORT||4970,HOST=process.env.HOST||'127.0.0.1',VERSAO=Motor.n; // celular e servidor têm de estar com o mesmo motor de luta
 const ESPERA_ROBO=(+process.env.ESPERA_ROBO||12)*1000; // quanto espera por gente antes de oferecer um robô
@@ -54,7 +54,7 @@ function fecha(s){if(s.st==='fim')return;s.st='fim';clearTimeout(s.prazo);for(co
 function comeca(j,m){const s=j.sala;if(!s||s.dono!==j.id||s.st!=='espera')return;const h=Math.max(1,Math.min(...s.jog.map(o=>o.viva||1)));s.fora=s.jog.map(()=>0);for(const o of s.jog)CD.sai(o);const mo=CD.modoDe(m.modo);partida(s,Infinitos.comeca(mo?.kid?mo.evt|0||seme():seme(),s.jog.map(o=>({id:o.id,ficha:o.ficha,bon:o.bon||{}})),mo?.modo==='mundo'?1:mo?Math.max(3,Math.min(18,Math.round(s.jog.reduce((a,o)=>a+(o.horda|0),0)/s.jog.length*.5)+2)):h,{...CD.daCidade(s.cid),...(mo||{})}));CD.avisaGrupos(s.cid);log('infinito',s.codigo,s.jog.length,'magos, horda',h);}
 
 // ---------- a fita: cada trecho é uma horda ou uma rodada ----------
-function partida(s,ini){s.st='joga';s.trecho=(s.trecho||0)+1;s.ini=ini;s.q=0;s.fita=[];s.cheia=0;s.pronto=s.jog.map(()=>0);s.folhas={};s.pausa=null;s.anda=0;s.desde=agora();s.jog.forEach((j,i)=>{j.cmd=[];j.ult=[0,48,0];manda(j,{t:'partida',modo:s.modo,trecho:s.trecho,eu:i,ini,sozinho:s.jog.length<2});});}
+function partida(s,ini,emenda){s.st='joga';s.trecho=(s.trecho||0)+1;s.ini=ini;s.q=0;s.fita=[];s.cheia=0;s.pronto=s.jog.map(()=>0);s.folhas={};s.pausa=null;s.anda=0;s.desde=agora();s.jog.forEach((j,i)=>{j.cmd=[];/* de uma horda para a outra o dedo continua onde estava: até chegar o próximo comando, vale o último */if(!emenda||!j.ult)j.ult=[0,48,0];manda(j,{t:'partida',modo:s.modo,trecho:s.trecho,eu:i,ini,sozinho:s.jog.length<2});});}
 function pronto(j,m){const s=j.sala;if(!s||s.st!=='joga'||m.trecho!==s.trecho)return;s.pronto[s.jog.indexOf(j)]=1;}
 function comando(j,b){const s=j.sala;if(!s||s.st!=='joga'||b.length<4)return;j.ultC=agora();for(let i=1;i+3<=b.length&&i<13;i+=3)j.cmd.push([b[i],b[i+1],b[i+2]]);
   // atrasou e juntou: joga fora o excesso sem perder desenho, disparo nem esquiva
@@ -75,7 +75,7 @@ function pausa(j,m){const s=j.sala;if(!s||s.st!=='joga'||s.modo!=='infinito')ret
 // quem caiu recebe a folha e a fita inteira do trecho, e o celular corre até alcançar os outros
 function volta(j){const s=j.sala;if(!s)return;j.caiu=0;if(s.st==='espera')return todos(s,vista(s));if(s.st!=='joga')return;const i=s.jog.indexOf(j);manda(j,{t:'partida',modo:s.modo,trecho:s.trecho,eu:i,ini:s.ini,volta:1,sozinho:s.jog.length<2});/* aqui não se pula pacote: faltou um, a fita inteira perde o sentido */for(let a=0;a<s.q;a+=200)j.ws.send(pacote(s,a,Math.min(200,s.q-a)));j.ultC=agora();s.pronto[i]=1;for(const o of s.jog)if(o!==j)manda(o,{t:'voltou',i,nome:j.nome});if(s.pausa)manda(j,{t:'pausa',on:1,nome:''});}
 // fim da horda: vale a folha em que a maioria concorda; as fichas novas de quem subiu de nível entram nela
-function folha(j,m){const s=j.sala;if(!s||s.st!=='joga'||s.modo!=='infinito'||m.trecho!==s.trecho)return;const i=s.jog.indexOf(j);if(typeof m.soma!=='string'||m.soma.length>60)return;if(!Array.isArray(m.folha?.jog)||m.folha.jog.length!==s.jog.length||!m.folha.jog.every(g=>g&&typeof g==='object'))m.folha=null;s.folhas[i]={soma:m.soma,folha:m.folha,fim:m.fim?1:0,poc:m.poc,cha:m.cha,dano:m.dano|0,salvou:m.salvou?1:0,sai:m.sai?1:0};if(!s.prazo)s.prazo=setTimeout(()=>{s.prazo=null;s.vence=1;confereFolhas(s);},7000);confereFolhas(s);}
+function folha(j,m){const s=j.sala;if(!s||s.st!=='joga'||s.modo!=='infinito'||m.trecho!==s.trecho)return;const i=s.jog.indexOf(j);if(typeof m.soma!=='string'||m.soma.length>60)return;if(!Array.isArray(m.folha?.jog)||m.folha.jog.length!==s.jog.length||!m.folha.jog.every(g=>g&&typeof g==='object'))m.folha=null;if(m.folha&&!Leva.vale(m.folha.leva))delete m.folha.leva;s.folhas[i]={soma:m.soma,folha:m.folha,fim:m.fim?1:0,poc:m.poc,cha:m.cha,dano:m.dano|0,salvou:m.salvou?1:0,sai:m.sai?1:0};if(!s.prazo)s.prazo=setTimeout(()=>{s.prazo=null;s.vence=1;confereFolhas(s);},7000);confereFolhas(s);}
 const l4=v=>Array.isArray(v)?v.slice(0,4).map(x=>x|0):[];
 function confereFolhas(s){if(s.st!=='joga'||s.modo!=='infinito')return;const k=Object.keys(s.folhas);if(!k.length)return;const falta=s.jog.some((j,i)=>!s.folhas[i]&&!s.fora[i]&&j.ws);if(falta&&!s.vence)return;clearTimeout(s.prazo);s.prazo=null;s.vence=0;
   const v=Object.create(null);for(const i of k)(v[s.folhas[i].soma]=v[s.folhas[i].soma]||[]).push(+i);const l=Object.values(v).sort((a,b)=>b.length-a.length||a[0]-b[0])[0],f=s.folhas[l[0]];if(Object.keys(v).length>1)log('DIFERENÇA na sala',s.codigo,'trecho',s.trecho,JSON.stringify(Object.keys(v)));
@@ -90,7 +90,7 @@ function confereFolhas(s){if(s.st!=='joga'||s.modo!=='infinito')return;const k=O
   // quem pediu para descansar sai agora, já pago. e quem saiu antes não desce mais com o grupo: a horda fica do tamanho de quem está lá
   for(const [i,j] of s.jog.entries())if(!s.fora[i]&&s.folhas[i]?.sai){s.fora[i]=1;j.sala=null;todos(s,{t:'saiu',i,nome:j.nome});manda(j,{t:'fechou'});}
   if(s.fora.some(Boolean)){const fica=(_,i)=>!s.fora[i];nova.jog=nova.jog.filter(fica);s.jog=s.jog.filter(fica);s.fora=s.jog.map(()=>0);if(!s.jog.length){s.st='fim';S.delete(s.codigo);return;}if(!s.jog.some(j=>j.id===s.dono))s.dono=s.jog[0].id;}
-  partida(s,nova);}
+  partida(s,nova,1);}
 
 // ---------- duelo ----------
 const FILA=[];

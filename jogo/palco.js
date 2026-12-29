@@ -113,7 +113,7 @@ class Palco{
           let br=B0[i]*sm,bg=B1[i]*sm,bb=B2[i]*sm;let er=0,eg=0,ebx=0;
           if(ac&2&&ch>=0&&D[p]-y-cy<2){ // chão marcado pelos feitiços
             const cz=fl.cinza[ch],po=fl.poca[ch],la=fl.lava[ch],lm=fl.lama[ch],ge=fl.gelo[ch],X=x+cx,Y=y+cy;
-            const qu=fl.quei[ch],uv=fl.umv,um=uv&&uv[ch]>fl.umi[ch]?uv[ch]:fl.umi[ch],tn=fl.trin[ch];if(tn>.12){const z=ruido(X*.17+3,Y*.21+8),z2=ruido(X*.30+40,Y*.36+1);if(Math.abs(z-.5)<.030*tn+.012||tn>.5&&Math.abs(z2-.5)<.022*tn){ar*=.30;ag*=.28;ab*=.32;}else if(tn>.3&&Math.abs(z-.5)<.030*tn+.034){ar*=1.16;ag*=1.14;ab*=1.12;}}
+            const qu=fl.quei[ch],um=fl.umi[ch],tn=fl.trin[ch];if(tn>.12){const z=ruido(X*.17+3,Y*.21+8),z2=ruido(X*.30+40,Y*.36+1);if(Math.abs(z-.5)<.030*tn+.012||tn>.5&&Math.abs(z2-.5)<.022*tn){ar*=.30;ag*=.28;ab*=.32;}else if(tn>.3&&Math.abs(z-.5)<.030*tn+.034){ar*=1.16;ag*=1.14;ab*=1.12;}}
             if(qu>.07){const k=Math.min(.74,qu*1.05)*(.60+.55*ruido(X*.35,Y*.42))+by*.10;ar*=1-k*.92;ag*=1-k;ab*=1-k*.96;if(qu>.6&&RU[(X*13+Y*71)&4095]>.985){er+=.4;eg+=.14;}}
             if(um>.08){const k=Math.min(.5,um*.62);ar*=1-k*.66;ag*=1-k*.52;ab*=1-k*.24;const sp=ruido(X*.19+t*.25,Y*.33);if(um>.35&&sp>.72){er+=.05+lr*.2;eg+=.07+lg*.2;ebx+=.11+lb*.22;}}
             if(cz>.05){const k=1-Math.min(.55,cz*.6)*(.7+.3*ruido(X*.4,Y*.4));ar*=k;ag*=k;ab*=k*.98;}
