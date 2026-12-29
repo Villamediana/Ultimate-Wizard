@@ -89,7 +89,7 @@ Object.assign(A,{
   // uma tentativa só conta quando a horda começa de verdade
   tentou_(){const g=le(CI);if(g?.ini){g.t=(g.t|0)+1;guarda(CI,g);}},
   comecaI(ini,t=0){if(!ini.modo){guarda(CI,{ini,t});this.s.onde='horda';this.salva();}this.abrePartida('infinito',ini,0,null);},
-  abrePartida(modo,ini,eu,rede){if(rede&&!ini.modo)this.s.onde='horda';this.Jn=new window.Partida(this,modo,ini,eu,rede);this.saiu=0;this.vai('jogo');},
+  abrePartida(modo,ini,eu,rede){if(rede&&!ini.modo)this.s.onde='horda';this.Jn=new window.Partida(this,modo,ini,eu,rede);this.saiu=0;this.vai('jogo');/* a tela se abre em volta de quem chega */if(modo==='infinito')this.iris={r:0,f:0};},
   // acabou a horda: sozinho segue na hora; em grupo manda a folha e espera a do servidor
   proximaHorda(Q){const f=Q.S.proxima({[Q.ini.jog[Q.k].id]:MG.ficha(this.s)}),{leva,...fg}=f;/* o retrato do campo só serve para emendar na hora: no guardado ele não vai */if(!Q.rede){guarda(CI,{ini:fg});if(this.encontraLia_(Q,fg))return;if(Q.descansa){this.praCidade('volta',null,1);return;}/* emendou na próxima: já é a primeira tentativa dela */guarda(CI,{ini:fg,t:1});Q.abre(f);return;}/* em grupo cada um leva a sua parte da folha: se sair, continua dali sozinho */if(!Q.ini.modo){const e=f.jog[Q.k];this.minha_(Q,{...fg,jog:[{...e,id:'eu',ficha:MG.ficha(this.s)}]});}this.rede.manda({t:'ficha',ficha:MG.ficha(this.s)});const g=JSON.parse(JSON.stringify(f));for(const j of g.jog)j.ficha=null;this.rede.manda({t:'folha',trecho:Q.trecho,soma:Q.S.soma(),folha:g,sai:Q.descansa?1:0});},
   // em grupo vale a horda de quem está mais atrás. quem desceu para ajudar não perde a sua, que estava na frente, nem as bênçãos dela

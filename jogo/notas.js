@@ -1,5 +1,6 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.18.4',d:'29/12/2026',n:['Trocar de lugar ganhou animação: vencido o chefe, a luz leva você e a arena nova se abre a partir do portal','Entrar na horda e viajar entre cidades abre a tela a partir do personagem']},
  {v:'0.18.3',d:'29/12/2026',n:['No perfil, as moedas têm o mesmo tamanho dos cristais e ficam alinhadas com eles','Moedas e cristais acima de dez mil aparecem encurtados: 12,8k, 128k, 1,2M']},
  {v:'0.18.2',d:'29/12/2026',n:['Bênçãos refeitas: vencido o chefe, três pedras com runas brilham na arena','Cada bênção tem a sua runa, que também aparece no perfil','Ajudar um amigo numa horda mais baixa não apaga mais a sua horda nem as suas bênçãos']},
  {v:'0.18.1',d:'29/12/2026',n:['As bênçãos voltaram a aceitar o toque: antes a tela piscava e nada era escolhido','O ataque não para mais quando a horda vira, e a lava, o gelo e as pedras continuam no chão','Horda vencida já fica guardada: sair ou fechar o jogo depois não perde nada','As moedas aparecem no perfil','Para jogar em grupo, todos precisam desta versão']},
