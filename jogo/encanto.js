@@ -7,8 +7,10 @@ const FOGO=[[1,1,.90],[1,.80,.30],[.96,.44,.10],[.58,.13,.06]],AZUL=[[1,1,1],[.6
 const AR={ar:[[.34,.62,.62],[.44,.72,.72],[.72,.94,.88],[.97,1,.98]],fogo:[[.50,.10,.05],[.86,.28,.08],[1,.58,.16],[1,.92,.56]],areia:[[.42,.28,.14],[.62,.44,.24],[.84,.66,.38],[.98,.88,.62]],neve:[[.40,.56,.86],[.62,.78,.98],[.84,.94,1],[1,1,1]],azul:[[.06,.14,.50],[.12,.34,.90],[.34,.70,1],[.86,.97,1]]};
 const idade=w=>Math.min(1,(w.nas_=(w.nas_||0)+1)/9);
 // ---------- redemoinho: água girando de verdade, com braços de espuma, funil escuro e uma onda em pé na frente ----------
+// ângulo e distância de cada ponto do redemoinho, guardados por tamanho: é a parte cara da conta e não muda de um quadro para o outro
+const POCOS=new Map();function polar(rx,ry){const k=Math.round(rx*16);let g=POCOS.get(k);if(g)return g;const l=[];for(let j=-Math.ceil(ry);j<=ry;j++)for(let i=-Math.ceil(rx);i<=rx;i++){const dx=i/rx,dy=j/ry,d=Math.sqrt(dx*dx+dy*dy);if(d<=1)l.push(i,j,d,Math.atan2(dy,dx),Math.log(d+.07));}g=new Float32Array(l);if(POCOS.size>40)POCOS.clear();POCOS.set(k,g);return g;}
 function poco(v,w){const P=v.P,t=v.t,X=w.x*E,Y=w.y*E,k=Math.min(1,w.vida/16)*idade(w),nv=w.nv||2,s=w.s||1,rx=(21+nv*1.4)*(w.r||1)*k,ry=rx*.70;if(rx<3)return;P.luz(X,Y-4,.22,.55,1.05,1.5);
-  for(let j=-Math.ceil(ry);j<=ry;j++)for(let i=-Math.ceil(rx);i<=rx;i++){const dx=i/rx,dy=j/ry,d=Math.sqrt(dx*dx+dy*dy);if(d>1)continue;const a=Math.atan2(dy,dx),g=Math.log(d+.07),c=Math.sin(3*(a-s*t*4.6)+s*g*6.2),f=Math.sin(8*(a-s*t*5.4)+s*g*13);let o;
+  const pl=polar(rx,ry);for(let z=0;z<pl.length;z+=5){const i=pl[z],j=pl[z+1],d=pl[z+2],a=pl[z+3],g=pl[z+4],c=Math.sin(3*(a-s*t*4.6)+s*g*6.2),f=Math.sin(8*(a-s*t*5.4)+s*g*13);let o;
     if(d<.17)o=d<.10?[.01,.03,.12]:c>.2?[.10,.26,.58]:[.03,.09,.26];else if(d>.90)o=ru(a*5-s*t*8,d*4)>.42?[.96,1,1]:[.52,.82,1];else if(c>.90-d*.12)o=[.95,1,1];else if(c>.62)o=[.58,.88,1];else if(f>.84)o=[.42,.76,1];else{const q=(c*.5+.5)*.6+d*.4;o=[.05+.12*q,.20+.30*q,.52+.42*q];}
     P.pontoC(X+i,Y+j,o,.97);}
   // a borda levanta: atrás baixa, na frente alta, e tapa os pés de quem caiu dentro

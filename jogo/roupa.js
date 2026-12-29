@@ -1,4 +1,4 @@
-// ROUPA — o que se vê da roupa além da cor: o chapéu, desenhado ponto a ponto, e o que ela solta no ar. A lista e os efeitos moram em bolsa.js.
+// ROUPA — o que se vê da roupa além da cor: o que vai na cabeça, desenhado ponto a ponto, e o que o manto solta no ar. A lista e os efeitos moram em bolsa.js.
 (function(){
 'use strict';
 const B=window.Bolsa,R=Math.random;
@@ -29,9 +29,9 @@ const CAB=new Map();function cabeca(n,q){const k=n+q;let v=CAB.get(k);if(v)retur
 const SOLTA={brasa:()=>({vx:(R()-.5)*10,vy:-14-R()*14,v:.9,r:1,gg:.5+R()*.3,b:.15,f:1,l:.02}),gota:()=>({vx:(R()-.5)*8,vy:-4,g:60,v:.6,r:.6,gg:.92,b:1,f:1}),neve:()=>({vx:(R()-.5)*10,vy:6+R()*8,v:1.1,r:.94,gg:.98,b:1,f:1}),pluma:()=>({vx:-10+R()*20,vy:3+R()*6,v:1.3,r:1,gg:1,b:.96,f:1}),faisca:()=>({vx:(R()-.5)*60,vy:(R()-.5)*60,v:.18,r:1,gg:.95,b:.5,f:5,risco:.04}),folha:()=>({vx:-8+R()*16,vy:7+R()*7,v:1.2,r:.5,gg:.8,b:.34,f:1}),cristal:()=>({vx:0,vy:-7,v:.8,r:.9,gg:.7,b:1,f:1}),papel:()=>({vx:(R()-.5)*18,vy:8+R()*8,v:1.1,r:.6+R()*.4,gg:.6+R()*.4,b:.6+R()*.4,f:1}),sombra:()=>({vx:(R()-.5)*8,vy:-8-R()*8,v:1,r:.36,gg:.18,b:.60,f:1,s:2}),ouro:()=>({vx:(R()-.5)*8,vy:-9,v:.8,r:1,gg:.88,b:.4,f:1})};
 const Roupa={H,pontos,cabeca,
   // na cabeça de quem está no palco. entra na mesma camada do corpo para pegar a luz do lugar
-  poe(P,m,p,t,x,y,alt){const c=cabeca(p.n,p.q),r=B.ROU[m.rou];if(!c||!r)return;const k=p.q/31|0,l=pontos(m.rou,k===3||k===2&&r.chap==='capuz'),z=(p.z||0)+(alt||0),X=Math.round(x+(p.esp?-c[0]:c[0])),Y=Math.round(y)+c[1]-Math.round(z),{W,H:Hh,A,Nn:M,K,D,Id}=P,x0=X-P.cam[0],y0=Y-P.cam[1],bs=Math.round(y)+(p.z?12:7);
+  poe(P,m,p,t,x,y,alt){const c=cabeca(p.n,p.q),r=B.ROU[m.rou],h=B.ROU[m.cab];if(!c)return;const k=p.q/31|0,l=h?pontos(m.cab,k===3||k===2&&h.chap==='capuz'):[],z=(p.z||0)+(alt||0),X=Math.round(x+(p.esp?-c[0]:c[0])),Y=Math.round(y)+c[1]-Math.round(z),{W,H:Hh,A,Nn:M,K,D,Id}=P,x0=X-P.cam[0],y0=Y-P.cam[1],bs=Math.round(y)+(p.z?12:7);
     for(const [a,b,cor,g] of l){const xx=x0+(p.esp?-a:a),yy=y0+b;if(xx<0||yy<0||xx>=W||yy>=Hh)continue;const q=yy*W+xx;if(D[q]>bs+1&&D[q]-yy-P.cam[1]>2)continue;A[q]=window.Cajado.tinta(P,cor);M[q]=136;K[q]=28<<3|(g?3+((t>>4)&1):0);D[q]=bs;Id[q]=0;}
-    if(r.solta&&R()<(m.anda?.10:.045)*(P.leve?.5:1))P.solta({x:x+(R()-.5)*14,y:y-6-R()*18,s:1,...SOLTA[r.solta]()});},
+    if(r?.solta&&R()<(m.anda?.10:.045)*(P.leve?.5:1))P.solta({x:x+(R()-.5)*14,y:y-6-R()*18,s:1,...SOLTA[r.solta]()});},
   // na tela: x,y é o alto da cabeça. escuro mostra só o vulto
   icone(U,id,x,y,e=1,escuro=0,t=0){for(const [a,b,c,g] of pontos(id))U.ret(x+a*e,y+b*e,e,e,escuro?[44,34,54]:g?c.map(v=>Math.min(255,v*(1+.12*Math.sin(t*.12+a)))):c);}};
 window.Roupa=Roupa;

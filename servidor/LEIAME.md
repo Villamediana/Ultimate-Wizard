@@ -36,6 +36,7 @@ Tudo por variável de ambiente, e nada é obrigatório.
 | `ESPERA_ROBO` | `12` | segundos na fila do duelo antes de vir um robô |
 | `VOLTA` | `90` | segundos para quem caiu voltar à sala |
 | `MAXC` | `400` | máximo de aparelhos ligados ao mesmo tempo |
+| `AUSENTE` | `20000` | milésimos sem notícia de um celular até o servidor escolher a bênção por ele, para não segurar o grupo |
 | `MUNDO` | `12:30,20:00,22:00` | horas de Brasília em que o gigante acorda para todo mundo |
 
 ## O que ele guarda

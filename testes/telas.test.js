@@ -1,0 +1,4 @@
+// o botão de voltar do Android: numa tela que ele não conhece, o jogo fecha
+const test=require('node:test'),A=require('node:assert'),fs=require('fs'),le=f=>fs.readFileSync(__dirname+'/../jogo/'+f,'utf8');
+test('toda tela do Cooperativo responde ao voltar do celular',()=>{const T=eval(le('online.js').match(/TELAS=(\[[^\]]+\])/)[1]),a=le('app.js'),v=a.slice(a.indexOf('  volta(){const t=this.tela;')),l=eval(v.match(/if\((\['pausa'[^\]]+\])\.includes\(t\)/)[1]);for(const t of T)if(t!=='jogo')A.ok(l.includes(t),t+' fecharia o jogo');});
+test('toda tela que abre tem o que desenhar',()=>{const T=eval(le('online.js').match(/TELAS=(\[[^\]]+\])/)[1]),tudo=fs.readdirSync(__dirname+'/../jogo').filter(f=>f.endsWith('.js')).map(le).join('\n');for(const t of T)A.match(tudo,new RegExp('\\bdes_'+t+'\\('),t);});
