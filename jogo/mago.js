@@ -2,7 +2,7 @@
 // O corpo não tem teto: cada ponto custa mais que o anterior. Magias e misturas têm fim, porque mudam de forma, mas batem em % do Poder.
 (function(raiz){
 'use strict';
-const no=typeof require!=='undefined'&&typeof module!=='undefined',N=raiz.Nucleo||require('./nucleo.js'),CT=no?require('./conta.js'):raiz.Conta,G=no?require('./progresso.js'):raiz.Progresso;
+const no=typeof require!=='undefined'&&typeof module!=='undefined',N=raiz.Nucleo||require('./nucleo.js'),CT=no?require('./conta.js'):raiz.Conta,BL=no?require('./bolsa.js'):raiz.Bolsa,G=no?require('./progresso.js'):raiz.Progresso;
 const LIVRE=5; // os cinco primeiros pontos de cada parte do corpo custam 1, como na história
 // multiplica passo a passo, sem Math.pow
 const custoHab=r=>{if(r<LIVRE)return 1;let v=1;for(let i=LIVRE-1;i<r;i++)v*=1.1;return Math.ceil(v);};
@@ -30,10 +30,12 @@ function acerta(s){if(s.els.length<=cabem(s.nivel))return 0;const fora=i=>i<16&&
 // ---------- nascer ----------
 const CARAS=6,CORES=6,limpa=n=>String(n||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12);
 function novo({nome,el=0,cara=0,cor=0}={}){const s={...G.novo(),on:1,nome:limpa(nome)||'Mago',casa:el&3,cara:(cara|0)%CARAS,cor:(cor|0)%CORES,nivel:1,topo:1,pts:6,hist:1};s.els=[s.casa];for(const i of [s.casa,defesa(s.casa)]){s.sim[i]=1;s.mag[i]=1;}return s;}
+// o que ele leva da bolsa para baixo: o cajado na mão, as poções do cinto e a chama engarrafada
+const mochila=b=>{const a=b&&b.armas?.find(q=>q.u===b.usa);return{arma:a?{b:a.b,m:a.m,c:a.c.slice()}:null,poc:b?Math.min(BL.LEVA,b.poc|0):0,cha:b&&b.chama>0?1:0};};
 // só o que a luta precisa saber dele: é isto que viaja pela rede
-const ficha=s=>({nome:s.nome,casa:s.casa,cara:s.cara,cor:s.cor|0,nivel:s.nivel,hab:{...s.hab},els:s.els.slice(),sim:Object.keys(s.sim).map(Number).filter(i=>i<16),mag:{...s.mag},mp:{...s.mp},fm:{...s.fm}});
+const ficha=s=>({nome:s.nome,casa:s.casa,cara:s.cara,cor:s.cor|0,nivel:s.nivel,hab:{...s.hab},els:s.els.slice(),sim:Object.keys(s.sim).map(Number).filter(i=>i<16),mag:{...s.mag},mp:{...s.mp},fm:{...s.fm},...mochila(s.bolsa)});
 // uma ficha é possível? soma o que ela gastou e compara com o que o nível dá. barra número inventado
-function confere(f){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!f||!int(f.nivel,1,100000)||!int(f.casa,0,3)||!int(f.cara,0,CARAS-1)||!int(f.cor,0,CORES-1)||typeof f.nome!=='string'||!Array.isArray(f.els)||!Array.isArray(f.sim)||f.els.length>cabem(f.nivel)||f.sim.length>16)return false;let tem=6;for(let n=2;n<=Math.min(f.nivel,4000);n++)tem+=pontos(n);let g=0;
+function confere(f){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!f||!int(f.nivel,1,100000)||!int(f.casa,0,3)||!int(f.cara,0,CARAS-1)||!int(f.cor,0,CORES-1)||typeof f.nome!=='string'||!Array.isArray(f.els)||!Array.isArray(f.sim)||f.arma!=null&&!BL.boa(f.arma)||!int(f.poc|0,0,BL.LEVA)||!int(f.cha|0,0,1)||f.els.length>cabem(f.nivel)||f.sim.length>16)return false;let tem=6;for(let n=2;n<=Math.min(f.nivel,4000);n++)tem+=pontos(n);let g=0;
   for(const id in f.hab||{}){if(!G.HAB.some(h=>h.id===id)||!int(f.hab[id],0,600))return false;for(let r=0;r<f.hab[id];r++)g+=custoHab(r);}
   if(new Set(f.els).size!==f.els.length||!f.els.every(e=>int(e,0,3))||!f.els.includes(f.casa)||new Set(f.sim).size!==f.sim.length)return false;
   for(const i of f.sim){if(!int(i,0,15)||!f.els.includes(i&3))return false;const n=f.mag&&f.mag[i]||1;if(!int(n,1,5))return false;for(let k=1;k<n;k++)g+=G.passos(k);g+=Math.max(0,Math.min(4,f.mp&&f.mp[i]|0));if(i!==f.casa&&i!==defesa(f.casa))g+=CUSTA[tipo(i)];}
@@ -41,8 +43,8 @@ function confere(f){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!f||!i
 // força de luta num número só, para juntar gente parecida
 const forca=f=>{const t=talentos({nivel:f.nivel,hab:f.hab||{}})[0];let m=0;for(const i of f.sim)m+=(f.mag[i]||1);let e=0;for(const k in f.fm||{})e+=f.fm[k]-1;return Math.round(100*Math.sqrt(t.dano*(100+t.vida)/100/t.res)*(1+.02*m+.004*Math.min(60,e)));};
 // põe o mago na luta. bon: bênçãos da partida {id: quantas}
-function entra(L,f,o={}){const T=talentos({nivel:f.nivel,hab:f.hab||{}}),B=o.bon||{},bn={el:[0,0,0,0],crit:0,reac:0,fus:0,suga:0,eco:0,furia:0},don={};bn.el[f.casa]+=.15;for(const id in B){const b=BENCAO[id];if(b&&b.f)for(const t of T)b.f(t,B[id],bn,don,t===T[0]);}
-  const m=L.entra({x:o.x,y:o.y,time:o.time||0,modelo:8+f.cara,fixa:f.cor?3+f.cor:f.casa,els:f.els.slice(),T,mag:f.mag,don,mira:o.mira??48,nome:f.nome});m.eu_=1;m.mp=f.mp||{};m.mf=f.fm||{};m.cp=G.corpo({hab:f.hab||{}});m.sabe=f.sim;m.casa=m.capa=f.casa;m.el=f.casa;m.t=m.T[m.el];m.bn=bn;m.almas={tome:B.guarda?1:0};m.viu=1;return m;}
+function entra(L,f,o={}){const T=talentos({nivel:f.nivel,hab:f.hab||{}}),B=o.bon||{},bn={el:[0,0,0,0],crit:0,reac:0,fus:0,suga:0,eco:0,furia:0},don={};bn.el[f.casa]+=.15;for(const id in B){const b=BENCAO[id];if(b&&b.f)for(const t of T)b.f(t,B[id],bn,don,t===T[0]);}BL.veste(f.arma,T,bn,don,f.casa);
+  const m=L.entra({x:o.x,y:o.y,time:o.time||0,modelo:8+f.cara,fixa:f.cor?3+f.cor:f.casa,els:f.els.slice(),T,mag:f.mag,don,mira:o.mira??48,nome:f.nome});m.eu_=1;m.mp=f.mp||{};m.mf=f.fm||{};m.cp=G.corpo({hab:f.hab||{}});m.sabe=f.sim;m.casa=m.capa=f.casa;m.caj=f.arma||null;m.el=f.casa;m.t=m.T[m.el];m.bn=bn;m.almas={tome:B.guarda?1:0};m.viu=1;return m;}
 // gasta como gente: aprende o que dá, sobe magia, e o resto no corpo e nas misturas
 function investe(s,r){let k=0;while(k++<3000){const q=r();let fez=0;if(q<.30)for(let i=0,j=(r()*16)|0;i<16;i++){const z=(i+j)&15;if(aprende(s,z)){fez=1;break;}}if(!fez&&q<.55){const l=Object.keys(s.sim).map(Number);fez=G.sobeMag(s,l[(r()*l.length)|0]);}if(!fez&&q<.70){const k=G.TODASF.filter(k=>[k>>4,k&15].every(i=>s.sim[i])&&G.formaDe(s,k)<3);if(k.length){const z=k[(r()*Math.min(8,k.length))|0];s.fus[z]=1;fez=G.sobeFus(s,z);}}if(!fez&&q>.45){const h=['casca','punho','casca','punho','calo','calma','pulmao'][(r()*7)|0];fez=gasta(s,h);}if(!s.pts)break;}return s;}
 // um mago de robô: nasce no nível pedido e gasta os pontos sozinho. a mesma semente dá sempre o mesmo
@@ -79,6 +81,6 @@ const B_=[
 const BENCAO={},BENCAOS=B_.map(([id,n,x,r,f,u])=>BENCAO[id]={id,n,x,r,f,u:u?1:0});
 // três ofertas diferentes. seções mais fundas trazem mais raridade; elemento que ele não usa não aparece
 function oferta(semente,f,B,secao){const r=N.sorteio(semente|0),peso=b=>[10,6,1.6+secao*.18,.35+secao*.09][b.r],l=BENCAOS.filter(b=>!(b.u&&B[b.id])&&!(/^b\d$/.test(b.id)&&!f.els.includes(+b.id[1]))),o=[];while(o.length<3&&l.length){let t=0;for(const b of l)t+=peso(b);let q=r()*t,i=0;while(i<l.length-1&&(q-=peso(l[i]))>0)i++;o.push(l.splice(i,1)[0].id);}return o;}
-const api={CARAS,CORES,LIVRE,EFEITO,custoHab,suave,talentos,pontos,precisa,ganha,gasta,SEGUNDO,pede,aprende,acerta,limpa,novo,ficha,confere,forca,entra,investe,robo,NOMES,BENCAO,BENCAOS,oferta};
+const api={CARAS,CORES,LIVRE,EFEITO,custoHab,suave,talentos,pontos,precisa,ganha,gasta,SEGUNDO,pede,aprende,acerta,limpa,novo,ficha,mochila,confere,forca,entra,investe,robo,NOMES,BENCAO,BENCAOS,oferta};
 if(typeof module!=='undefined')module.exports=api;raiz.Mago=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

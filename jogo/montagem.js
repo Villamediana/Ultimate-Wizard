@@ -3,7 +3,7 @@
 'use strict';
 const semente=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
 // SOLIDO = tapa o passo e fica no desenho | VIVO = o jogo põe e tira | PISA = dá para andar em cima
-const SOLIDO='ktlxjTuQMGFiHnwyzaZD%B',VIVO='PcbeJWpEvCYI^"',PISA='.,:-=NSLOXR123456789smohrf"^vCYI'; // '-' é trilho de bonde
+const SOLIDO='ktlxjTuQMGFiHnwyzaZD%B',VIVO='PcbeJWpEvCYI^"',PISA='.,:=NSLOXR123456789smohrf"^vCYI';
 const TRES={t:1},cache=[];void TRES;
 // extra.piso: o chão por baixo das coisas, numa planta à parte (as cidades usam). ':' é calçada de pedra
 function compoe(nome,linhas,tema,extra={}){const A=raiz.Arte.a,sel=linhas.join('')+tema;if(A.s[nome]&&A.s[nome].montada===sel){const i=cache.indexOf(nome);if(i>=0)cache.push(cache.splice(i,1)[0]);return;}const H=linhas.length,W=linhas[0].length,w=W*16,h=H*13+26,n=w*h,a=new Uint8Array(n),nn=new Uint8Array(n),k=new Uint8Array(n),z=new Uint8Array(n),r=semente(w*31+h*7+linhas[3].charCodeAt(4)*13),at=(x,y)=>(linhas[y]&&linhas[y][x])||' ',fora=tema>4,muro=c=>c==='#'||c==='g',chao=c=>!muro(c)&&c!==' ',ceu=tema===9;
@@ -31,7 +31,7 @@ function compoe(nome,linhas,tema,extra={}){const A=raiz.Arte.a,sel=linhas.join('
     for(const [t,cx,cy] of casas)if(cy===y)obj(t,cx,cy,0,6);
     for(let x=0;x<W;x++){const c=at(x,y);if('NS'.includes(c)&&!fora){const p=c==='N'?'umbral_':'marco_';if(muro(at(x-1,y)))obj(p+tema,x,y,-8);if(muro(at(x+1,y)))obj(p+tema,x,y,8);}
       if('OL'.includes(c)&&!fora){if(muro(at(x,y-1)))obj('poste_'+tema,x,y,0,-7);}
-      if(c==='='){poe('tabua',x*16,24+y*13-2);}if(c==='-')poe('trilhos',x*16,24+y*13-2);
+      if(c==='='){poe('tabua',x*16,24+y*13-2);}
       const s={B:'braseiro',s:'palha',o:'ossos',m:'limo',r:'entulho_'+tema,x:'cristal',k:'estante'+(c==='k'?r()*3|0:0),l:'tumulo',j:'grade',u:'cama',Q:'estatua',M:'espelho',G:'ampulheta',F:'fonte',i:'bigorna',n:'cerca',w:'poco',y:'lanterna',z:'banco',a:'horta',h:'cogumelo',Z:'sinal',D:'lapide'}[c];if(s)obj(s,x,y);
       if(c==='H'&&at(x-1,y)!=='H')obj('forno',x,y,8);if(c==='T'&&at(x-1,y)==='T'&&at(x+1,y)==='T')obj('trono',x,y);
       if(c==='t'&&at(x-1,y)!=='t'){let e=x;while(at(e,y)==='t')e++;const q=Math.min(3,e-x);obj('mesa'+q+(r()<.5?'a':'b'),x,y,(q-1)*8);}}}
