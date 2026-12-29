@@ -20,6 +20,8 @@ for n,m in J['meta'].items():
         if not w:fr.append([0,0,0,0,0]);continue
         t=w*h*(4 if m.get('alt') else 3);fr.append([x,y,w,h,len(novo)]);novo+=buf[o[0]:o[0]+t]
     meta[n]={**m,'f':fr}
+# as letras do título moram no mesmo arquivo e mudam de lugar junto
+for q in J['titulos'].values():t=q['w']*q['h'];o=q['o'];q['o']=len(novo);novo+=buf[o:o+t]
 buf=novo;J['meta']=meta;J['pals']=[]
 def paleta(c,w,k=255):
     r=np.random.default_rng(1);c=c*W3;i=[int(w.argmax())];d=((c-c[i[0]])**2).sum(1)
