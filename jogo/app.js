@@ -14,21 +14,26 @@ const muda=(i,a,b)=>{const o=[],nu=[],t=i>>2,g=k=>(b[k]||0)>(a[k]||0),L=[['fura'
 const s_=a=>a.s.els.length&&!a.Jn.def.semmagia;
 class App{
   constructor(cv){this.cv=cv;this.DECK=66;const vw=cv.parentElement.clientWidth,vh=cv.parentElement.clientHeight,W=120,H=Math.max(200,Math.min(276,Math.round(W*vh/Math.min(vw,vh*.60))));this.W=W;this.H=H;cv.style.aspectRatio=W+'/'+H;
-    this.P=new Palco(cv,W,H);this.U=new UI(this.P);this.C=new Controle();this.t=0;this.teclas={};this.topo=0;this.som=window.Som?new Som():null;this.s=G.novo();
+    this.P=new Palco(cv,W,H);this.U=new UI(this.P);this.C=new Controle();this.t=0;this.teclas={};this.topo=0;this.som=window.Som?new Som():null;this.s=G.novo();this.reg=window.Registro?new Registro(Registro.banco(),window.Notas?.[0].v):null;
     this.vaga=+(localStorage.uw_vaga||0)||0;this.carrega();
     this.poeVol_();this.entrada();this.vai('titulo');}
   get chave(){return this.s.on?'uw_mago':SALVO0+(this.vaga?'_'+this.vaga:'');}
   carrega(){this.s=G.novo();try{const g=this.le_(this.vaga);if(g)this.s=g;else{const v=JSON.parse(localStorage.uw_jogo2||localStorage.uw_jogo||'null');if(v&&v.cfg)this.s.cfg={...this.s.cfg,...v.cfg};}const c=JSON.parse(localStorage.uw_cfg||'null');if(c)this.s.cfg={...this.s.cfg,...c};}catch{}}
   // uma partida guardada, já convertida para o formato de hoje
-  le_(n){let g=null;try{g=JSON.parse(localStorage[SALVO0+(n?'_'+n:'')]||'null');}catch{}if(!g||g.v!==3)return null;if((g.sala||'p')[0]==='p')g.sala='f1_cela';if(!g.f16){const f={};for(const k in g.fus||{})f[(k/12|0)*16+k%12]=1;g.fus=f;g.f16=1;if(g.f&&g.f.c_f1_fogo)for(let i=12;i<16;i++){g.sim[i]=1;g.mag[i]=1;}}if(!g.fogs){g.fogs={};for(const k of ['f1_fogo','f2_fogo','f3_ceu','f3_fogo','v4_vila','f4_estantes','f4_fogo','f5_ilhas','f5_escada'])if(g.vis&&g.vis[k])g.fogs[k]=1;}if(!g.mp){g.mp={};g.pts=(g.pts||0)*2;for(const h of G.HAB)if(g.hab&&g.hab[h.id])g.hab[h.id]=Math.min(h.max,g.hab[h.id]*2);}this.moderniza(g);return{...G.novo(),...g,cfg:{...G.novo().cfg,...g.cfg}};}
+  le_(n){let g=null;try{g=JSON.parse(localStorage[SALVO0+(n?'_'+n:'')]||'null');}catch{}return g&&g.v===3?this.converte_(g):null;}
+  converte_(g){if((g.sala||'p')[0]==='p')g.sala='f1_cela';if(!g.f16){const f={};for(const k in g.fus||{})f[(k/12|0)*16+k%12]=1;g.fus=f;g.f16=1;if(g.f&&g.f.c_f1_fogo)for(let i=12;i<16;i++){g.sim[i]=1;g.mag[i]=1;}}if(!g.fogs){g.fogs={};for(const k of ['f1_fogo','f2_fogo','f3_ceu','f3_fogo','v4_vila','f4_estantes','f4_fogo','f5_ilhas','f5_escada'])if(g.vis&&g.vis[k])g.fogs[k]=1;}if(!g.mp){g.mp={};g.pts=(g.pts||0)*2;for(const h of G.HAB)if(g.hab&&g.hab[h.id])g.hab[h.id]=Math.min(h.max,g.hab[h.id]*2);}this.moderniza(g);return{...G.novo(),...g,cfg:{...G.novo().cfg,...g.cfg}};}
   // partida de antes da 0.8: pontos mais baratos e em maior número, almas com poder e gente que anda junto
   moderniza(g){if(g.eco&&g.adulto&&!g.cresceu)G.cresce(g);if(!g.eco){g.eco=2;for(const i in g.mp||{})g.mp[i]=Math.min(G.passos(g.mag[i]||1)-1,g.mp[i]>>1);for(let n=1;n<=(g.topo||0);n++)g.pts=(g.pts||0)+G.base(n)-2;g.almas={};for(const k of ['bianca','tome'])if(g.f&&g.f[k]==='toma'+(k==='bianca'?'da':'do'))g.almas[k]=1;if(g.f&&g.f.corvo2==='tomado')g.almas.corvo=1;g.junto=g.f&&g.f.hugo&&!g.f.bento?['bento']:g.f&&g.f.eco&&g.f.c_f5_ilhas&&!g.f.malaquias?['lia','ysolda',...(g.f.bianca==='poupada'?['bianca']:[]),...(g.f.tome==='poupado'?['tome']:[])]:[];if(g.f&&g.f.telhado&&!g.f.lago&&/^(v4_lago|t:v4b)/.test(g.sala||'')){g.f.passeio=1;g.junto=['lia'];}if(g.sim&&g.sim[8])g.mag[8]=5;if(g.adulto)G.cresce(g);if(g.f&&g.f.elias)g.pts=Math.max(g.pts||0,G.falta({sim:{},mag:{},mp:{},hab:{},els:[],...g}));}
     // partida de antes da 0.10: recebe os pontos das misturas que os níveis já passados dariam hoje
     if(!g.fm){g.fm={};for(let n=1;n<=(g.topo||0);n++)g.pts=(g.pts||0)+G.maisF(n);}return g;}
-  salva(){try{if(this.s.fim&&!this.s.on)localStorage.uw_fez=1;localStorage[this.chave]=JSON.stringify(this.s);localStorage.uw_cfg=JSON.stringify(this.s.cfg);localStorage.uw_vaga=this.vaga;}catch{}}
+  salva(){this.anota();try{if(this.s.fim&&!this.s.on)localStorage.uw_fez=1;localStorage[this.chave]=JSON.stringify(this.s);localStorage.uw_cfg=JSON.stringify(this.s.cfg);localStorage.uw_vaga=this.vaga;}catch{}}
+  // o registro interno: cada vez que a partida é salva, fica guardado também como tudo estava ali
+  anota(o){const s=this.s,J=this.Jn,m=J&&J.dono===s&&J.eu;if(!this.reg||s.on||!s.hist)return;s.pid=s.pid||Date.now().toString(36)+(R()*1e9|0).toString(36);try{this.reg.anota(s,m?{x:m.x,y:m.y,mira:m.mira,fol:m.fol,el:J.el}:null,o);}catch{}}
+  // a partida volta a ser a do passo n, no lugar onde ele estava; os ajustes de som e de mão continuam os de agora. nenhuma tela chama isto ainda
+  async voltaPara(n){const e=this.reg&&this.s.pid&&await this.reg.estado(this.s.pid,n);if(!e)return false;const cfg=this.s.cfg;this.s={...this.converte_(e.s),cfg};this.Jn=null;this.vai('jogo');const J=this.Jn,m=J.eu,p=e.eu;if(p){if(J.L.livre(p.x,p.y,m)){m.x=p.x;m.y=p.y;}m.mira=p.mira;m.fol=Math.min(m.mfol,p.fol);if(this.s.els.includes(p.el))J.el=m.el=p.el;}this.salva();return true;}
   // depois do fim, continuar volta para a porta do trono com tudo o que já se aprendeu
   marcaTrono(){try{localStorage['uw_trono'+this.vaga]=JSON.stringify({...this.s,sala:'f5_elias'});}catch{}}
-  antesDoFim(){let g=null;try{g=JSON.parse(localStorage['uw_trono'+this.vaga]||'null');}catch{}const s=this.s;if(!g)return;this.moderniza(g);this.s={...G.novo(),...g,cfg:s.cfg,fus:{...g.fus,...s.fus},fins:{...(s.fins||{}),[s.fim]:1},fim:null,hist:1};this.salva();this.Jn=null;}
+  antesDoFim(){let g=null;try{g=JSON.parse(localStorage['uw_trono'+this.vaga]||'null');}catch{}const s=this.s;if(!g)return;this.moderniza(g);this.s={...G.novo(),...g,cfg:s.cfg,fus:{...g.fus,...s.fus},fins:{...(s.fins||{}),[s.fim]:1},fim:null,hist:1,pid:s.pid};this.salva();this.Jn=null;}
   // volume da música e dos efeitos, de 0 a 100. quem tinha desligado o som antes de existir volume continua sem som
   vol_(k){const c=this.s.cfg;return c[k]??(c.som===0?0:50);}
   poeVol_(){this.som?.volume(this.vol_('mus'),this.vol_('efe'));}
@@ -55,10 +60,10 @@ class App{
   clica(id){const [a,b]=String(id).split(':'),s=this.s;if(this.clicaOnline?.(a,b))return;if(a==='novidade'||a==='versao'){this.clicaNovidade(a);return;}
     if(a==='historia'){this.clica(s.hist&&!s.fim?'continua':s.hist?'partidas':'nova');return;}
     if(a==='continua'){if(s.fim)this.antesDoFim();this.vai('jogo');}
-    if(a==='nova'){if(s.hist&&!this.certeza){this.certeza=1;return;}this.certeza=0;this.s={...G.novo(),cfg:s.cfg};this.salva();this.assiste('abertura',()=>{this.s.hist=1;this.salva();this.Jn=null;this.vai('jogo');});}
+    if(a==='nova'){if(s.hist&&!this.certeza){this.certeza=1;return;}this.certeza=0;this.reg?.apaga(s.pid);this.s={...G.novo(),cfg:s.cfg};this.salva();this.assiste('abertura',()=>{this.s.hist=1;this.salva();this.Jn=null;this.vai('jogo');});}
     if(a==='partidas')this.vai('partidas',{de:'titulo'});
     if(a==='vaga'){this.salva();this.vaga=+b;this.Jn=null;const cf=this.s.cfg;this.s=this.le_(this.vaga)||{...G.novo()};this.s.cfg=cf;if(this.s.fim)this.antesDoFim();this.salva();if(this.s.hist)this.vai('jogo');else this.clica('nova');return;}
-    if(a==='limpa'){if(this.apaga_!==+b){this.apaga_=+b;return;}try{delete localStorage[SALVO0+(+b?'_'+b:'')];delete localStorage['uw_trono'+b];}catch{}if(+b===this.vaga){const cf=this.s.cfg;this.s={...G.novo(),cfg:cf};this.Jn=null;}this.ini_partidas();}
+    if(a==='limpa'){if(this.apaga_!==+b){this.apaga_=+b;return;}this.reg?.apaga((this.le_(+b)||{}).pid);try{delete localStorage[SALVO0+(+b?'_'+b:'')];delete localStorage['uw_trono'+b];}catch{}if(+b===this.vaga){const cf=this.s.cfg;this.s={...G.novo(),cfg:cf};this.Jn=null;}this.ini_partidas();}
     
     if(a==='descansa'){this.Jn.descansa();return;}
     if(a==='vaiA'){const J=this.Jn;J.fogao=0;if(b==='arena'){if(!G.fechada(s,J.nome))this.desce();return;}J.tr={t:0,vai:b,fogo:b==='arena'?0:1};this.som?.toca('porta');}if(a==='sairA')this.Jn.saiTreino();if(a==='perfil')this.vai('perfil',{de:'jogo'});if(a==='nada')return;
