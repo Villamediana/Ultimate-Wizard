@@ -10,7 +10,7 @@ async function carrega(P){
   return ART={s,t,f:P.fontes,pal:P.pal,pals:P.pals||[],salas:P.salas||{}};}
 // tabela de cores: 0 vazio, 1..223 comum, depois 32 por variação de manto
 // e, no fim, uma tabela inteira para cada cidade do Cooperativo
-const NV=48,EXTRA=700,PAL2=256+NV*32+EXTRA,NC=PAL2+4*256,CR=new Float32Array(NC),CG=new Float32Array(NC),CB=new Float32Array(NC);
+const NV=64,EXTRA=700,PAL2=256+NV*32+EXTRA,NC=PAL2+4*256,CR=new Float32Array(NC),CG=new Float32Array(NC),CB=new Float32Array(NC);
 const hex=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
 // cada manto: 5 tons do tecido e 5 tons da barra, do contorno ao brilho
 function manto(v,tec,bar){for(let i=0;i<16;i++){const n=i<4?0:i<6?1:i<9?2:i<12?3:4;[[tec,0],[bar,16]].forEach(([r,o])=>{const c=hex(parseInt(r.split(' ')[n],16)),k=256+v*32+o+i;CR[k]=c[0];CG[k]=c[1];CB[k]=c[2];});}}
