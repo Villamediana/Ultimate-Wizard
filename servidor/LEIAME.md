@@ -36,6 +36,28 @@ Tudo por variável de ambiente, e nada é obrigatório.
 | `ESPERA_ROBO` | `12` | segundos na fila do duelo antes de vir um robô |
 | `VOLTA` | `90` | segundos para quem caiu voltar à sala |
 | `MAXC` | `400` | máximo de aparelhos ligados ao mesmo tempo |
+| `MUNDO` | `12:30,20:00,22:00` | horas de Brasília em que o gigante acorda para todo mundo |
+
+## O que ele guarda
+
+- **Cidades** (`cidade.js`): quem está em cada praça (até 28 por praça; passou disso, abre outra igual), a conversa, a bolsa de cada um, o ferreiro, as roupas, a feira, os clãs, a obra de todo mundo e o que acontece por lá. Dinheiro, cajado e roupa só existem aqui: o celular pede, o servidor sorteia e guarda.
+- **Horda viva**: a horda em que cada pessoa está sem ter caído. Caiu, volta a 1. É o que manda no ranking de Horda; o recorde fica do lado.
+- **Cofre** (`cofre.js`): uma cópia de tudo que o celular tem salvo, da história e do Cooperativo. Com o código de recuperação a pessoa traz tudo de volta em outro celular.
+
+## Consertar o jogo de alguém sem lançar versão
+
+`ajuste.js` mexe no cofre. A mudança chega no celular na próxima vez que ele falar com o servidor.
+
+```bash
+cd servidor                              # com a mesma variável DB do serviço
+node ajuste.js                           # os cofres: número, de quem é, o que tem dentro
+node ajuste.js ver 12                    # as partidas do cofre 12
+node ajuste.js tempo 12 0 4h07           # a partida 0 passa a constar com 4 h 07 min
+node ajuste.js completa 12 0 4h07        # a partida 0 fica terminada, em dourado, com esse tempo
+node ajuste.js poe 12 mago '{"nivel":30}' # muda campos do personagem do Cooperativo
+node ajuste.js volta 12 340              # volta o cofre para a versão 340 (o ver mostra quais há)
+node ajuste.js conf lia 15               # muda um número do jogo para todos: em que horda a Lia aparece
+```
 
 ## Deixar ligado (systemd)
 

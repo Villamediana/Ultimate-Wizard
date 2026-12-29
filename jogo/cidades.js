@@ -54,7 +54,7 @@ const tem=(n,k)=>{const o=OBRAS.find(q=>q[1]===k);return!!o&&n>=o[0];};
 
 const MAPAS={
   // ---------- a vila da fogueira: aldeia de outono em volta de um carvalho, com um rio, moinho d'água e roça ----------
-  vila(ob){const P=new Planta(66,56,6,1284,{chaos:{':':'cal_v',';':'mos_v','w':'campo_v'},mar:'agua_v',barranco:[[150,176,72],[122,84,52],[88,58,42]],mata:{beira:['v_arvore1','v_arvore2','moita_6','arvorea_6','v_arvore1','moita_6'],dentro:['arvorea_6','arvoreb_6','v_arvore1','v_arvore2'],nb:.85,nd:.95},vida:{folha:1,bichos:['galinha','galinha','galinha','gato','ovelha','ovelha','pombo','pombo']}});
+  vila(ob){const P=new Planta(66,56,6,1284,{chaos:{':':'cal_v',';':'mos_v','w':'campo_v'},mar:'agua_v',barranco:[[150,176,72],[122,84,52],[88,58,42]],mata:{beira:['v_arvore1','v_arvore2','moita_6','arvorea_6','v_arvore1','moita_6'],dentro:['arvorea_6','arvoreb_6','v_arvore1','v_arvore2'],nb:.85,nd:.58},vida:{folha:1,bichos:['galinha','galinha','galinha','gato','ovelha','ovelha','pombo','pombo']}});
     P.chao(25,27,17,12).chao(12,11,9,8).chao(35,11,9,8).chao(9,30,8,9).chao(24,44,17,9).chao(57,14,8,11).chao(57,31,8,12).chao(56,48,9,7).chao(33,20,12,7).chao(40,34,8,7).chao(12,46,10,7);
     // o rio desce da montanha, dobra na vila e sai pela mata
     P.rio([[53,-1],[52,6],[48,13],[46,20],[47,27],[49,34],[48,41],[45,48],[46,56]],4.6);
@@ -126,7 +126,7 @@ const MAPAS={
     P.bairro('Portão das masmorras',1,1,24,13).bairro('A mina',38,1,61,13).bairro('A fornalha',25,5,37,30).bairro('As forjas',1,14,24,26).bairro('Casas de pedra',38,14,61,26).bairro('Praça do martelo',14,30,48,45).bairro('Pé da muralha',1,30,60,47).bairro('Estrada',1,48,61,55);
     for(let x=47;x<54;x+=2)P.casas.unshift(['f_trilho',x+.5,11.1]);for(let x=39;x<47;x+=2)P.casas.unshift(['f_trilho',x+.5,11.1]);P.faz('f_caldeira',24,34,{mole:1});P.casas.pop();P.enfeita(['f_barris','f_lingotes','f_carvao','f_caldeira','f_barris'],.8).margem(['f_poste','f_barris','f_cristal'],6);return P.espalha(26,['f_rocha2','f_cristal','f_rocha1','f_cristal'],3,4,58,53).fim();},
   // ---------- cidade dos livros: neve, uma praça redonda dentro de um anel de gelo e a biblioteca no alto ----------
-  livros(){const P=new Planta(68,62,7,1711,{chaos:{':':'cal_l',';':'mos_l','g':'gelo_l'},mar:'gelo_l',gelo:1,altB:3,fundo:0,barranco:[[252,254,255],[206,220,244],[156,176,214]],espuma:[232,244,255],mata:{beira:['l_pinheiro1','l_pinheiro2','arvorea_7'],dentro:['arvorea_7','arvoreb_7','l_pinheiro1'],nb:.8,nd:.95},vida:{neve:1,folhaL:1,bichos:['raposa','coelho','coelho','coruja']}});
+  livros(){const P=new Planta(68,62,7,1711,{chaos:{':':'cal_l',';':'mos_l','g':'gelo_l'},mar:'gelo_l',gelo:1,altB:3,fundo:0,barranco:[[252,254,255],[206,220,244],[156,176,214]],espuma:[232,244,255],mata:{beira:['l_pinheiro1','l_pinheiro2','arvorea_7'],dentro:['arvorea_7','arvoreb_7','l_pinheiro1'],nb:.8,nd:.58},vida:{neve:1,folhaL:1,bichos:['raposa','coelho','coelho','coruja']}});
     P.chao(34,33,23,17).chao(34,12,15,9).chao(12,16,10,9).chao(57,16,9,9).chao(11,38,9,10).chao(57,38,9,10).chao(18,52,12,7).chao(50,52,12,7).chao(34,54,9,6);
     // o anel: dá para patinar nele
     P.chao(34,33,14.6,12,'g',1).chao(34,33,11.6,9.3,':',1);P.rua([[34,14],[34,58]],5).rua([[4,33],[64,33]],5).rua([[13,16],[24,24]],3,';').rua([[56,16],[44,24]],3,';').rua([[14,50],[24,42]],3,';').rua([[54,50],[44,42]],3,';');P.chao(34,33,11.6,9.3,':',1).tapete('ros_l',34,33).faz('l_fonte',34,33);

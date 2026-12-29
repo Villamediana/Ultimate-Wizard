@@ -37,7 +37,7 @@ const J=new Map();            // jogadores ligados ou em partida: id -> {id,nome
 const S=new Map();            // salas: código -> sala
 const manda=(j,o)=>{if(j&&j.ws&&j.ws.readyState===1)j.ws.send(JSON.stringify(o));},bin=(j,b)=>{if(j&&j.ws&&j.ws.readyState===1&&j.ws.bufferedAmount<256*1024)j.ws.send(b);};
 const erro=(j,m)=>manda(j,{t:'erro',m});
-const cartao=j=>({id:j.id,nome:j.nome,nivel:j.ficha.nivel,casa:j.ficha.casa,cara:j.ficha.cara,cor:j.ficha.cor|0,horda:j.viva||1,on:!!j.ws});
+const cartao=j=>({id:j.id,nome:j.nome,nivel:j.ficha.nivel,casa:j.ficha.casa,cara:j.ficha.cara,cor:j.ficha.cor|0,rou:j.ficha.rou||'',horda:j.viva||1,on:!!j.ws});
 
 // ---------- salas do Infinito ----------
 const LETRAS='ABCDEFGHJKLMNPQRSTUVWXYZ',MAXP=4,MAXC=+process.env.MAXC||400;
