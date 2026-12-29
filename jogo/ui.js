@@ -32,7 +32,10 @@ pocao:['...........','....333....','....323....','....202....','...20.02...','..
 mapa:['...........','22...222..2','2122221222.','21112111.2.','21112111122','21112111122','21112111122','2122.2221.2','22....2..22','...........','...........'],
 moeda:['...........','...22222...','..2100112..','.210111112.','.201131112.','.201333112.','.211333112.','.211131112.','.211111122.','..2111122..','...22222...'],
 cad:['...........','....222....','...2...2...','...2...2...','..2222222..','..2111112..','..2110112..','..2110112..','..2111112..','..2222222..','...........']};
+// saldo grande encurta para caber: 9999, 12,8k, 128k, 1,2M. corta para baixo, e nunca mostra mais do que a pessoa tem. preço continua inteiro
+const curto=n=>{n=Math.max(0,Math.floor(n||0));if(n<1e4)return''+n;const [d,u]=n<1e6?[1e3,'k']:n<1e9?[1e6,'M']:[1e9,'B'],v=n/d;return(v<100?(Math.floor(v*10)/10+'').replace('.',','):Math.floor(v))+u;};
 class UI{
+  curto(n){return curto(n);}
   constructor(P){this.P=P;this.z=[];this.aperta=null;}
   novo(){this.z=[];}
   ret(x,y,w,h,c,a=1){const {W,H,px}=this.P;x=Math.round(x);y=Math.round(y);for(let j=Math.max(0,y);j<Math.min(H,y+h);j++)for(let i=Math.max(0,x);i<Math.min(W,x+w);i++){const p=(j*W+i)*4;px[p]+=(c[0]-px[p])*a;px[p+1]+=(c[1]-px[p+1])*a;px[p+2]+=(c[2]-px[p+2])*a;px[p+3]=255;}}
