@@ -8,7 +8,7 @@ const RARIDADE=['Comum','Rara','Épica','Lendária'],CORR=[[206,198,214],[108,18
 // 0-3 lançar, 4-7 girar, 8 Meteoro, 9 Cura, 10 Raio, 11 Casca, 12-14 escudos, 15 Punho
 const DAS=[0,0,0,0,1,1,1,1,2,1,2,1,1,1,1,1],rarMagia=s=>s>23?2:s>19?1:DAS[s]??2,rarMistura=k=>{const [a,b]=k<1024?[k>>4,k&15]:[(k-1024)>>5,(k-1024)&31],q=rarMagia(a)+rarMagia(b);return q>2?3:q;};
 // quanto rende, em % do Poder, com a magia na terceira forma. o robô (testes/robos/pesos.js) acha o peso de cada uma para cumprir isto
-const ORCM={0:128,1:112,2:120,3:138,4:275,5:255,6:255,7:270,8:440,10:345,15:255},ORCF=[300,480,700,950];
+const ORCM={0:128,1:112,2:120,3:138,4:275,5:255,6:255,7:270,8:440,10:345,15:255,/* as do Cooperativo */20:300,21:275,22:265,23:260,26:390},ORCF=[300,480,700,950];
 // cada forma rende perto de uma vez e meia a de baixo. a mistura cresce pela média das duas magias que a formam (kx de 0 a 8)
 const CRESCE=[.42,.66,1,1.6,2.6],CRESCEF=[.42,.54,.66,.83,1,1.3,1.6,2.1,2.6],FORMAF=[1,1.35,1.8];
 // quem prende, congela ou cega já ganha de outro jeito

@@ -1,9 +1,9 @@
 // node pesos.js [nomes,separados por vírgula] : acha o peso de cada magia e mistura de ataque para ela render o orçamento que a raridade dela dá (jogo/conta.js)
 // joga cada uma de verdade, com três alvos, e grava em jogo/pesos.js. também guarda o que mediu em um alvo e nos três, que é o número mostrado na tela
 const {fork}=require('child_process'),fs=require('fs'),path=require('path');
-const M=require('./misturas.js'),N=globalThis.Nucleo,FU=N.FUSOES,C=require('../../jogo/conta.js'),{S}=require('../../jogo/simbolos.js'),FORA=[9,11,12,13,14],SAI=path.join(__dirname,'../../jogo/pesos.js');
+const M=require('./misturas.js'),N=globalThis.Nucleo,FU=N.FUSOES,C=require('../../jogo/conta.js'),{S}=require('../../jogo/simbolos.js'),FORA=[9,11,12,13,14,24,25,27],SAI=path.join(__dirname,'../../jogo/pesos.js');
 if(process.argv[2]==='mede'){process.on('message',({id,k,s,n,jato,w})=>{let r;if(k!=null){N.PESOS[k]=[w,w,w];M.ajusta(3,n);const F=FU[k];r=M.jun(F.a,F.b,F.seg?1:0);}else{N.PESOM[s]=[...Array(5)].map(()=>[w,w]);N.zeraMagias();M.ajusta(n,1);r=M.so(s,jato);}process.send({id,r});});process.on('disconnect',()=>process.exit());return;}
-const SO=process.argv[2]?process.argv[2].split(','):null,quer=n=>!SO||SO.includes(n),comp=([t,u])=>Math.pow(Math.max(.5,t),.62)*Math.pow(Math.max(.5,u),.38);
+const SO=process.argv[2]==='novas'?[...Object.values(FU).filter(F=>F.nova).map(F=>F.n),...[20,21,22,23,26].map(s=>S[s].n)]:process.argv[2]?process.argv[2].split(','):null,quer=n=>!SO||SO.includes(n),comp=([t,u])=>Math.pow(Math.max(.5,t),.62)*Math.pow(Math.max(.5,u),.38);
 // uma tarefa por forma de cada habilidade
 const T=[];for(const k in FU){const F=FU[k];if(F.si||FORA.includes(F.a)||FORA.includes(F.b)||!quer(F.n))continue;for(const n of [1,2,3])T.push({k:+k,n,nome:F.n+' '+n,alvo:C.alvoMistura(+k,n,F.n),w:N.PESOS[k]?N.PESOS[k][n-1]:1});}
 for(const s in C.ORCM){if(!quer(S[s].n))continue;for(const n of [1,2,3,4,5])for(const jato of s<3?[0,1]:[0])T.push({s:+s,n,jato,nome:S[s].n+(jato?' (jato) ':' ')+n,alvo:C.alvoMagia(s,n)*(jato?1.05:1),w:1});}
