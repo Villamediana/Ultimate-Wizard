@@ -68,7 +68,7 @@ const cartao=j=>({id:j.id,num:j.num,nome:j.nome,nivel:j.ficha.nivel,casa:j.ficha
 const todos=(p,o,menos)=>{const t=JSON.stringify(o);for(const g of p.gente)if(g!==menos&&g.ws&&g.ws.readyState===1)g.ws.send(t);};
 const tudo=o=>{for(const p of PR.values())todos(p,o);};
 const coord=(v,mx)=>Math.max(0,Math.min(mx,+v||0));
-const gruposDe=cid=>[...S.values()].filter(s=>s.modo==='infinito'&&s.st==='espera'&&s.cid===cid&&s.jog.length<4&&s.jog.some(j=>j.ws)).slice(0,12).map(s=>({codigo:s.codigo,nomes:s.jog.map(j=>j.nome),nivel:Math.round(s.jog.reduce((a,j)=>a+j.ficha.nivel,0)/s.jog.length)}));
+const gruposDe=cid=>[...S.values()].filter(s=>s.modo==='infinito'&&s.st==='espera'&&s.cid===cid&&s.jog.length<4&&s.jog.some(j=>j.ws)).slice(0,12).map(s=>({codigo:s.codigo,nomes:s.jog.map(j=>j.nome),horda:Math.max(1,Math.min(...s.jog.map(j=>j.viva||1))),nivel:Math.round(s.jog.reduce((a,j)=>a+j.ficha.nivel,0)/s.jog.length)}));
 const avisaGrupos=cid=>{const l=gruposDe(cid),o={t:'grupos',l};for(const p of PR.values())if(p.cid===cid)todos(p,o);};
 const estado=()=>({obra:obra,novos,top:topoH(),hora:agora()});
 function entra(j,m){const cid=Object.hasOwn(CI.CID,m.cid)?m.cid:'vila';if((j.horda|0)<CI.CID[cid].abre)return erro(j,'O bonde não te leva até lá');sai(j);let p=null;for(const o of PR.values())if(o.cid===cid&&o.gente.size<MAXG&&(!p||o.gente.size>p.gente.size))p=o;if(!p){p={cid,k:++nv,gente:new Set(),num:0,imp:null,prox:agora()+dado(8,18)*60e3};PR.set(p.k,p);}

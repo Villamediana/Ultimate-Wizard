@@ -20,22 +20,25 @@ Object.assign(A,{
   maisArma_(){return Math.max(0,...(this.s.bolsa?.armas||[]).map(a=>a.m));},
   clicaCidade(a,b){const Q=this.Jn?.cidade?this.Jn:null,r=this.rede;
     if(a==='bolsa'){this.vai('bolsa',{de:this.tela});return true;}if(a==='cofre'){this.vai('cofre',{de:this.tela});return true;}
-    if(a==='convite'){const c=this.convite;this.convite=null;if(b==='sim'&&c){r.manda({t:'ficha',ficha:MG.ficha(this.s)});r.manda({t:'salaEntra',codigo:c.codigo});}return true;}
+    if(a==='convite'){const c=this.convite;this.convite=null;if(b==='sim'&&c){this.mandaFicha_();r.manda({t:'salaEntra',codigo:c.codigo});}return true;}
     if(this.clicaLoja_(a,b))return true;
     if(Q){if(a==='falar'){Q.roda=0;this.escreve_(t=>{if(r?.manda({t:'fala',x:t}))return;Q.balao('eu',t);});return true;}
       if(a==='roda'){Q.roda=Q.roda?0:1;return true;}if(a==='gesto'){Q.gesto(Q.eu.gesto===b?'':b);return true;}if(a==='evVai'){this.vai('masmorra',{de:'jogo'});return true;}if(a==='mapaC'){this.vai('estrada',{de:'jogo'});return true;}
       if(a==='pessoa'){Q.alvo=b;return true;}if(a==='alvo'){const o=Q.outros.get(Q.alvo);if(b==='convida'&&o)r.manda({t:'convida',id:o.id});if(b==='aceno')Q.gesto('aceno');if(b==='sombra'&&o){if(o.imp)r.manda({t:'pega'});r.manda({t:'fala',x:'Cadê sua sombra?'});}if(b==='muda'&&o){if(Q.mudos.has(o.id))Q.mudos.delete(o.id);else Q.mudos.add(o.id);}Q.alvo=null;return true;}}
     if(a==='vaiCid'){const c=CI.LISTA[+b];if(c&&(this.s.melhor||0)>=c.abre&&c.id!==(this.s.cid||'vila')){this.som?.toca('porta');this.praCidade('estrada',c.id);this.salva();}return true;}
-    if(a==='entraG'){r.manda({t:'ficha',ficha:MG.ficha(this.s)});r.manda({t:'salaEntra',codigo:b});return true;}
+    if(a==='entraG'){this.mandaFicha_();r.manda({t:'salaEntra',codigo:b});return true;}
     return false;},
   // campo de texto de verdade, por cima do painel: o teclado do celular escreve, e o Enter manda
   escreve_(ok,max=80){const H=this.H,W=this.W;this.escrita=ok;this.poeCampo_(4,H-this.DECK-20,W-8,18,'',max,'Falar');const i=document.querySelector('input[type=text]:last-of-type');if(!i)return;i.style.textAlign='left';i.style.fontSize='16px';i.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){const t=i.value.trim();this.tiraCampo_();if(t)ok(t);}if(ev.key==='Escape')this.tiraCampo_();};i.onblur=()=>setTimeout(()=>this.tiraCampo_(),120);i.focus();},
   // ---------- a boca das masmorras ----------
   ini_masmorra(){this.certeza=0;this.aviso_='';},
   passa_masmorra(){},
-  des_masmorra(){const U=this.U,{W,H}=this,s=this.s,y0=this.topo+4,g=le('uw_infinito'),on=this.rede?.on,c=CI.CID[s.cid||'vila'],Q=this.Jn;this.fundoO();this.volta_(y0);U.txt('Masmorra',W/2,y0+2,T.claro,{meio:1});this.sinal_(y0);U.txt(c.n,W/2,y0+17,T.ouro,{meio:1});if(c.el>=0)U.icone(['fogo','agua','ar','terra'][c.el],W/2-5,y0+27,COR8[c.el]);let y=y0+42;
-    if(g?.ini){U.botao('segueI',8,y,W-16,20,'Continuar na horda '+g.ini.horda,{pri:1});y+=24;U.botao('novaI:1',8,y,W-16,16,this.certeza?'Certeza?':'Começar sozinho',{c:this.certeza?T.mal:undefined});y+=22;}else{U.botao('novaI:1',8,y,W-16,20,'Entrar sozinho',{pri:1});y+=26;}
-    U.botao('salaCria',8,y,(W-20)/2,20,'Abrir grupo',{des:!on});U.botao('salaTem',12+(W-20)/2,y,(W-20)/2,20,'Tenho código',{des:!on});y+=27;const ev=this.ev_;if(ev){const n=ev.t==='pedra'?'Salvar '+ev.kid.nome:'Enfrentar o gigante';U.botao('evento',8,y,W-16,20,n,{pri:1,c:ev.t==='mundo'?T.mal:undefined,des:!on});y+=25;}U.txt('Grupos na porta',8,y,T.fraco);y+=11;const l=Q?.grupos||[];if(!l.length)U.txt(on?'Ninguém esperando':this.rede?.falta||'Conectando',W/2,y+8,T.fraco,{meio:1});l.slice(0,Math.floor((H-y-4)/26)).forEach((q,i)=>{const Y=y+i*26,ap=U.aperta==='entraG:'+q.codigo?1:0;U.painel(6,Y+ap,W-12,24,{b:T.borda,f:ap?[70,44,40]:T.fundo2});U.txt(q.nomes.join(', ').slice(0,20),11,Y+5+ap,T.claro);U.txt('Nível '+q.nivel,11,Y+14+ap,T.ouro);U.txt(q.nomes.length+'/4',W-26,Y+9+ap,T.fraco);U.toca('entraG:'+q.codigo,6,Y,W-12,25);});
+  des_masmorra(){const U=this.U,{W,H}=this,s=this.s,y0=this.topo+4,h=this.viva_(),on=this.rede?.on,c=CI.CID[s.cid||'vila'],Q=this.Jn,t=this.t/30;this.fundoO();this.volta_(y0);U.txt(c.n,W/2,y0+2,T.claro,{meio:1});this.sinal_(y0);
+    // a porta: a horda em que a pessoa está viva, bem no meio dela
+    const cy=y0+56;for(let j=-34;j<=30;j++)for(let i=-30;i<=30;i++){const d=Math.hypot(i/26,j/32);if(d>1.14||j>27)continue;if(d>1){const v=(i*3+j*5)%9===0?.8:1;U.ret(W/2+i,cy+j,1,1,(j<-6?[98,86,112]:[84,72,98]).map(q=>q*v*(d>1.1?.55:1)));continue;}const a=Math.atan2(j,i)+Math.log(d+.1)*2.6-t*1.4,k=.5+.5*Math.sin(a*3),z=1-d*.75;U.ret(W/2+i,cy+j,1,1,[70*z+46*k*z+10,30*z+22*k*z+6,120*z+70*k*z+26]);}
+    U.txt('Horda',W/2,cy-16,[214,190,255],{meio:1});this.P.texto(''+h,W/2,cy-5,[255,236,170],{meio:1});if(c.el>=0)U.icone(['fogo','agua','ar','terra'][c.el],W/2-5,cy+11,COR8[c.el]);let y=cy+34;
+    U.botao('desce',8,y,W-16,22,'Entrar',{pri:1});y+=26;U.botao('salaCria',8,y,(W-20)/2,18,'Abrir grupo',{des:!on});U.botao('salaTem',12+(W-20)/2,y,(W-20)/2,18,'Tenho código',{des:!on});y+=23;const ev=this.ev_;if(ev){const n=ev.t==='pedra'?'Salvar '+ev.kid.nome:'Enfrentar o gigante';U.botao('evento',8,y,W-16,18,n,{pri:1,c:ev.t==='mundo'?T.mal:undefined,des:!on});y+=22;}
+    const l=Q?.grupos||[];l.slice(0,Math.max(0,Math.floor((H-y-2)/26))).forEach((q,i)=>{const Y=y+i*26,ap=U.aperta==='entraG:'+q.codigo?1:0;U.painel(6,Y+ap,W-12,24,{b:T.borda,f:ap?[70,44,40]:T.fundo2});U.txt(q.nomes.join(', ').slice(0,20),11,Y+5+ap,T.claro);U.txt('Horda '+(q.horda||1),11,Y+14+ap,T.ouro);U.txt(q.nomes.length+'/4',W-26,Y+9+ap,T.fraco);U.toca('entraG:'+q.codigo,6,Y,W-12,25);});
     if(this.aviso_)U.txt(this.aviso_,W/2,H-12,T.mal,{meio:1});},
   // ---------- o mapa da estrada ----------
   ini_estrada(){},passa_estrada(){},

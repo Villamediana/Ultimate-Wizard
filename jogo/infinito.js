@@ -109,8 +109,7 @@ class Infinito{
   proxima(fichas={}){const h=this.h+1,nova=secaoDe(h)!==this.sec;return{semente:this.ini.semente,horda:h,...(this.ini.cid?{cid:this.ini.cid,tema0:this.ini.tema0,el:this.ini.el}:{}),jog:this.ini.jog.map((j,i)=>{const m=this.jog[i],bon={...j.bon};if(this.ofertas&&this.escolhas[i]!=null){const b=this.ofertas[i][this.escolhas[i]];if(b)bon[b]=(bon[b]||0)+1;}const dura={};for(const q of DURA)if(m[q]&&q!=='furias')dura[q]=copia(m[q]);if(dura.esc)dura.esc.cdr=0;return{id:j.id,ficha:fichas[j.id]||j.ficha,bon,est:{x:Math.round(m.x*100)/100,y:Math.round(m.y*100)/100,novo:nova?1:0,hp:Math.max(.05,Math.min(1,m.hp/m.max)),fol:Math.max(0,Math.min(1,m.fol/m.mfol)),mira:m.mira,el:m.el,dura,reserva:nova?(bon.chama||0):m.reserva,poc:m.poc,cha:m.cha}};})};}
   soma(){return this.L.soma()+':'+this.fase+':'+this.t;}
 }
-// toda partida nova sai da primeira horda: a dificuldade já parte do nível do grupo
-const atalho=()=>1;
-const comeca=(semente,jog,horda=1,op=null)=>({semente:semente|0,horda,...(op||{}),jog:jog.map((j,i)=>{const bon={...(j.bon||{})};for(let s=1;s<secaoDe(horda);s++){const b=MG.oferta((semente^(s*7717)^(i*65599))|0,j.ficha,bon,s)[0];if(b)bon[b]=(bon[b]||0)+1;}return{id:j.id,ficha:j.ficha,bon,est:null};})});
-const api={DES_POC,DES_ESC,TEMPOM,HORDAS,RESPIRO,ESCOLHA,Infinito,comeca,atalho,secaoDe,ehChefe,nivelIn,nivelG,parte,JEITO,VIDAC,FORCAC,chefeDe,NOMEG};if(typeof module!=='undefined')module.exports=api;Object.assign(raiz,{Infinitos:api});
+// quem cai volta à primeira horda; quem está vivo continua de onde parou. o grupo desce na horda de quem está mais atrás
+const comeca=(semente,jog,horda=1,op=null)=>({semente:semente|0,horda,...(op||{}),jog:jog.map((j,i)=>{const cabe=secaoDe(horda)-1,bon={};let tem=0;for(const k of Object.keys(j.bon||{}).sort((a,b)=>MG.BENCAO[b].r-MG.BENCAO[a].r))for(let q=0;q<j.bon[k]&&tem<cabe;q++){bon[k]=(bon[k]||0)+1;tem++;}for(let s=tem+1;s<=cabe;s++){const b=MG.oferta((semente^(s*7717)^(i*65599))|0,j.ficha,bon,s)[0];if(b)bon[b]=(bon[b]||0)+1;}return{id:j.id,ficha:j.ficha,bon,est:null};})});
+const api={DES_POC,DES_ESC,TEMPOM,HORDAS,RESPIRO,ESCOLHA,Infinito,comeca,secaoDe,ehChefe,nivelIn,nivelG,parte,JEITO,VIDAC,FORCAC,chefeDe,NOMEG};if(typeof module!=='undefined')module.exports=api;Object.assign(raiz,{Infinitos:api});
 })(typeof globalThis!=='undefined'?globalThis:this);

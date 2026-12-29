@@ -11,7 +11,7 @@ class Rede{
   async liga(ficha){this.ficha=ficha;if(this.ligado)return;this.ligado=1;this.tent=0;await this.endereco();if(this.ligado)this.conecta();}
   desliga(){this.ligado=0;clearTimeout(this.tm);const w=this.ws;this.ws=null;this.on=false;if(w)try{w.close();}catch{}}
   conecta(){clearTimeout(this.tm);if(!this.url){this.semServidor=1;this.avisa({t:'estado',on:false});this.agenda();return;}this.semServidor=0;let w;try{w=new WebSocket(this.url);}catch{return this.agenda();}w.binaryType='arraybuffer';this.ws=w;const morre=setTimeout(()=>{if(this.ws===w&&!this.on)w.close();},9000);
-    w.onopen=()=>w.send(JSON.stringify({t:'oi',v:VERSAO,id:this.eu.id,chave:this.eu.chave,ficha:this.ficha()}));
+    w.onopen=()=>w.send(JSON.stringify({t:'oi',v:VERSAO,id:this.eu.id,chave:this.eu.chave,ficha:this.ficha(),...(this.mais?.()||{})}));
     w.onmessage=e=>{if(this.ws!==w)return;if(typeof e.data!=='string')return this.recebeFita(new Uint8Array(e.data));let m;try{m=JSON.parse(e.data);}catch{return;}if(m.t==='pong'){const r=performance.now()-m.c;this.ping=this.ping?this.ping*.7+r*.3:r;return;}
       if(m.t==='velho'){this.velho=m.v>VERSAO?'Atualize o jogo':'Servidor desatualizado';this.avisa({t:'estado',on:false});return;}
       if(m.t==='oi'){this.on=true;this.velho='';this.tent=0;if(m.id!==this.eu.id||m.chave){this.eu={id:m.id,chave:m.chave||this.eu.chave};ls.set(CHAVE,JSON.stringify(this.eu));}this.avisa({t:'estado',on:true});}
