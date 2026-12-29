@@ -80,7 +80,7 @@ const CID=Object.fromEntries(LISTA.map(c=>[c.id,c]));
 // ---------- gente ----------
 const GENTE={
   nico:{n:'Nico',ano:1284,modelo:7,el:0,fixa:8,rosto:['rosto_mago',28],cor:8,pula:8},
-  lia:{n:'Lia',ano:1958,modelo:'lia',rosto:['rosto_lia',0]},
+  lia:{n:'Lia',ano:1958,modelo:'lia',rosto:['rostos',8]},
   bras:{n:'Brás',ano:1422,modelo:'ferreiro',rosto:['rosto_ferreiro',0],papel:'ferreiro'},
   rute:{n:'Rute',ano:1733,modelo:'cristaleira',rosto:['rosto_cristaleira',0],papel:'cristais'},
   zuri:{n:'Zuri',ano:1598,modelo:'boticaria',rosto:['rosto_boticaria',0],papel:'pocoes'},

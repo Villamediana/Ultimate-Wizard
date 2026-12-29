@@ -31,7 +31,7 @@ Object.assign(A,{
   des_online(){const U=this.U,{W,H}=this,s=this.s,y0=this.topo+4,q=MG.talentos(s)[0],o=this.nuvem||{};this.fundoO();this.volta_(y0);U.txt(s.nome,W/2,y0+2,T.claro,{meio:1});this.sinal_(y0);const cy=y0+76;this.chao_(W/2,cy);this.retrato(s,W/2,cy+2,2);
     U.txt('Nível '+s.nivel,6,y0+22,T.ouro);U.icone('alma',W-31,y0+19,s.pts?T.ouro:T.fraco);U.txt(''+s.pts,W-18,y0+20,s.pts?T.ouro:T.fraco);U.barra(6,y0+33,34,cl(s.ped/MG.precisa(s.nivel)),T.alma,{h:5});
     const po=''+Math.round(100*q.dano),vi=''+(100+q.vida);U.txt('Poder',6,cy-18,T.fraco);U.txt(po,6,cy-9,[255,132,84]);U.txt('Vida',W-6-U.larg('Vida'),cy-18,T.fraco);U.txt(vi,W-6-U.larg(vi),cy-9,[140,230,150]);
-    let y=cy+15;const g=le(CI),linha=(id,n,h,c)=>{U.botao(id,6,y,W-12,20,'');U.txt(n,13,y+6,T.claro);U.txt(h,W-13-U.larg(h),y+6,c);y+=23;};linha('sozinho','Sozinho',g&&g.ini?'Horda '+g.ini.horda:s.melhor?'Recorde '+s.melhor:'',g?T.ouro:T.fraco);linha('amigos','Com amigos','',T.ouro);if(DUELO)linha('duelo','Duelo',o.pontos!=null?o.pontos+' pts':'',T.ouro);y+=2;
+    let y=cy+15;const g=le(CI),linha=(id,n,h,c)=>{U.botao(id,6,y,W-12,20,'');U.txt(n,13,y+6,T.claro);U.txt(h,W-13-U.larg(h),y+6,c);y+=23;};linha('sozinho','Descer',g&&g.ini?'Horda '+g.ini.horda:s.melhor?'Recorde '+s.melhor:'',g?T.ouro:T.fraco);if(DUELO)linha('duelo','Duelo',o.pontos!=null?o.pontos+' pts':'',T.ouro);y+=2;
     const l=[['arvore','Magias'],['corpo','Corpo'],['quadro','Quadro'],['ranking','Ranking']];l.forEach(([id,n],i)=>{const x=6+(i&1)*55,Y=y+(i>>1)*25,ap=U.aperta===id?1:0,w=53;U.painel(x,Y+ap,w,22,{b:T.borda,f:ap?[70,44,40]:T.fundo2});if(i===0)this.Z().marca(s.casa,x+4,Y+5+ap,11,COR8[s.casa]);else if(i===2)this.lousa_(x+4,Y+5+ap,COR8[s.casa]);else U.icone(i===1?'corpo':'caveira',x+4,Y+5+ap,i===1?[230,200,176]:T.ouro);U.txt(n,x+18,Y+7+ap,T.claro);if(i<2&&s.pts>0)U.ret(x+w-6,Y+3,3,3,T.ouro);U.toca(id,x,Y,w,24);});void H;},
   // corpo sem limite: o que é agora, o que vira e quanto custa
   fichaOn(h,y){const U=this.U,{W,H}=this,s=this.s,r=s.hab[h.id]||0,c=MG.custoHab(r),pode=s.pts>=c;
@@ -73,7 +73,7 @@ Object.assign(A,{
   comecaI(ini){if(!ini.modo)guarda(CI,{ini});this.abrePartida('infinito',ini,0,null);},
   abrePartida(modo,ini,eu,rede){this.Jn=new window.Partida(this,modo,ini,eu,rede);this.saiu=0;this.vai('jogo');},
   // acabou a horda: sozinho segue na hora; em grupo manda a folha e espera a do servidor
-  proximaHorda(Q){const f=Q.S.proxima({[Q.ini.jog[Q.k].id]:MG.ficha(this.s)});if(!Q.rede){this.pagaSolo_(Q);guarda(CI,{ini:f});Q.abre(f);return;}this.rede.manda({t:'ficha',ficha:MG.ficha(this.s)});const g=JSON.parse(JSON.stringify(f));for(const j of g.jog)j.ficha=null;this.rede.manda({t:'folha',trecho:Q.trecho,soma:Q.S.soma(),folha:g});},
+  proximaHorda(Q){const f=Q.S.proxima({[Q.ini.jog[Q.k].id]:MG.ficha(this.s)});if(!Q.rede){this.pagaSolo_(Q);guarda(CI,{ini:f});if(this.encontraLia_(Q,f))return;Q.abre(f);return;}this.rede.manda({t:'ficha',ficha:MG.ficha(this.s)});const g=JSON.parse(JSON.stringify(f));for(const j of g.jog)j.ficha=null;this.rede.manda({t:'folha',trecho:Q.trecho,soma:Q.S.soma(),folha:g});},
   // horda vencida sozinho que passa do recorde no servidor: guarda a fita e manda quando der
   recorde_(Q){const h=Q.S.h,g=le(CR);if(h<=(this.nuvem?.horda||0)||g&&g.h>=h)return;guarda(CR,{h,m:{t:'solo',ini:Q.ini,fita:b64(Q.fitaS)}});this.mandaRecorde();},
   // com rede, toda horda vencida vai para o servidor conferir e pagar. sem rede, só o recorde fica guardado para depois

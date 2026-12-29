@@ -6,7 +6,7 @@ const N=window.Nucleo,MG=window.Mago,CI=window.Cidades,I=window.Infinitos,G=wind
 const le=k=>{try{return JSON.parse(localStorage[k]||'null');}catch{return null;}};
 Object.assign(A,{
   // ---------- entrar na cidade ----------
-  praCidade(ponto='nasce',cid){const s=this.s;if(cid)s.cid=cid;this.Jn=null;this.pausado=0;this.Jn=new window.Cidade(this,s.cid||'vila',{ponto});this.saiu=0;this.vai('jogo');},
+  praCidade(ponto='nasce',cid){const s=this.s;/* antes de encontrar a Lia, o Cooperativo é só a descida */if(!s.mundo){this.Jn=null;this.pausado=0;this.vai('online');return;}if(cid)s.cid=cid;this.Jn=null;this.pausado=0;this.Jn=new window.Cidade(this,s.cid||'vila',{ponto});this.saiu=0;this.vai('jogo');},
   daCidade(m,Q){if(m.t==='estado'&&!m.on&&Q?.cidade){Q.na=0;Q.outros.clear();}if(m.t==='bolsa'){this.s.bolsa=m.b;this.salva();if(Q?.cidade&&Q.eu)Q.eu.caj=MG.mochila(m.b).arma;if(m.r)this.chegaR_(m.r,Q);return true;}
     if(m.t==='barracas'){this.feira_=m.l;return true;}if(m.t==='clas'){this.clas_=m;return true;}if(m.t==='jornal'){this.jornal_=m.l;return true;}
     if(m.t==='convite'){this.convite={de:m.de,codigo:m.codigo,t:300};this.som?.toca('ponto');this.vibra(30);return true;}

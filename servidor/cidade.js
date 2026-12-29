@@ -28,6 +28,8 @@ const achaC=(j,u)=>j.bolsa.armas.find(a=>a.u===u),nega=(j,x)=>manda(j,{t:'bolsa'
 const gasta=(j,n)=>{if(j.bolsa.ouro<n)return false;j.bolsa.ouro-=n;return true;};
 function ganhaC(b,c){if(b.armas.length>=B.LIMITE.armas){b.ouro+=B.vende(c);return null;}const a={u:b.u++,b:c.b,m:c.m|0,c:(c.c||[]).slice()};b.armas.push(a);if(!b.usa)b.usa=a.u;return a;}
 const LOJA={
+ // o presente da Lia: uma vez por pessoa
+ boasVindas(j){const b=j.bolsa;if(b.bv)return;b.bv=1;b.ouro+=160;b.poc=Math.min(B.LIMITE.poc,(b.poc|0)+2);const a=ganhaC(b,{b:'galho'});salva(j,{ouro:160,caj:a?'galho':undefined,por:'lia'});mudou(j);},
  compra(j,m){const b=j.bolsa,cid=j.praca?.cid;if(!cid)return nega(j,'Só na cidade');if(m.o==='caj'){const c=B.VENDE[cid].includes(m.b)&&B.CAJ[m.b];if(!c||!c.o)return;if(b.armas.length>=B.LIMITE.armas)return nega(j,'Bolsa cheia');if(!gasta(j,c.o))return nega(j,'Falta ouro');const a=ganhaC(b,{b:c.id});salva(j,{comprou:a.u});return mudou(j);}
    if(m.o==='cri'){const c=B.VENDEC[cid].includes(m.b)&&B.CRI[m.b];if(!c||!c.o)return;if(!gasta(j,c.o))return nega(j,'Falta ouro');b.cri[c.id]=(b.cri[c.id]|0)+1;return salva(j,{cri:c.id});}
    if(['poc','chama','ambar'].includes(m.o)){if((b[m.o]|0)>=B.LIMITE[m.o])return nega(j,'Não cabe mais');if(!gasta(j,B.PRECO[m.o]))return nega(j,'Falta ouro');b[m.o]=(b[m.o]|0)+1;return salva(j,{mais:m.o});}},
