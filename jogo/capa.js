@@ -15,7 +15,7 @@ Object.assign(A,{
   passa_titulo(){const ab=this.abre_;if(ab&&++ab.t>CHEGA+42){this.abre_=null;this.pega_=6;}if(ab&&ab.t<CHEGA+13){if(ab.t===CHEGA){ab.fogo=1;this.trilha();/* a música entra junto com o fogo */}if(ab.t===CHEGA)for(let i=0;i<34;i++){const a=R()*6.283,s=20+R()*46,o=i%3;this.P.solta({x:60,y:this.base_()-8,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6-26,g:70,v:.4+R()*.5,r:o?1:.76,gg:o?.62:.52,b:o?.24:1,f:3,risco:.03});}return;}const TT=window.Arte.a.t,f=this.fT,y=this.yLogo(),q=(m,x,y,n)=>{for(let i=0;i<n;i++){const a=(R()*m.w)|0,b=(R()*m.h)|0;if(m.m[b*m.w+a])f.sopra((x+a)/2,(y+b)/2,1.5,(R()-.5)*.5,-.6-R()*.6,N.FOGO,.18,.35);}};const n=this.abre_?2:this.pega_>0?1.3:1;if(this.pega_>0)this.pega_--;q(TT.ultimate_p,24,y,20*n);q(TT.wizard_p,31,y+20,16*n);f.passo();},
   // o título desce o quanto der, para a vila aparecer inteira em cima dele
   yLogo(){const H=this.H;return Math.max(this.topo+20,H*.20|0,Math.min(H*.31|0,this.base_()-(H>230?114:86)));},
-  base_(){const co=this.temCoop(),tot=(co?47:this.s.hist?44:23)+(this.temNovidade?.()?40:20);this.b0_=this.H-tot-Math.max(5,this.H*.03|0);return this.b0_-(this.H>230?11:7);},
+  base_(){const co=this.temCoop(),tot=(co?47:this.s.hist?44:43)+(this.temNovidade?.()?40:20);this.b0_=this.H-tot-Math.max(5,this.H*.03|0);return this.b0_-(this.H>230?11:7);},
   // ---------- a entrada: a pedra que encheu cai no morro e vira a fogueira, e a luz do fogo mostra o resto ----------
   preparaCapa(){this.som?.prepara();this.pintaCapa_(this.base_());Object.assign(this.capa_,{px:this.P.px.slice(),base:this.base_(),H:this.H,yl:this.yLogo()});},
   entraCapa(){const E=window.Abre.E;this.abre_={t:0,t0:E.t,cy:E.cy,estr:E.estr};this.P.part=E.P.part;this.tt=0;},
@@ -45,7 +45,7 @@ Object.assign(A,{
   des_titulo(){const P=this.P,U=this.U,{W,H}=this,s=this.s,nv=this.temNovidade?.(),co=this.temCoop(),base=this.base_(),y=this.yLogo();let b=this.b0_;this.capa(base);P.tinta(this.fT,0,BRASA);P.titulo('ultimate_p',24,y);P.titulo('wizard_p',31,y+20);
     U.novo();{const v=this.versao_(),w=U.larg(v);U.txt(v,5,5+this.topo,U.aperta==='versao'?T_.claro:[226,214,232]);if(this.notasNovas())U.ret(7+w,7+this.topo,3,3,T_.ouro);U.toca('versao',0,this.topo,w+16,18);}
     if(co){/* quem terminou a história escolhe entre os dois mundos */U.botao('historia',16,b,88,20,'História',{pri:1});b+=24;U.botao('online',16,b,88,20,'Cooperativo',{b:[124,170,230],c:[206,228,255],f:[30,40,66]});b+=24;}else{if(s.hist){U.botao('continua',16,b,88,20,'Continuar',{pri:1});b+=24;}U.botao('nova',16,b,88,s.hist?16:20,this.certeza?'Apagar e recomeçar?':s.hist?'Nova história':'Começar',{pri:!s.hist,c:this.certeza?T_.mal:undefined});b+=s.hist?20:24;}
-    U.botao('partidas',16,b,43,16,'Partidas');U.botao('ajustes',61,b,43,16,'Ajustes');b+=20;if(nv)U.botao('novidade',16,b,88,16,'Atualizar',{b:T_.alma,c:T_.alma,f:[46,28,66]});if(this.abre_)this.luzCapa_(base);},
+    if(!s.hist&&!co){U.botao('cofre',16,b,88,16,'Tenho um código');b+=20;}U.botao('partidas',16,b,43,16,'Partidas');U.botao('ajustes',61,b,43,16,'Ajustes');b+=20;if(nv)U.botao('novidade',16,b,88,16,'Atualizar',{b:T_.alma,c:T_.alma,f:[46,28,66]});if(this.abre_)this.luzCapa_(base);},
 });
 const T_=window.Tema.T;window.Capa={roda};
 })();

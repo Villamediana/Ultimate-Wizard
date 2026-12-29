@@ -52,6 +52,8 @@ public class Jogo extends Activity {
         }
         /** Na aventura, a beirada de baixo é dos controles: puxar o dedo dali não é o gesto de voltar. No resto da tela, e nos menus, é. */
         @JavascriptInterface public void controles(boolean sim) { runOnUiThread(() -> reserva(sim)); }
+        /** O código de recuperação vai para a área de transferência. */
+        @JavascriptInterface public void copia(String t) { runOnUiThread(() -> ((android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("Ultimate Wizard", t))); }
         /** Altura do recorte da câmera, em pixels da tela. */
         @JavascriptInterface public int recorte() { return recorte; }
         /** Em que pé está a versão nova (JSON). A página desenha; o módulo de atualização faz o resto. */
