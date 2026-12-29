@@ -59,7 +59,7 @@ int main(int ac,char**av){PIXT=true;
     for(int i=0;i<3;i++){Pose p;f k=i/2.f;p.shR=1.2f+.45f*k;p.elR=.3f-.25f*k;p.lean=.3f+.25f*k;p.hipL=-.6f;p.hipR=.75f;p.kneeR=.6f;p.shL=-.4f;p.elL=.6f;p.sway=-1.1f;P(p,b,dir(4)-.25f);}salva("irmao",v);
     // rosto do Arquimago olhando para cima, direto para nós
     v.clear();{QUAD=true;QR=rotY(-dir(0));Look g=a;g.staff=-1;g.gem=-1;g.headS=1.25f;g.olho=.62f;Pose p;p.headP=-.42f;p.outL=p.outR=.35f;Scene S;human(S,{0,0,0},dir(0),p,g);S.seal();Cam C{{0,1.70f,.12f},.80f,68,104,92};Opt O;O.pix=true;O.edge=.05f;OLHOS.clear();O.sil=.5f;O.edgeK=.6f;O.aoR=.05f;O.maxd=14;v.push_back(render(S,C,O));}salva("rosto",v);}
-  if(on("duelo")||on("capa")||on("roupas")||on("jato")||q=="criancas"||q=="rostosp"||q=="solto"||q=="solto_n"||q=="bento"||q=="soltos"){const bool SJ=q=="jato";
+  if(on("duelo")||on("capa")||on("roupas")||on("jato")||q=="criancas"||q=="rostosp"||q=="solto"||q=="solto_n"||q=="bento"||q=="soltos"||q=="cidade"){const bool SJ=q=="jato";
     Look m;m.brilho=brl;m.H=1.60f;m.headS=2.02f;m.skin=skin;m.top=m.sleeve=robe;m.trim=robeT;m.legs=robeD;m.shoe=shoe;m.bottom=2;m.belt=leather;m.fat=1.56f;m.cloak=robeD;m.mant=robe;m.tab=robeT;m.pouch=leather;
     Look a=m;a.hair=hbrown;a.hairT=1;Look b=m;b.hatT=1;b.hatM=robe;b.beard=hgrey;b.hair=hgrey;b.hairT=4;Look c=m;c.hatT=5;c.hatM=robe;c.hairT=0;c.eye=eyeG;c.skin=shade;c.mant=-1;c.brilho=-1;Look d=m;d.hatT=8;d.hatM=robe;d.hairT=0;d.beard=hgrey;d.eye=eyeG;d.skin=pale;d.mant=-1;d.brilho=-1;
     // caindo de costas, de manto cinza: corpo dobrado, braços e pernas ficando para cima. aqui ele está em pé e de lado; quem deita é a cena. no dobro do tamanho porque na queda ele aparece de perto
@@ -68,6 +68,18 @@ int main(int ac,char**av){PIXT=true;
     if(q=="solto"||q=="all"){Look b=a;b.mant=-1;cai("solto",b);if(q=="solto")return 0;}
     // o Nico na primeira queda, com a roupa que ele tinha no beco. deitada ela pega luz demais: usa o tom que tem de pé
     if(q=="solto_n"||q=="all"){Look n=boy;n.top=mt(0x6e4426,0x4a2e1a);n.sleeve=mt(0xc0b090,0x948464);n.legs=mt(0x544a46,0x3a3432);cai("solto_n",n);if(q=="solto_n")return 0;}
+    // moradores da cidade do Cooperativo, nas mesmas poses do Bento. rosto_x é o retrato
+    if(q=="cidade"||q=="all"){auto mora=[&](const std::string&n,const Look&L){std::vector<Img> v;for(int k=0;k<5;k++){auto P=[&](Pose p){v.push_back(boneco(olha(p),L,dir(k),25,60,62,.72f));};for(int i=0;i<4;i++){Pose p;f s=sinf(i*1.5708f);p.outL=p.outR=.24f;p.elL=p.elR=.42f+.05f*s;p.hipL=.05f;p.hipR=-.05f;p.lift=-.010f*(1+cosf(i*1.5708f));P(p);}for(int i=0;i<8;i++){Pose p=walk(i/8.f,.44f);p.outL=p.outR=.20f;p.lean=.10f;P(p);}
+        {Pose p;p.lean=.12f;p.shR=1.30f;p.elR=.20f;p.outR=.08f;p.outL=.25f;p.elL=.5f;P(p);}{Pose p;p.lean=.10f;p.shR=2.25f;p.elR=.75f;p.outR=.15f;p.outL=.25f;p.elL=.5f;P(p);}}salva(n,v);
+      {std::vector<Img> w;Pose p;p.outL=p.outR=.25f;p.elL=p.elR=.4f;w.push_back(boneco(olha(p,.30f),L,dir(0),52,104,120,1.0f));salva("rosto_"+n,w);}};
+      Look g;g.brilho=brl;g.H=1.66f;g.headS=1.74f;g.fat=1.36f;g.skin=skin;g.legs=trou;g.shoe=shoe;g.belt=leather;
+      {Look b=g;b.H=1.78f;b.fat=1.86f;b.headS=1.62f;b.skin=b.sleeve=skin2;b.hair=b.beard=hblack;b.hairT=1;b.top=mt(0x6c4a3c,0x443028);b.apron=mt(0x54382c,0x342018,PLAIN);b.bracel=leather;b.bota=leather;mora("ferreiro",b);}
+      {Look b=g;b.H=1.60f;b.fat=1.22f;b.hair=hred;b.hairT=3;b.top=b.sleeve=plum;b.legs=plum;b.bottom=2;b.trim=brass;b.echarpe=mt(0xb48cdc,0x7c58a8);b.pouch=brass;mora("cristaleira",b);}
+      {Look b=g;b.fat=1.30f;b.skin=skin3;b.hair=hblack;b.hairT=2;b.top=green;b.sleeve=linen;b.legs=green;b.bottom=2;b.apron=linen;b.pouch=leather;mora("boticaria",b);}
+      {Look b=g;b.H=1.72f;b.fat=1.46f;b.hair=hblond;b.hairT=3;b.top=wine;b.sleeve=steel;b.mant=steel;b.trim=brass;b.sword=blade;b.bota=leather;b.legs=mt(0x54343c,0x342028);mora("capita",b);}
+      {Look b=g;b.fat=1.42f;b.skin=skin2;b.hair=b.beard=hgrey;b.hairT=4;b.hatT=2;b.hatM=straw;b.top=blue;b.sleeve=linen;b.bota=brown;mora("pescador",b);}
+      {Look b=g;b.H=1.62f;b.fat=1.30f;b.hair=hgrey;b.hairT=2;b.top=b.sleeve=mt(0x54648c,0x343f60);b.legs=b.top;b.bottom=2;b.trim=white;b.echarpe=white;b.pouch=leather;mora("bibliotecaria",b);}
+      if(q=="cidade")return 0;}
     // seu Bento, o relojoeiro: gente comum, sem capuz nem manto: careca de tufos brancos, bigode e avental de couro. 5 direções de 14: 0-3 parado, 4-11 andando, 12 estende a mão, 13 ajoelhado. rosto_b é o retrato
     if(q=="bento"||q=="all"){Look bt;bt.H=1.66f;bt.headS=1.74f;bt.fat=1.36f;bt.skin=skin;bt.hair=bt.bigode=mt(0xf0e8dc,0xb4aca0,HAIR);bt.hairT=9;bt.top=mt(0x4c6c74,0x344c54);bt.sleeve=linen;bt.legs=trou;bt.shoe=shoe;bt.belt=leather;bt.apron=mt(0xa8703c,0x744824,PLAIN);bt.pouch=leather;bt.brilho=brl;
     {std::vector<Img> v;for(int k=0;k<5;k++){auto P=[&](Pose p){v.push_back(boneco(olha(p),bt,dir(k),25,60,58,.70f));};for(int i=0;i<4;i++){Pose p;f s=sinf(i*1.5708f);p.outL=p.outR=.24f;p.elL=p.elR=.42f+.05f*s;p.hipL=.05f;p.hipR=-.05f;p.lift=-.010f*(1+cosf(i*1.5708f));P(p);}for(int i=0;i<8;i++){Pose p=walk(i/8.f,.44f);p.outL=p.outR=.20f;p.lean=.10f;P(p);}

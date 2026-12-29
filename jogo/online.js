@@ -12,11 +12,11 @@ let campo=null;const tiraCampo=()=>{if(campo){campo.remove();campo=null;}};
 function poeCampo(app,x,y,w,h,val,max,op={}){tiraCampo();const cv=app.cv,r=cv.getBoundingClientRect(),e=r.width/app.W,i=campo=document.createElement('input');i.type='text';i.maxLength=max;i.value=val||'';i.autocomplete='off';i.spellcheck=false;i.setAttribute('autocapitalize',op.maius?'characters':'words');i.enterKeyHint='done';i.placeholder=op.dica||'';i.setAttribute('aria-label',op.nome||'Nome');
   i.style.cssText=`position:fixed;left:${r.left+x*e}px;top:${r.top+y*e}px;width:${w*e}px;height:${h*e}px;font:600 ${Math.max(16,h*e*.52)}px system-ui,sans-serif;letter-spacing:${op.maius?'.28em':'0'};text-align:center;color:#fff4dc;background:#1c1424;border:${Math.max(2,e*.7)}px solid #6e5078;border-radius:${e*1.5}px;outline:0;padding:0 4px;z-index:5;touch-action:auto;user-select:text;-webkit-user-select:text;box-sizing:border-box;text-transform:${op.maius?'uppercase':'none'}`;
   i.oninput=()=>{const v=op.maius?i.value.replace(/[^a-zA-Z]/g,'').toUpperCase():i.value.replace(/[^\p{L}\p{N} _.\-]/gu,'');if(v!==i.value)i.value=v;app.texto_=v;op.muda?.(v);};i.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter')i.blur();};i.onpointerdown=ev=>ev.stopPropagation();app.texto_=i.value;document.body.appendChild(i);return i;}
-const vai0=A.vai;
+const vai0=A.vai,TELAS=['online','infinito','grupo','duelo','ranking','fim','quadro','arvore','corpo','jogo','perfil','pausa','masmorra','estrada','jornal','loja','bolsa','barracas','cla'];
 Object.assign(A,{
   vai(tela,d){if(campo&&tela!=='grupo')tiraCampo();return vai0.call(this,tela,d);},
   // ---------- quem está em uso: a história guarda o Nico num lugar, o online guarda o mago em outro ----------
-  entraOnline(){if(!this.s.on){this.sH=this.s;const g=le(CH);this.mago=g&&g.on?{...MG.novo(),...g}:null;if(this.mago){if(!N.TRES&&this.mago.qua)this.mago.qua=this.mago.qua.map(r=>r&&r.length>2?r.slice(0,2):r);this.mago.cfg=this.sH.cfg;this.s=this.mago;if(MG.acerta(this.s))this.salva();}this.JnH=this.Jn;this.Jn=null;}this.rede=this.rede||new window.Rede(m=>this.daRede(m));if(this.s.on)this.rede.liga(()=>MG.ficha(this.s));this.vai(this.s.on?'online':'chegada');},
+  entraOnline(){if(!this.s.on){this.sH=this.s;const g=le(CH);this.mago=g&&g.on?{...MG.novo(),...g}:null;if(this.mago){if(!N.TRES&&this.mago.qua)this.mago.qua=this.mago.qua.map(r=>r&&r.length>2?r.slice(0,2):r);this.mago.cfg=this.sH.cfg;this.s=this.mago;if(MG.acerta(this.s))this.salva();}this.JnH=this.Jn;this.Jn=null;}this.rede=this.rede||new window.Rede(m=>this.daRede(m));if(this.s.on)this.rede.liga(()=>MG.ficha(this.s));if(this.s.on)this.praCidade('nasce');else this.vai('chegada');},
   saiOnline(){this.rede?.desliga();this.grupo=null;if(this.sH){this.sH.cfg=this.s.cfg;this.s=this.sH;this.sH=null;}this.Jn=this.JnH||null;this.JnH=null;this.saiu=1;this.salva();this.vai('titulo');},
   noOnline(){return!!this.s.on;},
   poeCampo_(x,y,w,h,val,max,dica,muda){poeCampo(this,x,y,w,h,val,max,{dica,muda});},
@@ -79,35 +79,35 @@ Object.assign(A,{
   proximaRodada(Q){const f=Q.S.proxima();if(!Q.rede){Q.fitas.push(Q.fita_);Q.fita_=[];Q.abre(f);return;}this.rede.manda({t:'rodada',trecho:Q.trecho,soma:Q.S.soma(),ini:{placar:f.placar}});},
   fimDuelo(Q){Q.acabou=1;this.fim_={modo:'duelo',r:null};if(!Q.rede){Q.fitas.push(Q.fita_);this.devo={t:'roboFim',fitas:Q.fitas.map(b64)};if(this.rede.manda(this.devo))this.devo=null;}else this.rede.manda({t:'rodada',trecho:Q.trecho,soma:Q.S.soma(),fim:1,venc:Q.S.vencedor,ini:{placar:Q.S.placar}});setTimeout(()=>{if(this.Jn===Q){this.Jn=null;this.vai('fim');}},700);},
   // ---------- o que chega do servidor ----------
-  daRede(m){const Q=this.Jn&&this.Jn.online?this.Jn:null;
+  daRede(m){const Q=this.Jn&&this.Jn.online?this.Jn:null;if(this.daCidade(m,Q))return;
     if(m.t==='estado'){if(!m.on){if(this.tela==='grupo')this.grupo=null;this.busca=0;}else if(this.devo&&this.rede.manda(this.devo))this.devo=null;return;}
-    if(m.t==='oi'){this.nuvem={pontos:m.pontos,pos:m.pos,horda:m.horda|0};this.mandaRecorde();if(m.horda>(this.s.melhor||0))this.s.melhor=m.horda;if(Q&&Q.rede&&!m.naSala){this.Jn=null;this.vai('online');}return;}
+    if(m.t==='oi'){this.nuvem={pontos:m.pontos,pos:m.pos,horda:m.horda|0};this.mandaRecorde();if(m.horda>(this.s.melhor||0))this.s.melhor=m.horda;if(Q&&Q.rede&&!Q.cidade&&!m.naSala){this.praCidade('volta');}return;}
     if(m.t==='erro'){this.aviso_=m.m;setTimeout(()=>{if(this.aviso_===m.m)this.aviso_='';},2600);return;}
-    if(m.t==='sala'){this.grupo=m;this.aviso_='';if(['infinito','grupo'].includes(this.tela)){tiraCampo();if(this.tela!=='grupo')this.vai('grupo');}return;}
+    if(m.t==='sala'){this.grupo=m;this.aviso_='';if(['infinito','grupo','masmorra','jogo'].includes(this.tela)&&(!Q||Q.cidade)){tiraCampo();if(this.tela!=='grupo')this.vai('grupo');}return;}
     if(m.t==='partida'){tiraCampo();this.busca=0;this.pausado=0;if(Q&&Q.rede&&Q.modo===m.modo&&Q.ini.semente===m.ini.semente&&!m.volta){Q.trecho=m.trecho;Q.abre(m.ini);}else{this.abrePartida(m.modo,m.ini,m.eu,this.rede);this.Jn.trecho=m.trecho;if(m.volta)this.Jn.versus=0;}this.rede.manda({t:'pronto',trecho:m.trecho});return;}
     if(m.t==='robo'){this.busca=0;this.abrePartida('duelo',m.ini,0,null);const K=this.Jn;K.fitas=[];K.fita_=[];return;}
     if(m.t==='pausa'){this.pausado=m.on;if(Q)Q.faixa=m.on?{t:1e9,n:'Pausa',c:[230,214,240]}:null;return;}
     if((m.t==='caiu'||m.t==='voltou'||m.t==='saiu')&&Q){Q.faixa={t:50,n:m.nome+(m.t==='voltou'?' voltou':m.t==='caiu'?' caiu':' saiu'),c:T.claro};return;}
     if(m.t==='solo'){const g=le(CR);this.nuvem={...this.nuvem,horda:m.horda|0};if(g&&g.h<=Math.max(m.h|0,m.horda|0))guarda(CR,null);return;}
-    if(m.t==='fechou'){this.grupo=null;this.pausado=0;if(Q&&Q.rede){this.Jn=null;this.vai('online');}else if(this.tela==='grupo')this.vai('infinito');return;}
+    if(m.t==='fechou'){this.grupo=null;this.pausado=0;if(Q&&Q.rede&&!Q.cidade)this.praCidade('volta');else if(this.tela==='grupo')this.vai('masmorra');return;}
     if(m.t==='dueloFim'){this.nuvem={...this.nuvem,pontos:m.pontos,pos:m.pos};this.som?.toca(m.ganhou?'nivel':'apaga');if(Q&&Q.modo==='duelo'){Q.acabou=1;this.Jn=null;this.fim_={modo:'duelo',r:m};this.vai('fim');}else if(this.fim_&&this.fim_.modo==='duelo')this.fim_.r=m;return;}
     if(m.t==='ranking'){this.rk=m;this.nuvem={...this.nuvem,pontos:m.pontos,pos:m.pos};return;}
     if(m.t==='fimSala')return;},
   // ---------- toques ----------
   clicaOnline(a,b){const s=this.s,r=this.rede;
-    if(this.tela==='chegada'){this.clicaChegada(a,b);return true;}if(a==='online'){this.entraOnline();return true;}if(!['online','infinito','grupo','duelo','ranking','fim','quadro','arvore','corpo','jogo','perfil','pausa'].includes(this.tela))return false;
+    if(this.tela==='chegada'){this.clicaChegada(a,b);return true;}if(a==='online'){this.entraOnline();return true;}if(!TELAS.includes(this.tela))return false;
     if(a==='quadro'&&(s.on||this.tela==='perfil')){this.vai('quadro',{de:this.tela});return true;}if(a==='original'){this.original_();return true;}
     if(!s.on)return false;if(a==='bencao'){const Q=this.Jn;if(Q&&Q.oferta&&Q.escolhi==null){Q.escolhi=+b;this.som?.toca('ponto');this.vibra(20);}return true;}
-    if(a==='aoGrupo'){this.vai(this.grupo?'grupo':'infinito');return true;}if(a==='casa'){if(this.grupo){r.manda({t:'salaSai'});this.grupo=null;}this.vai('online');return true;}if(a==='sozinho'){this.certeza=0;this.modoI=0;if(le(CI)?.ini)this.vai('infinito');else this.comecaI(I.comeca(um(),[{id:'eu',ficha:MG.ficha(s)}],1));return true;}if(a==='amigos'){this.modoI=1;this.vai('infinito');return true;}if(a==='duelo'){this.vai('duelo');return true;}if(a==='ranking'){this.vai('ranking');return true;}if(a==='abaR'){this.abaR=+b;this.rolaA=0;return true;}
+    if(a==='aoGrupo'){this.vai(this.grupo?'grupo':'infinito');return true;}if(a==='casa'){if(this.grupo){r.manda({t:'salaSai'});this.grupo=null;}this.praCidade('volta');return true;}if(a==='sozinho'){this.certeza=0;this.modoI=0;if(le(CI)?.ini)this.vai('infinito');else this.comecaI(I.comeca(um(),[{id:'eu',ficha:MG.ficha(s)}],1));return true;}if(a==='amigos'){this.modoI=1;this.vai('infinito');return true;}if(a==='duelo'){this.vai('duelo');return true;}if(this.clicaCidade(a,b))return true;if(a==='ranking'){this.vai('ranking');return true;}if(a==='abaR'){this.abaR=+b;this.rolaA=0;return true;}
     if(a==='segueI'){const g=le(CI);if(g&&g.ini){g.ini.jog[0].ficha=MG.ficha(s);this.comecaI(g.ini);}return true;}if(a==='novaI'){const h=+b;if(this.tela==='infinito'&&!this.modoI&&le(CI)&&this.certeza!==h){this.certeza=h;return true;}this.certeza=0;this.comecaI(I.comeca(um(),[{id:'eu',ficha:MG.ficha(s)}],h));return true;}
     if(a==='salaCria'){r.manda({t:'ficha',ficha:MG.ficha(s)});r.manda({t:'salaCria'});return true;}if(a==='salaTem'){this.grupo=null;r.manda({t:'ficha',ficha:MG.ficha(s)});this.vai('grupo');return true;}if(a==='comecaG'){r.manda({t:'comeca',horda:+b});return true;}
     if(a==='buscar'){if(r.manda({t:'duelo',on:1}))this.busca=1;return true;}if(a==='paraBusca'){r.manda({t:'duelo',on:0});this.busca=0;return true;}
     if(a==='aprende'){/* o segundo elemento não muda mais: pede dois toques */if(!s.els.includes(b&3)&&this.certezaE!==+b){this.certezaE=+b;return true;}this.certezaE=null;if(MG.aprende(s,+b)){this.novoNaPedra_(+b);this.salva();this.som?.toca('nivel');this.vibra(40);this.brilho={k:+b,n:1,t:26,f:1};this.sel=this.prox_(+b);}return true;}
     if(a==='pausa'&&this.tela==='jogo'){const Q=this.Jn;if(Q.rede&&Q.modo==='infinito'&&!this.pausado)r.manda({t:'pausa',on:1});this.vai('pausa',{de:'jogo'});return true;}
     if(a==='titulo'){this.larga();return true;}
-    if(a==='volta'){const t=this.tela,d=this.d.de;if(t==='online')this.saiOnline();else if(t==='grupo'){if(this.grupo)r.manda({t:'salaSai'});this.grupo=null;this.vai('infinito');}else if(t==='duelo'){if(this.busca)r.manda({t:'duelo',on:0});this.vai('online');}else if(t==='infinito'||t==='ranking'||t==='fim')this.vai('online');else if(t==='pausa'){if(this.pausado)r.manda({t:'pausa',on:0});this.vai('jogo');}else if(d==='perfil')this.vai('perfil',{de:'jogo'});else if(d==='jogo')this.vai('jogo');else this.vai('online');return true;}
+    if(a==='volta'){const t=this.tela,d=this.d.de,rua=()=>this.Jn?.cidade?this.vai('jogo'):this.praCidade('volta');if(t==='grupo'){if(this.grupo)r.manda({t:'salaSai'});this.grupo=null;this.vai('masmorra',{de:'jogo'});}else if(t==='duelo'){if(this.busca)r.manda({t:'duelo',on:0});rua();}else if(t==='pausa'){if(this.pausado)r.manda({t:'pausa',on:0});this.vai('jogo');}else if(d==='perfil')this.vai('perfil',{de:'jogo'});else if(d==='bolsa')this.vai('bolsa',{de:'jogo'});else if(d==='jogo')this.vai('jogo');else rua();return true;}
     if(a==='arvore'||a==='corpo'){this.vai(a,{de:this.tela});return true;}return false;},
   // sair de uma partida no meio: sozinho fica guardada na horda em que está; em grupo não tem volta; no duelo é derrota
-  larga(){const Q=this.Jn;this.Jn=null;if(Q&&Q.online&&!Q.acabou){if(Q.rede)this.rede.manda({t:'salaSai'});else if(Q.modo==='duelo')this.rede.manda({t:'desiste'});}this.grupo=null;this.pausado=0;this.vai('online');},
+  larga(){const Q=this.Jn;this.Jn=null;if(Q&&Q.online&&!Q.cidade&&!Q.acabou){if(Q.rede)this.rede.manda({t:'salaSai'});else if(Q.modo==='duelo')this.rede.manda({t:'desiste'});}this.grupo=null;this.pausado=0;if(Q?.cidade)return this.saiOnline();this.praCidade('volta');},
 });
 })();
