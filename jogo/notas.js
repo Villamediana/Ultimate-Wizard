@@ -1,5 +1,6 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.16.0',d:'29/12/2026',n:['Cooperativo novo: depois da horda 15, a Lia leva você para uma cidade com todo mundo','Quatro cidades para descansar, conversar, comprar e chamar gente para a horda','Caiu, volta à horda 1. O nível e as suas coisas ficam','Dois rankings: horda e nível','Oito magias novas e misturas de três símbolos','Cada passo de uma magia custa mais que o anterior. Segundo elemento no nível 80','Corpo com cinco ramos em cada parte, sem limite','Cajados, cristais, ferreiro e 26 roupas','História terminada fica guardada em dourado, com o tempo certo','Código de recuperação em Ajustes','Chefe não fica mais parado debaixo de jato','Para jogar em grupo, todos precisam desta versão']},
  {v:'0.15.19',d:'29/12/2026',n:['No Cooperativo cada um tem um elemento só: o que escolheu na praia','Quem já tinha mais recebe todos os pontos de volta']},
  {v:'0.15.18',d:'29/12/2026',n:['Ajustes por dentro do jogo']},
  {v:'0.15.17',d:'29/12/2026',n:['Cena nova no túmulo da biblioteca, logo depois da luta']},
