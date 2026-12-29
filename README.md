@@ -65,6 +65,8 @@ Abre para quem termina a história. É outra criança, em outro lugar e outro an
 - A cada dez hordas vem um chefe. Quem vence escolhe um poder, que vale até o fim da partida.
 - Em grupo, uma horda ou outra esconde um impostor com a cara de um dos seus amigos. Repare nas sombras.
 - O personagem é seu e sobe de nível. A dificuldade acompanha a média do grupo.
+- Os inimigos largam objetos. Na cidade eles viram cajado mais forte, roupa com feitiço, ou dinheiro no balcão da Firmina.
+- São 48 cajados até o nível 160, com até quatro cristais cada um. Todo reforço tem o seu risco.
 - As magias dos amigos se encontram: dois jatos no mesmo rumo vão mais longe, fogo com água vira vapor, e a cura chega em quem está perto.
 
 Para jogar com amigos precisa de internet.

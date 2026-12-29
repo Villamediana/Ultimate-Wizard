@@ -41,7 +41,7 @@ Tudo por variável de ambiente, e nada é obrigatório.
 
 ## O que ele guarda
 
-- **Cidades** (`cidade.js`): quem está em cada praça (até 28 por praça; passou disso, abre outra igual), a conversa, a bolsa de cada um, o ferreiro, as roupas, a feira, os clãs, a obra de todo mundo e o que acontece por lá. Dinheiro, cajado e roupa só existem aqui: o celular pede, o servidor sorteia e guarda.
+- **Cidades** (`cidade.js`): quem está em cada praça (até 28 por praça; passou disso, abre outra igual), a conversa, a bolsa de cada um, o ferreiro, a costura, as roupas, os objetos, a feira, os clãs (com a conversa e a meta da semana), a obra de todo mundo e o que acontece por lá. Dinheiro, cajado, roupa e objeto só existem aqui: o celular pede, o servidor sorteia e guarda. O que cai dos inimigos sai da folha da horda (`objetos.js`), então o celular mostra caindo o mesmo que o servidor vai pagar.
 - **Horda viva**: a horda em que cada pessoa está sem ter caído. Caiu, volta a 1. É o que manda no ranking de Horda; o recorde fica do lado.
 - **Cofre** (`cofre.js`): uma cópia de tudo que o celular tem salvo, da história e do Cooperativo. Com o código de recuperação a pessoa traz tudo de volta em outro celular.
 

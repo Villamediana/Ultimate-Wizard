@@ -4,6 +4,12 @@
 const B=window.Bolsa,R=Math.random;
 // k contorno · 1 claro · 2 meio · 3 escuro (tecido) · a barra · b barra clara · g brilha. o número é quantas linhas descem abaixo do alto da cabeça
 const H={
+ // os de nível alto: passam da cabeça para os lados e para cima. meia linha (onze letras) é espelhada
+ dragao:[4,['a..........','ba.........','kba.......k','.kba......a','.kbak....kb','..kbakk.kab','...kabbkkab','....kkk1222','.....k12223','......kkkkk']],
+ elmao:[7,['b..........','bk.........','kbk.......a','.kbk.....ka','.kbbk...kaa','..kbbkkk11a','....kk1112a','.....k112aa','.....kaaaaa','.....k1k...','.....k1k...','......k....']],
+ coroao:[3,['..........g','....g....kg','...kak...ka','g..kak..kab','ak.kaakkaab','kakkaabaabg','.kaabaabgbb','.kabgabaabb','..kaaaaaaaa','...kkkkkkkk']],
+ aurora:[2,['..........g','.....g...gg','..g..gg..gb','..gg.gb.gbb','...ggbbggbb','.g..gbaabba','..ggbaaaaaa','....k122222','.....kkkkkk']],
+ halao:[-2,['.....g.....','......g...g','..gggggggg.','.g.........','g....gggggg','.g..g......','..gggggggg.']],
  bandana:[5,['....kkkkkkk....','...k1112223k...','...k1a12a23k...','...k2112a33kk..','....kkkkkkk3k..']],
  capuz:[8,['.....kkkkk.....','....k11122k....','...k1122223k...','...k12kkk23k...','..k12k...k23k..','..k12k...k23k..','..k12k...k23k..','...k2k...k3k...'],['.....kkkkk.....','....k11122k....','...k1122223k...','...k1122233k...','..k112222333k..','..k112222333k..','..k122223333k..','...k2222333k...']],
  aba:[5,['.....kkkkk.....','....k11222k....','....k12223k....','....kaaaaak....','.kkk1222223kkk.','k1122222222233k','.kkkkkkkkkkkkk.']],
@@ -21,9 +27,17 @@ const H={
  festa:[5,['......kkk......','.....kbbbk.....','.....k1a1k.....','....k1a121k....','....ka1211ak...','...k1121a12k...','...kkkkkkkkk...']],
  raios:[3,['...g...g...g...','..gg..gg..gg...','...g...g...g...','...k1222223k...','...kaabaabak...']],
  lampiao:[5,['.....kkkkk.....','....k11222k....','...k11kgk23k...','...k12kgk23k...','..kaaaaaaaaak..']],
+ brasas:[4,['...g...g...g...','...g.g.g.g.g...','...kakakakak...','...kbabababk...','...k1222223k...']],
+ sol:[2,['.......g.......','...g...g...g...','....g..b..g....','...kbbbbbbbk...','.ggkbaaaaabkgg.','...kkkkkkkkk...']],
+ asas:[5,['.b...........b.','.bb.........bb.','.bbb.......bbb.','..bbak...kabb..','...kk11222kk...','...k1222223k...']],
+ touca:[6,['..........kkk..','.........kgggk.','.....kkkk12kk..','....k111223k...','...k1122223k...','...kaaabaaak...','...kkkkkkkkk...']],
+ quepe:[5,['....kkkkkkk....','...k1112223k...','..k111222233k..','...kaabgbaak...','...kkkkkkkkk...','....k33333k....']],
+ cartola:[5,['....kkkkkkk....','....k11223k....','....k11223k....','....k11223k....','....kaabaak....','..kkk12223kkk..','..kkkkkkkkkkk..']],
+ estilhas:[-1,['....g.....g....','..b....g....b..','...g.......g...','.b...b...b...b.']],
  nadadeira:[5,['.......k.......','......kbk......','.....kbabk.....','..kk.kbaak.kk..','..kbkkbaakkak..','...k1122233k...','...kkkkkkkkk...']]};
+for(const k in H)H[k].forEach((l,i)=>{if(i&&l[0].length===11)H[k][i]=l.map(r=>r+[...r.slice(0,10)].reverse().join(''));});
 const hx=h=>{const v=parseInt(h,16);return[v>>16&255,v>>8&255,v&255];},cache={};
-function pontos(id,costas){const k=id+(costas?'c':'');if(cache[k])return cache[k];const r=B.ROU[id];if(!r)return cache[k]=[];const [baixo,f,c]=H[r.chap],g=costas&&c||f,t=r.tec.split(' ').map(hx),b=r.bar.split(' ').map(hx),q={k:t[0].map(v=>v*.7|0),1:t[4],2:t[3],3:t[2],a:b[2],b:b[3],g:r.c},l=[];g.forEach((s,y)=>[...s].forEach((z,x)=>{if(q[z])l.push([x-7,y-g.length+baixo,q[z],z==='g'?1:0]);}));return cache[k]=l;}
+function pontos(id,costas){const k=id+(costas?'c':'');if(cache[k])return cache[k];const r=B.ROU[id];if(!r)return cache[k]=[];const [baixo,f,c]=H[r.chap],g=costas&&c||f,t=r.tec.split(' ').map(hx),b=r.bar.split(' ').map(hx),q={k:t[0].map(v=>v*.7|0),1:t[4],2:t[3],3:t[2],a:b[2],b:b[3],g:r.c},l=[];g.forEach((s,y)=>[...s].forEach((z,x)=>{if(q[z])l.push([x-(s.length>>1),y-g.length+baixo,q[z],z==='g'?1:0]);}));return cache[k]=l;}
 // onde fica a cabeça em cada quadro: o meio e o alto do cabelo
 const CAB=new Map();function cabeca(n,q){const k=n+q;let v=CAB.get(k);if(v)return v;const S=window.Arte.a.s[n],f=S&&S.f[q];if(!f||!f.w)return null;let s=0,c=0;for(let j=0;j<Math.min(6,f.h);j++)for(let i=0;i<f.w;i++)if(f.a[j*f.w+i]){s+=i;c++;}v=[f.x+s/c+.5-S.w/2,f.y-S.pe];CAB.set(k,v);return v;}
 const SOLTA={brasa:()=>({vx:(R()-.5)*10,vy:-14-R()*14,v:.9,r:1,gg:.5+R()*.3,b:.15,f:1,l:.02}),gota:()=>({vx:(R()-.5)*8,vy:-4,g:60,v:.6,r:.6,gg:.92,b:1,f:1}),neve:()=>({vx:(R()-.5)*10,vy:6+R()*8,v:1.1,r:.94,gg:.98,b:1,f:1}),pluma:()=>({vx:-10+R()*20,vy:3+R()*6,v:1.3,r:1,gg:1,b:.96,f:1}),faisca:()=>({vx:(R()-.5)*60,vy:(R()-.5)*60,v:.18,r:1,gg:.95,b:.5,f:5,risco:.04}),folha:()=>({vx:-8+R()*16,vy:7+R()*7,v:1.2,r:.5,gg:.8,b:.34,f:1}),cristal:()=>({vx:0,vy:-7,v:.8,r:.9,gg:.7,b:1,f:1}),papel:()=>({vx:(R()-.5)*18,vy:8+R()*8,v:1.1,r:.6+R()*.4,gg:.6+R()*.4,b:.6+R()*.4,f:1}),sombra:()=>({vx:(R()-.5)*8,vy:-8-R()*8,v:1,r:.36,gg:.18,b:.60,f:1,s:2}),ouro:()=>({vx:(R()-.5)*8,vy:-9,v:.8,r:1,gg:.88,b:.4,f:1})};

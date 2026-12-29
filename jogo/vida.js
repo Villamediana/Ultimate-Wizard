@@ -14,20 +14,25 @@ const B={
  rato:{c:{k:[46,38,46],b:[122,108,112],c:[92,80,88],r:[230,160,160],o:[20,14,20]},q:['.....kk..|..kbbbok.|rkbbbbbkr|r.k.k.k..','.....kk..|..kbbbok.|rkbbbbbkr|r..kk.k..'],v:.72,medo:30},
  raposa:{c:{k:[110,116,150],b:[250,252,255],c:[214,222,240],r:[250,252,255],o:[40,44,70]},q:['........k.k|.........bbb|kk......bobk|bbkkkkkkbbb.|kbbbbbbbbk..|.kcbbbbbck..|..k.k..k.k..','.......k.k.|kk......bbb|bbk.....bobk|kbkkkkkbbbb.|.kbbbbbbbk..|..kcbbbck...|...kk..kk...'],v:.5,medo:26},
  coelho:{c:{k:[140,146,176],b:[254,254,255],c:[222,228,242],r:[250,190,200],o:[60,50,80]},q:['...kk..|..bkb..|..bbbo.|kbbbbk.|bcbbbk.|.k..kk.','...k.k.|...bkb.|..bbbo.|.bbbbk.|kbcbbk.|k....k.'],v:.55,medo:28,salta:1},
+ borboleta:{c:{k:[60,40,60],b:[255,196,90],c:[240,130,60]},q:['.....'],a:['bb.bb|bckcb|.bkb.|b.k.b','.....|.bkb.|.ckc.|..k..'],bo:1},
  coruja:{c:{k:[84,66,70],b:[214,192,166],c:[164,136,120],r:[250,240,220],o:[250,190,60]},q:['k....k|kbbbbk|bokkob|brccrb|cbbbbc|cbrrbc|.kookk','k....k|kbbbbk|bkkkkb|brccrb|cbbbbc|cbrrbc|.kookk'],poste:1}};
 // de onde sai fumaça, contado do pé da construção, em pixels
 const CHAM={v_chale1:[[21,-56]],v_chale2:[[-25,-56]],v_casa1:[[20,-68]],v_casa2:[[22,-92]],v_casa3:[[-35,-69]],v_taverna:[[29,-100]],v_oficina:[[-22,-67]],p_casa3:[[24,-56]],f_casa1:[[24,-53]],f_casa2:[[-26,-64]],f_casa3:[[0,-55]],f_oficina:[[-22,-67]],f_fornalha:[[-56,-101],[56,-101],[0,-95]],l_casa1:[[14,-77]],l_casa2:[[14,-89]],l_casa3:[[16,-75]],l_casa4:[[-12,-85],[38,-78]]};
 const PRONTO=new Map(),cor=c=>c.map(v=>v/255);let uso=0;
 // os desenhos viram pontos de cor na primeira vez. ocupam as últimas casas da tabela
 function figura(P,n,ar,q,esp){const k=n+(ar?'a':'q')+q+(esp?'e':'');let g=PRONTO.get(k);if(g)return g;const D=B[n];if(!D.t){D.t={};for(const l in D.c)D.t[l]=P.extra(699-uso++,...cor(D.c[l]));}const l=(ar?D.a:D.q)[q].split('|'),h=l.length,w=Math.max(...l.map(s=>s.length)),d=new Uint16Array(w*h);l.forEach((s,y)=>[...s].forEach((c,x)=>{if(D.t[c])d[y*w+(esp?w-1-x:x)]=D.t[c];}));g={w,h,d};PRONTO.set(k,g);return g;}
+const C_=v=>v.C.claro||0;
 class Vida{
   constructor(C){this.C=C;const v=this.v=C.pl.vida||{},M=C.M,l=this.l=[];this.t=(R()*999)|0;this.cham=[];for(const [n,x,y] of C.pl.casas)for(const [a,b] of CHAM[n]||[])this.cham.push([x*16+8+a,TOPO+y*13+6+b,/^f_forn/.test(n)?2:1]);
     const L=C.L,ok=(x,y)=>L.livre(x,y,{r:3}),postes=C.pl.casas.filter(c=>/poste$/.test(c[0])),pts=Object.values(M.p);
     for(const n of v.bichos||[]){const D=B[n];if(D.poste){const p=postes[(R()*postes.length)|0];if(p)l.push({fig:1,n,x:(p[1]+.5)*TX,y:(TOPO+(p[2]+.5)*13+1)/E,z:27,esp:R()<.5,t:R()*200|0,fixo:1});continue;}
       for(let k=0;k<60;k++){const x=R()*M.W,y=R()*M.H;if(!ok(x,y)||pts.some(p=>Math.hypot(p[0]-x,p[1]-y)<12))continue;l.push({fig:1,n,x,y,x0:x,y0:y,esp:R()<.5,t:R()*200|0,z:0,pausa:R()*120|0});break;}}
+    if(v.folha||v.gaivota)for(let k=0;k<4;k++){const x=R()*M.W,y=R()*M.H;l.push({fig:1,n:'borboleta',bo:1,x,y,x0:x,y0:y,z:10,t:R()*200|0,s:R()*9,vx:0,vy:0});}
     for(let k=0;k<(v.gaivota|0);k++)l.push({fig:1,n:'gaivota',ceu:1,x:R()*M.W,y:M.H*(.45+R()*.5),vx:(.5+R()*.5)*(R()<.5?-1:1),z:46+R()*26,t:R()*99|0,s:R()*9});}
   // o bicho decide para onde vai. perto de gente ele sai; se voa, voa
   anda(b){const D=B[b.n],m=this.C.eu;b.t++;if(b.fixo){b.q=(b.t%130)<8?1:0;return;}
+    // a borboleta vai aos trancos, de um lado para o outro, e dorme de noite
+    if(b.bo){b.ar=1;b.q=(b.t>>1)&1;b.fora=C_(this)>.5;if(b.t%26===0){b.vx=(R()-.5)*.8+(b.x0-b.x)*.006;b.vy=(R()-.5)*.6+(b.y0-b.y)*.006;}b.x+=b.vx;b.y+=b.vy;b.z=11+Math.sin(b.t*.21+b.s)*4;b.esp=b.vx<0;return;}
     if(b.ceu){b.x+=b.vx;b.y+=Math.sin(b.t*.02+b.s)*.10;b.esp=b.vx<0;b.ar=1;b.q=(b.t+b.s*7|0)%52<26?(b.t>>2)&1:1;const W=this.C.M.W;if(b.x<-30)b.x=W+28;if(b.x>W+30)b.x=-28;return;}
     if(b.foge>0){b.foge--;if(D.voa){b.ar=1;b.q=(b.t>>1)&1;b.x+=b.vx;b.y+=b.vy;b.z=Math.min(60,b.z+1.5);if(b.foge<=0){const p=[b.x0,b.y0];b.x=p[0];b.y=p[1];b.volta=60;b.z=60;}return;}}
     if(b.volta>0){b.volta--;b.z=b.volta;b.ar=1;b.q=(b.t>>2)&1;if(!b.volta){b.ar=0;b.z=0;b.pausa=60;}return;}
@@ -42,10 +47,14 @@ class Vida{
     if(v.neve)for(let k=0;k<(lev>1?1:2);k++)cai(2,()=>({vx:-5-R()*9,vy:16+R()*14,v:4,r:.96,gg:.98,b:1,s:R()<.25?2:1}));
     if(v.folhaL)cai(70,()=>({vx:-20-R()*10,vy:8+R()*8,v:4,r:.98,gg:.95,b:.82,s:2}));
     if(v.cinza){cai(5,()=>({x:cx+R()*W,y:cy+R()*H,vx:(R()-.5)*10,vy:-10-R()*16,v:2.2,r:1,gg:.45+R()*.3,b:.14,l:.02}));cai(8,()=>({vx:-6-R()*6,vy:9+R()*8,v:4,r:.42,gg:.38,b:.42}));}
+    // rajada: uns riscos claros atravessam a tela, e as folhas vão junto
+    if(!v.cinza){if(this.raj>0){this.raj--;if(t%3===0)P.solta({x:cx+W+6,y:cy+R()*H,vx:-150-R()*70,vy:(R()-.5)*14,v:1.1,r:.94,gg:.97,b:1,f:.34,s:1,risco:.10});if(v.folha&&t%4===0)P.solta({x:cx+W+4,y:cy+R()*H,vx:-90-R()*50,vy:(R()-.5)*30,v:1.8,r:.92,gg:.52+R()*.2,b:.2,f:.8,s:2});}else if(R()<.004)this.raj=26+R()*26|0;}
+    // vaga-lume, só de noite e onde tem mato
+    if(v.folha&&C_(this)>.5&&t%(9*lev)===0){const x=cx+R()*W,y=cy+R()*H;P.solta({x,y,vx:(R()-.5)*14,vy:(R()-.5)*10-2,v:1.6+R(),r:.86,gg:1,b:.42,f:1.2,l:.05,s:1});}
     // brilho na água que está na tela
     const ag=C.L.agua;if(ag&&t%(2*lev)===0)for(let k=0;k<5;k++){const x=cx+R()*W,y=cy+R()*H,i=((y/E)|0)*C.M.W+((x/E)|0);if(!ag[i])continue;if(C.pl.quente){if(R()<.35){P.solta({x,y,vx:(R()-.5)*16,vy:-18-R()*26,g:46,v:.8+R()*.6,r:1,gg:.62,b:.2,f:.6,l:.04});P.luz(x,y,.6,.22,.05,.5);}}else P.solta({x,y,vx:0,vy:0,v:.35+R()*.3,r:1,gg:1,b:1,f:0,s:1,risco:.0});}}
   // o que entra na fila de desenho da cidade
-  lista(){const V=this.C.V,{W}=this.C.P,H=this.C.P.Hy,o=[];for(const b of this.l){const x=b.x*E,y=b.y*E;if(x<V.cx-20||x>V.cx+W+20||y-b.z<V.cy-24||y-b.z>V.cy+H+20)continue;o.push(b);}return o;}
+  lista(){const V=this.C.V,{W}=this.C.P,H=this.C.P.Hy,o=[];for(const b of this.l){if(b.fora)continue;const x=b.x*E,y=b.y*E;if(x<V.cx-20||x>V.cx+W+20||y-b.z<V.cy-24||y-b.z>V.cy+H+20)continue;o.push(b);}return o;}
 }
 Object.assign(Vida,{figura,B,CHAM});window.Vida=Vida;
 })();

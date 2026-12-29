@@ -40,7 +40,7 @@ const L=[
  ['metade','A outra metade',.20,3,0,90,'+18% de dano no seu elemento e +12% nas misturas',(t,b,d,e)=>{b.el[e]+=.18;b.fus+=.12;},'runa',[190,130,255]],
  ['gaiola','Gaiola vazia',.21,2,0,95,'Depois da esquiva, nada acerta por um instante',RA('vulto',8),'gaiola',[214,206,180]],
  ['violino','Arco de violino',.22,2,0,100,'Cada acerto seguido soma força',RA('embalo',.012),'arco',[186,96,60]],
- ['fundura','Lanterna do fundo',.22,2,0,105,'Parado, bate 18% mais',RA('olho',.18),'lamp',[90,240,210]],
+ ['fundura','Lanterna do fundo',.22,2,0,105,'Parado, bate 18% mais',RA('olho',.18),'lanterna',[90,240,210]],
  ['serpente','Cajado da serpente',.23,3,0,110,'12% de chance de bater em dobro, e o dobro é mais forte',mais((t,b)=>{b.crit+=.12;},RA('dobro',.25)),'serpente',[120,214,96]],
  ['ponteiro','Ponteiro do relógio',.23,2,0,115,'Dez segundos sem apanhar: o próximo golpe vem com o dobro da força',RA('espera',1),'ponteiro',[236,206,130]],
  ['fornalha','Coração da fornalha',.25,3,0,120,'Fogo 22%, e cada inimigo vencido devolve vida',mais(EL_(0,.22),RA('colhe',.012)),'orbe',[255,110,44]],
@@ -99,17 +99,17 @@ const ROU={},ROUPAS=[
  ['avesso','Negro do Avesso',-1,2,-1,'Poder 9%',t=>{t.dano*=1.09;},'020104 0c0814 1c1430 342454 5c4090','180830 4a1c80 8038c8 b46cf4 e4b4ff','capuz',[180,108,244],'sombra',60,16000],
  ['realeza','Traje de rei',-1,3,-1,'Poder 12%, sofre 6% menos',t=>{t.dano*=1.12;t.res*=.94;},'380818 7c1030 bc1c44 ec4c60 ffa8a8','5c4000 b88c10 f4d038 fff490 ffffff','coroa',[255,226,110],'ouro',90,40000],
  ['cinzas','Manto de cinza viva',0,2,5,'Fogo 20%, e cada inimigo vencido devolve vida',mais(EL_(0,.20),RA('colhe',.006)),'141014 2e262c 544850 80707a b8a8b0','5c1004 b83410 f87428 ffb868 fff4d0','brasas',[255,130,50],'brasa'],
- ['dragao','Pele de dragão',0,3,6,'Fogo 23% e sofre 8% menos',mais(EL_(0,.23),t=>{t.res*=.92;}),'1c0408 4c0c14 8c1c1c c84028 f48848','201808 5c4818 a08838 dcc868 fcf0b8','chifres',[250,220,130],'brasa'],
+ ['dragao','Pele de dragão',0,3,6,'Fogo 23% e sofre 8% menos',mais(EL_(0,.23),t=>{t.res*=.92;}),'1c0408 4c0c14 8c1c1c c84028 f48848','201808 5c4818 a08838 dcc868 fcf0b8','dragao',[250,220,130],'brasa'],
  ['aurora_','O sol de dentro',0,3,7,'Fogo 27%, misturas 9%',mais(EL_(0,.27),(t,b)=>{b.fus+=.09;}),'5c2004 b05010 f09828 ffd868 fffce0','781818 d03820 ff7848 ffc090 fff0e0','sol',[255,246,170],'ouro'],
  ['perola','Vestes de pérola',1,2,5,'Água 20%, e sem levar golpe a vida volta',mais(EL_(1,.20),RA('volta',.005)),'50586c 8c98ac c4ccd8 ecf0f4 ffffff','482c50 90588c d094b8 f4cce0 fff4fc','tiara',[255,236,244],'gota'],
- ['gelo','Armadura de gelo antigo',1,3,6,'Água 23%, e quem bate de perto fica lento',mais(EL_(1,.23),RA('fria',60)),'0c2848 1c5890 48a0d8 a0dcf8 f0ffff','102040 305088 6890c8 b0d0f0 ffffff','elmo',[180,240,255],'neve'],
- ['diluvio','O dilúvio',1,3,7,'Água 27%, misturas 9%',mais(EL_(1,.27),(t,b)=>{b.fus+=.09;}),'020818 081c40 104078 2080b8 68d0f0','205060 48a8b0 90ece0 d8fff8 ffffff','coroa',[150,250,255],'gota'],
+ ['gelo','Armadura de gelo antigo',1,3,6,'Água 23%, e quem bate de perto fica lento',mais(EL_(1,.23),RA('fria',60)),'0c2848 1c5890 48a0d8 a0dcf8 f0ffff','102040 305088 6890c8 b0d0f0 ffffff','elmao',[180,240,255],'neve'],
+ ['diluvio','O dilúvio',1,3,7,'Água 27%, misturas 9%',mais(EL_(1,.27),(t,b)=>{b.fus+=.09;}),'020818 081c40 104078 2080b8 68d0f0','205060 48a8b0 90ece0 d8fff8 ffffff','coroao',[150,250,255],'gota'],
  ['falcao','Asas de falcão',2,2,5,'Vento 20% e anda 8% mais rápido',mais(EL_(2,.20),t=>{t.vel*=1.08;}),'20140c 503420 8c6440 c49c68 f0d8a8','242830 505c6c 8c9cac c8d4dc ffffff','asas',[244,226,186],'pluma'],
- ['furacao','Olho do furacão',2,3,6,'Vento 23%, e nada acerta depois da esquiva',mais(EL_(2,.23),RA('vulto',7)),'10181c 28404c 487484 80b0bc c8ecf0','1c2c1c 4c7c58 88c89c c8f8d8 ffffff','halo',[200,255,236],'pluma'],
- ['aurora','Aurora',2,3,7,'Vento 27%, misturas 9%',mais(EL_(2,.27),(t,b)=>{b.fus+=.09;}),'0c0c30 201c68 3c48a8 60a0d8 a8f4e8','104830 20a868 60f0a0 c0ffd8 ffffff','raios',[150,255,200],'cristal'],
- ['ferro','Armadura de ferro preto',3,2,5,'Pedra 20% e sofre 6% menos',mais(EL_(3,.20),t=>{t.res*=.94;}),'080a0e 1c2028 383e4a 5c6472 949cac','301004 702c10 b05828 e09858 fcd8a8','elmo',[214,120,70],''],
+ ['furacao','Olho do furacão',2,3,6,'Vento 23%, e nada acerta depois da esquiva',mais(EL_(2,.23),RA('vulto',7)),'10181c 28404c 487484 80b0bc c8ecf0','1c2c1c 4c7c58 88c89c c8f8d8 ffffff','halao',[200,255,236],'pluma'],
+ ['aurora','Aurora',2,3,7,'Vento 27%, misturas 9%',mais(EL_(2,.27),(t,b)=>{b.fus+=.09;}),'0c0c30 201c68 3c48a8 60a0d8 a8f4e8','104830 20a868 60f0a0 c0ffd8 ffffff','aurora',[150,255,200],'cristal'],
+ ['ferro','Armadura de ferro preto',3,2,5,'Pedra 20% e sofre 6% menos',mais(EL_(3,.20),t=>{t.res*=.94;}),'080a0e 1c2028 383e4a 5c6472 949cac','301004 702c10 b05828 e09858 fcd8a8','elmao',[214,120,70],''],
  ['ambar','Casca de âmbar',3,3,6,'Pedra 23%, e às vezes o golpe não faz nada',mais(EL_(3,.23),RA('casco',.06)),'381404 78380c c07418 f0b03c ffe890','200c08 502818 885030 c08858 ecc898','cristais',[255,216,110],'cristal'],
- ['mundo','O peso do mundo',3,3,7,'Pedra 27%, misturas 9%',mais(EL_(3,.27),(t,b)=>{b.fus+=.09;}),'0c0c08 2c2c20 585840 949070 d0cca8','0c3040 1c7088 40b8c0 98f0e8 f0ffff','coroa',[120,240,230],'cristal'],
+ ['mundo','O peso do mundo',3,3,7,'Pedra 27%, misturas 9%',mais(EL_(3,.27),(t,b)=>{b.fus+=.09;}),'0c0c08 2c2c20 585840 949070 d0cca8','0c3040 1c7088 40b8c0 98f0e8 f0ffff','coroao',[120,240,230],'cristal'],
  ['pijama','Pijama',-1,0,-1,'A vida volta aos poucos, bem devagar',RA('volta',.003),'283050 4c609c 7c94d0 b0c4f0 e8f0ff','503858 9070a0 c8a8d8 f0d8f8 ffffff','touca',[250,240,250],'',5,160],
  ['marujo','Roupa de marujo',-1,0,-1,'Mana +12',t=>{t.fol+=12;},'404858 909cac d0d8e0 f4f8fc ffffff','0c1838 1c3878 3868b8 78a8e8 c8e0ff','quepe',[60,90,160],'',14,1300],
  ['circo','Roupa de circo',-1,1,-1,'Esquiva 12% mais longe',t=>{t.esq*=1.12;},'500c1c 9c1c30 dc4048 fc8878 ffd0c0','5c4404 b88c10 f4cc38 fff090 ffffe0','cartola',[255,226,110],'papel',26,3200],
@@ -118,7 +118,7 @@ const ROU={},ROUPAS=[
  ['eclipse','Eclipse',-1,3,-1,'Poder 11%, e parado bate mais',mais(PO(.11),RA('olho',.10)),'040308 100c18 241c34 40305c 6c549c','5c2404 c06010 fcac30 ffe080 ffffe8','sol',[255,180,70],'sombra',110,0],
  ['relojoeiro','Casaco do relojoeiro',-1,3,-1,'Lança mais rápido, uma magia atrás da outra',mais(PO(.06),RA('pressa',.12)),'1c1008 4c3018 885c30 c09454 ecc890','20282c 50646c 8ca4a8 c8dcdc ffffff','lampiao',[190,240,230],'faisca',130,0],
  ['vazio','Feito de vazio',-1,3,-1,'Poder 15%, e às vezes o golpe atravessa você',mais(PO(.15),RA('casco',.05)),'000004 04040c 0c0c1c 1c1c38 383860','282850 5858a0 9898e0 d0d0ff ffffff','estilhas',[180,180,255],'sombra',145,0],
- ['primeira','A roupa do primeiro',-1,3,-1,'Poder 18%, vida 10% e misturas 8%',mais(PO(.18),t=>vid(t,.10),(t,b)=>{b.fus+=.08;}),'504838 98907c d8d0b8 f8f4e4 ffffff','5c4408 b89020 f4d458 fff4b0 ffffff','halo',[255,246,190],'ouro',160,0]].map(([id,n,el,r,k,x,f,tec,bar,chap,c,solta,nv,o])=>ROU[id]={id,n,el,r,nv:k<0?nv:TR_[k][0],o:k<0?o:TR_[k][1],x,f,tec,bar,chap,c,solta});
+ ['primeira','A roupa do primeiro',-1,3,-1,'Poder 18%, vida 10% e misturas 8%',mais(PO(.18),t=>vid(t,.10),(t,b)=>{b.fus+=.08;}),'504838 98907c d8d0b8 f8f4e4 ffffff','5c4408 b89020 f4d458 fff4b0 ffffff','halao',[255,246,190],'ouro',160,0]].map(([id,n,el,r,k,x,f,tec,bar,chap,c,solta,nv,o])=>ROU[id]={id,n,el,r,nv:k<0?nv:TR_[k][0],o:k<0?o:TR_[k][1],x,f,tec,bar,chap,c,solta});
 ROUPAS.forEach((r,i)=>{r.manto=9+i;});
 // a mesma roupa tem duas peças, compradas e vestidas à parte: o manto e o que vai na cabeça. o nível e o elemento são os mesmos. o preço é repartido
 const divide=o=>{const b=Math.round(o*.3/10)*10;return[o-b,b];},PRECOR={60:[40,20],120:[80,40],500:[350,150],900:[630,270],2400:[1700,700],3600:[2500,1100],6500:[4500,2000],10000:[7000,3000],16000:[11000,5000],24000:[17000,7000],40000:[28000,12000]};

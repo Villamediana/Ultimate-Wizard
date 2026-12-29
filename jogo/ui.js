@@ -45,7 +45,7 @@ class UI{
   quebra(t,w,f='p'){const l=[];let c='';for(const p of t.split(' ')){const n=(c+' '+p).trim();if(this.larg(n,f)>w&&c){l.push(c);c=p;}else c=n;}if(c)l.push(c);return l;}
   bloco(t,x,y,w,c,o={}){const l=this.quebra(t,w);l.forEach((q,i)=>this.txt(q,o.meio?x+w/2:x,y+i*(o.lh||9),c,o.meio?{meio:1}:{}));return l.length*(o.lh||9);}
   icone(n,x,y,c,o={}){const g=IC[n],k=o.k??1,e=o.e||1;x=Math.round(x);y=Math.round(y);for(let j=0;j<11;j++)for(let i=0;i<11;i++){const q=g[j][i];if(q==='.'||q===' '||q===undefined)continue;const m=q==='0'?1.35:q==='1'?1.12:q==='2'?.82:.5;this.ret(x+i*e,y+j*e,e,e,q==='0'?[255,250,232]:c.map(v=>Math.min(255,v*m)),k);}}
-  toca(id,x,y,w,h){this.z.push({id,x,y,w,h});}
+  toca(id,x,y,w,h,o){this.z.push({id,x,y,w,h,...o});}
   acha(x,y){for(let i=this.z.length-1;i>=0;i--){const z=this.z[i];if(x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)return z.id;}return null;}
   botao(id,x,y,w,h,t,o={}){const ap=this.aperta===id,des=o.des,c=des?T.fraco:o.c||T.claro,d=ap?1:0;this.ret(x+1,y+h-1,w-2,2,T.esc);this.painel(x,y+d,w,h,{b:o.b||(o.pri?T.ouro:T.borda),f:ap?[70,44,40]:o.pri?[74,40,28]:o.f||T.fundo2});if(o.ic)this.icone(o.ic,t?x+4:x+(w-11)/2,y+d+(h-11)/2,o.icc||c);const tx=o.ic?x+(w+13)/2:x+w/2;this.txt(t,tx,y+d+(h-9)/2,c,{meio:1});if(!des)this.toca(id,x-1,y-1,w+2,h+3);}
   // busto do retrato

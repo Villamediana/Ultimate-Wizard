@@ -167,7 +167,7 @@ function fimModo(gente,ini,r){const nomes=gente.map(j=>j.nome).join(' e ');if(in
   if(ini.modo==='mundo'){const d=Math.max(0,Math.min(4000,r.dano|0));for(const j of gente){const g=40+Math.round(Math.min(260,d*.18));j.bolsa.ouro+=g;salva(j,{ouro:g,por:'mundo',dano:d});}if(ev&&ev.id===ini.evt&&ev.vida>0){ev.vida=Math.max(0,ev.vida-d);for(const j of gente)ev.quem[j.id]=(ev.quem[j.id]||0)+d/gente.length;if(ev.vida<=0){const l=Object.keys(ev.quem);for(const id of l){const j=J.get(id),b=j?.bolsa||bolsaDe(id),r={por:'mundoFim',ouro:450};b.ouro+=450;const c=um(B.CRIS).id;b.cri[c]=(b.cri[c]|0)+1;r.cri=c;b.cacos=(b.cacos|0)+3;r.cacos=3;poeMat(b,{olho:2});r.saque={olho:2};if(rnd()<.16){const k=B.achaC(60,j?.ficha?.nivel||60,rnd);r.caj=k.b;ganhaC(b,k);}if(j?.bolsa)salva(j,r);else grava(id,b);}noticia('O gigante caiu. '+l.length+(l.length>1?' pessoas bateram':' pessoa bateu')+' nele até o fim.',1);fimEv();}else avisaEv();}}}
 const soEv=()=>ev?{...ev,quem:undefined}:null;
 return{FAZ:{...FALA,...LOJA,...FEIRA,...CLA},cartao,salva,entra,sai,venceu,paga,saqueDe,desconta,levou,maisObra,avisaGrupos,modoDe,modoVale,daCidade,fimModo,soEv,
-  chegou(j){j.bolsa=bolsaDe(j.id);j.cla=claDe(j.id);if(j.ficha)Object.assign(j.ficha,Mago.mochila(j.bolsa));manda(j,{t:'bolsa',b:j.bolsa,r:null});},
+  chegou(j){j.bolsa=bolsaDe(j.id);j.cla=claDe(j.id);if(j.ficha)Object.assign(j.ficha,Mago.mochila(j.bolsa));manda(j,{t:'bolsa',b:j.bolsa,r:null});if(j.cla)manda(j,{t:'claTem',sigla:j.cla.sigla});},
   // só para o teste
   _:{comecaPedra,comecaMundo,poeImp,PR,get ev(){return ev;}}};
 };
