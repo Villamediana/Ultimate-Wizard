@@ -4,7 +4,7 @@
 (function(raiz){
 'use strict';
 const no=typeof require!=='undefined'&&typeof module!=='undefined',N=raiz.Nucleo||require('./nucleo.js'),CT=no?require('./conta.js'):raiz.Conta,G=no?require('./progresso.js'):raiz.Progresso,MG=no?require('./mago.js'):raiz.Mago,CP=no?require('./campo.js'):raiz.Campo;
-const DES_POC=40,CURA_POC=.42,TEMPOM=180*30; // o gole da poção viaja no lugar do desenho | a luta com o chefe do mundo dura três minutos
+const DES_POC=40,DES_ESC=48,CURA_POC=.42,TEMPOM=180*30; // o gole da poção viaja no lugar do desenho | a luta com o chefe do mundo dura três minutos
 const HORDAS=5,RESPIRO=180,ESCOLHA=900,LEVANTA=75; // quadros
 const secaoDe=h=>Math.floor((h-1)/HORDAS)+1,ehChefe=h=>h%HORDAS===0;
 // nível do grupo: a média, puxada para o mais forte. assim ninguém carrega e ninguém fica de fora
@@ -31,7 +31,7 @@ class Infinito{
   // ini: {semente, horda, jog:[{id,ficha,bon,est}]}. est nulo = começou agora
   constructor(ini){this.ini=ini;const h=this.h=ini.horda,sec=this.sec=secaoDe(h);this.chefe_=ehChefe(h);this.fase='luta';this.t=0;this.ng=nivelG(ini.jog.map(j=>j.ficha.nivel));this.nv=nivelIn(h,this.ng);this.r=N.sorteio((ini.semente^(h*104729))|0);this.gig=this.chefe_&&chefeDe(sec,ini.semente).t==='gigante';
     this.modo=ini.modo||'';if(this.modo==='mundo'){this.chefe_=true;this.gig=true;}if(this.modo==='resgate')this.chefe_=false;this.plano=this.modo==='mundo'?{l:CP.sorteia(ini.semente|0,{limpo:true,seco:true}),t:9}:Infinito.plano(ini.semente,sec,ini.tema0);this.tema=this.plano.t;const c=CP.monta(this.plano.l),p=ini.jog.length;this.P=p;const nd=CT.vidaIn(this.nv);this.kv=nd*(1+.20*(p-1));this.kd=CT.golpeIn(this.nv)*(1+.05*(p-1));
-    const L=this.L=new N.Luta({W:c.W,H:c.H,parede:c.parede,agua:c.agua,coisas:c.coisas,abrigos:c.abrigos,semente:(ini.semente^(h*31337))|0,gesto:1,amb:[this.kd,1]});L.juntos=Math.min(6,2+(sec>>1)+(p-1));L.equipe=p>1?1:0;
+    const L=this.L=new N.Luta({W:c.W,H:c.H,parede:c.parede,agua:c.agua,coisas:c.coisas,abrigos:c.abrigos,semente:(ini.semente^(h*31337))|0,gesto:1,amb:[this.kd,1]});L.juntos=Math.min(6,2+(sec>>1)+(p-1));L.equipe=p>1?1:0;L.tres=1;
     const w=this.plano.l[0].length,H=this.plano.l.length;this.jog=ini.jog.map((j,k)=>{const [x,y]=CP.lugar((w-1)/2+(p>1?(k-(p-1)/2)*1.4:0),H-3),m=MG.entra(L,j.ficha,{x,y,bon:j.bon});m.id=j.id;m.vez=k;const e=j.est;if(e){if(L.livre(e.x,e.y,m)&&!e.novo){m.x=m.sx=e.x;m.y=m.sy=e.y;}m.hp=Math.max(1,Math.round(m.max*e.hp));m.fol=m.mfol*e.fol;m.mira=e.mira??48;if(e.el!=null&&m.els.includes(e.el)){m.el=e.el;m.t=m.T[e.el];}for(const q in e.dura||{})m[q]=copia(e.dura[q]);}if(e&&e.reserva!=null)m.reserva=e.reserva;else m.reserva=(j.bon.chama||0);m.poc=e?e.poc|0:j.ficha.poc|0;m.cha=e?e.cha|0:j.ficha.cha|0;if(m.mao&&!m.els.includes(m.mao.el))m.mao=null;m.furias=0;return m;});this.ajeita_();
     L.amb[1]=this.jog.reduce((s,m)=>s+m.t.dano,0)/p;this.so_=new Set(ini.jog.flatMap(j=>j.ficha.els)).size===1?ini.jog[0].ficha.els[0]:-1;this.fila=[];this.xp=0;this.mortos=0;this.caidos=0;this.ofertas=null;this.escolhas={};this.monta_();}
   // quem está abaixo do grupo ganha um empurrão na vida e no dano, até a metade do caminho
@@ -67,11 +67,11 @@ class Infinito{
     else if(this.fase==='escolha'){if(--this.falta<=0||this.jog.every((m,i)=>this.escolhas[i]!=null)){this.jog.forEach((m,i)=>{if(this.escolhas[i]==null)this.escolhas[i]=0;});this.fase='respiro';this.falta=RESPIRO;}}
     else if(this.fase==='respiro'){if(--this.falta<=0)this.fase='pronto';}
     return ev;}
-  escolhe_(m,i,c){if(c.des>=24&&c.des<27&&this.escolhas[i]==null)this.escolhas[i]=c.des-24;return{...c,des:0,lan:0,seg:0};}
+  escolhe_(m,i,c){if(c.des>=DES_ESC&&c.des<DES_ESC+3&&this.escolhas[i]==null)this.escolhas[i]=c.des-DES_ESC;return{...c,des:0,lan:0,seg:0};}
   evento_(v){const L=this.L;if(v.t==='cai'){const q=L.m[v.i];if(q.time===1){if(q.bomba){const x=q.x,y=q.y;L.avisa({tipo:'circulo',x,y,r:21,t:20,d:17*this.kd,k:7,el:0,de:q.de_||null,ceu:1});}this.xp+=q.vale||0;if(q.vale)this.mortos++;for(const m of this.vivos()){if(m.don.sangue)m.hp=Math.min(m.max,m.hp+m.max*.01);const f=this.ini.jog[m.vez].bon.furia;if(f&&m.furias<20){m.furias++;m.bn.furia=.02*f*m.furias;}}if(q===this.boss){for(const o of L.m)if(o.time===1&&o!==q&&o.hp>0)L.fere(o,1e9,-1);this.fila=[];}}else if(q.eu_){this.caidos++;if(q.reserva>0){q.reserva--;q.renasce=36;}else if(q.cha>0){q.cha--;q.renasce=36;}}}
     else if(v.t==='invoca'){const q=L.m[v.i];for(let i=0;i<2;i++)this.nasce('morcego',q.x+(i?9:-9),q.y+4,-1,0,0);}
     else if(v.t==='chama_'){const ja=L.m.filter(q=>q.time===1&&q.hp>0&&!q.chefe&&q.tipo!=='mao').length,l=TIPO.filter(q=>q[1]<=this.h&&q[2]<2.5);for(let i=0;i<Math.min(v.n+this.P-1,3+this.P-ja);i++){const a=(i*21+7)&63;this.nasce(l[(this.r()*l.length)|0][0],v.x+N.DX[a]*22,v.y+N.DY[a]*18,-1,0,0);}}
-    else if(v.t==='aliado'){const d=L.m[v.i];if(!d||d.time!==0)return;const b=L.entra({x:v.x,y:v.y,tipo:'golem',time:0,hp:Math.round(d.max*.35*v.k),dano:18*v.k*d.t.dano});b.acesa=v.brasa|0;if(!L.livre(b.x,b.y,b)){b.x=d.x;b.y=d.y+6;}b.ia=N.instinto(3+v.i);b.viu=1;b.vista=999;L.agenda.push({t:480,f:()=>{if(b.hp>0)L.fere(b,1e9,-1);}});}}
+    else if(v.t==='aliado'){const d=L.m[v.i];if(!d||d.time!==0)return;const b=L.entra({x:v.x,y:v.y,tipo:'golem',time:0,hp:Math.round(d.max*.35*v.k),dano:18*v.k*d.t.dano});b.acesa=v.brasa|0;b.dono=d;if(!L.livre(b.x,b.y,b)){b.x=d.x;b.y=d.y+6;}b.ia=N.instinto(3+v.i);b.viu=1;b.vista=999;L.agenda.push({t:480,f:()=>{if(b.hp>0)L.fere(b,1e9,-1);}});}}
   // os dois têm de cair quase juntos: se um fica de pé por quatro segundos, o outro levanta com metade da vida
   gemeos_(){const L=this.L;for(const m of L.m){const g=m.gemeo;if(!g||m.hp<=0||g.hp>0)continue;if((g.volta_=(g.volta_||0)+6)<120)continue;g.volta_=0;g.hp=Math.round(g.max*.5);g.cai=0;g.fora=0;g.queima=g.gelo=g.preso=g.tonto=g.cipo=0;g.vale=0;g.x=Math.max(10,Math.min(L.W-11,m.x+(g.x<m.x?-9:9)));g.y=m.y;if(!L.livre(g.x,g.y,g)){g.x=m.x;g.y=m.y;}L.ev('chega',{x:g.x,y:g.y});}}
   // IMPOSTOR: a luz apaga e, quando volta, tem um amigo a mais. mesmo nome, mesma cara, mesma vida em cima da cabeça. só não tem sombra.
@@ -112,5 +112,5 @@ class Infinito{
 // toda partida nova sai da primeira horda: a dificuldade já parte do nível do grupo
 const atalho=()=>1;
 const comeca=(semente,jog,horda=1,op=null)=>({semente:semente|0,horda,...(op||{}),jog:jog.map((j,i)=>{const bon={...(j.bon||{})};for(let s=1;s<secaoDe(horda);s++){const b=MG.oferta((semente^(s*7717)^(i*65599))|0,j.ficha,bon,s)[0];if(b)bon[b]=(bon[b]||0)+1;}return{id:j.id,ficha:j.ficha,bon,est:null};})});
-const api={DES_POC,TEMPOM,HORDAS,RESPIRO,ESCOLHA,Infinito,comeca,atalho,secaoDe,ehChefe,nivelIn,nivelG,parte,JEITO,VIDAC,FORCAC,chefeDe,NOMEG};if(typeof module!=='undefined')module.exports=api;Object.assign(raiz,{Infinitos:api});
+const api={DES_POC,DES_ESC,TEMPOM,HORDAS,RESPIRO,ESCOLHA,Infinito,comeca,atalho,secaoDe,ehChefe,nivelIn,nivelG,parte,JEITO,VIDAC,FORCAC,chefeDe,NOMEG};if(typeof module!=='undefined')module.exports=api;Object.assign(raiz,{Infinitos:api});
 })(typeof globalThis!=='undefined'?globalThis:this);

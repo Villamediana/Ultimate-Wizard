@@ -28,6 +28,21 @@ const T=[
  (p,x,y,n)=>{const q=[0,2,3,4,4,5][n];if(n>4)for(let a=0;a<30;a++){const g=a/30*TAU;p(x+Math.cos(g)*4,y+Math.sin(g)*4,[1,.66,.22]);}for(let j=-3;j<=3;j++)for(let i=-1;i<=1;i++)p(x+i,y+j,C.terra.b);for(let a=0;a<q;a++){const g=a/q*TAU-1.57;bola(p,x+Math.cos(g)*5,y+Math.sin(g)*5,2.2,C.terra);if(n>3)for(let i=3;i<5;i++)p(x+Math.cos(g)*(4.4+i),y+Math.sin(g)*(4.4+i),C.terra.e);}},
  (p,x,y,n)=>escudo(p,x,y,n,n>4?C.azul:C.fogo),(p,x,y,n)=>escudo(p,x,y,n,AG),(p,x,y,n)=>escudo(p,x,y,n,VE),
  (p,x,y,n)=>n===3?(fig(p,'punho','terra',x-3,y+1,0,-1,.68),fig(p,'punho','terra',x+4,y-1,0,-1,.68)):fig(p,'punho',n>4?'magma':'terra',x,y,0,-1,[0,.70,.92,0,1.12,1.12][n])];
+// as magias que só existem no Cooperativo
+const ponta=(pt,x,y,l,c)=>{for(let i=-l;i<=5;i++){const w=i>0?(5-i)*.7:.4;for(let j=-Math.ceil(w);j<=w;j++)if(Math.abs(j)<=w+.2)pt(x+i,y+j,i>2?BR:i>0?c.e:i>-l*.5?c.d:c.b);}};
+const cora=(pt,x,y,r,c)=>{for(let j=-Math.ceil(r);j<=Math.ceil(r*1.2);j++)for(let i=-Math.ceil(r*1.2);i<=r*1.2;i++){const X=i/r,Y=-j/r+.2,d=Math.pow(X*X+Y*Y-.62,3)-X*X*Y*Y*Y;if(d<=0)pt(x+i,y+j,i<-r*.2&&j<-r*.1?c.e:Math.pow(X*X+Y*Y-.42,3)-X*X*Y*Y*Y>0?c.b:c.d);}};
+const vaga=(pt,x,y,w,h,c)=>{for(let i=-w;i<=w;i++){const u=(i+w)/(2*w),H=h*Math.pow(Math.sin(u*2.7),1.2);for(let j=0;j<=H;j++)pt(x+i,y-j,j>H-1.6?BR:j>H-3?c.e:(i+j)%4?c.c:c.d);}for(let a=0;a<9;a++){const g=-1.2+a*.42;pt(x+w*.45+Math.cos(g)*h*.36,y-h*.72+Math.sin(g)*h*.36,BR);}};
+const floco=(pt,x,y,r,c)=>{for(let a=0;a<6;a++){const g=a*1.0472;for(let i=0;i<=r;i++)pt(x+Math.cos(g)*i,y+Math.sin(g)*i,i<r*.4?BR:c.e);for(const s of [-.7,.7])for(let i=0;i<r*.36;i++)pt(x+Math.cos(g)*r*.6+Math.cos(g+s)*i,y+Math.sin(g)*r*.6+Math.sin(g+s)*i,c.d);}};
+const homem=(pt,x,y,e,c)=>{const r=(a,b,w,h,k)=>{for(let j=0;j<h*e;j++)for(let i=0;i<w*e;i++)pt(x+a*e+i,y+b*e+j,j<1||i<1?c.e:k);};r(-3,-2,6,5,c.c);r(-2,-6,4,4,c.d);r(-5.4,-1.6,2.2,5,c.b);r(3.2,-1.6,2.2,5,c.b);r(-2.6,3,2,3,c.b);r(.8,3,2,3,c.b);for(const s of [-1,.6])pt(x+s*e,y-4*e,[1,.86,.4]);};
+Object.assign(T,{
+ 20:(p,x,y,n)=>{const c=n>4?C.azul:C.fogo;for(const d of n>3?[-4.5,0,4.5]:[0])ponta(p,x+(n>3?2:1),y+d,[0,5,8,9,7,8][n],c);},
+ 21:(p,x,y,n)=>{if(n===4)vaga(p,x-4,y+1,4,6,AG);vaga(p,x+(n===4?3:0),y+5,[0,4,5.4,6.6,5,7.4][n],[0,5,7,9,8,12][n],AG);},
+ 22:(p,x,y,n)=>{for(let q=0;q<Math.min(4,n+1);q++){const X=x+5-q*3.6,k=[VE.e,VE.d,VE.c,VE.b][q];traco(p,[[X-3,y-5],[X+1,y],[X-3,y+5]],k,q<1?1:0);}if(n>4)raio(p,x-1,y,.8,[1,1,.6]);},
+ 23:(p,x,y,n)=>{for(const [d,h,v] of [[],[[0,7,1]],[[-2,8,-1],[2,9,1]],[[-4,8,-1],[0,11,1],[4,8,1]],[[-5,9,-1],[-1,12,1],[3,10,-1],[6,7,1]],[[-6,9,-1],[-3,12,1],[0,14,-1],[3,12,1],[6,9,1]]][n])for(let j=0;j<h;j++){const o=Math.sin(j*.7*v)*1.6;p(x+d+o,y+6-j,j>h-3?[.52,.86,.40]:C.terra.d);p(x+d+o+1,y+6-j,j>h-3?[.30,.62,.28]:C.terra.b);if(n>3&&j%4===2)p(x+d+o+2*v,y+6-j,[1,.9,.7]);}},
+ 24:(p,x,y,n)=>{const c=n>4?C.azul:C.fogo;if(n>2)for(let a=0;a<30;a++){const g=a/30*TAU;p(x+Math.cos(g)*7.4,y+Math.sin(g)*7.4,a%3?c.b:c.e);}cora(p,x,y,[0,3,4,4,4.6,5.2][n],c);},
+ 25:(p,x,y,n)=>{floco(p,x,y,[0,4,5,6.4,6.4,7.4][n],AG);if(n>3)for(let a=0;a<6;a++){const g=a*1.0472+.52;p(x+Math.cos(g)*6.6,y+Math.sin(g)*6.6,BR);if(n>4)p(x+Math.cos(g)*5,y+Math.sin(g)*5,AG.d);}},
+ 26:(p,x,y,n)=>{const r=[0,4,5,6,6.8,7.6][n];roda(p,x,y,r,2+(n>2?1:0),VE,-1);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(i*i+j*j<(n>2?6:3))p(x+i,y+j,[.05,.04,.10]);if(n>4)raio(p,x,y,.6,[1,1,.6]);},
+ 27:(p,x,y,n)=>homem(p,x,y,[0,.75,.95,1.1,1.25,1.4][n],n>4?C.magma:C.terra)});
 // g: quanto da cor aparece (1 inteiro, 0 só a silhueta)
 window.Icone=(P,i,n,x,y,g=1,cor=[.30,.25,.36])=>{T[i]((a,b,c,k=1)=>P.ponto(a+P.cam[0],b+P.cam[1],g>=1?c:c.map((v,z)=>v*g+cor[z]*(1-g)*(.55+.6*(c[0]+c[1]+c[2])/3)),k),x,y,n);};
 })();

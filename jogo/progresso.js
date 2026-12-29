@@ -44,9 +44,9 @@ const ESCRITOS={16:['Ampulheta','O tempo para para todo mundo, menos para você'
 const ALMAS={bianca:['Bianca','Um raio dela cai sozinho no inimigo'],tome:['Tomé','Entra na frente e segura um golpe inteiro'],corvo:['Corvo','Quem você vence levanta e luta por você']};
 // e cada forma só chega na sua hora: começo, meio e fim do jogo. devolve o nível que falta, ou 0
 const NIVEL=[0,2,6,11,16],pedeMag=(s,i)=>{const n=s.mag[i]||1;return n<5&&(s.mp[i]||0)+1>=passos(n)&&s.nivel<NIVEL[n]?NIVEL[n]:0;};
-function sobeMag(s,i){const n=s.mag[i]||1;if(i>15||!s.sim[i]||!s.els.includes(i&3)||n>=5||s.pts<1||pedeMag(s,i))return 0;s.pts--;const q=(s.mp[i]||0)+1;if(q<passos(n)){s.mp[i]=q;return 1;}s.mp[i]=0;s.mag[i]=n+1;return 2;}
+function sobeMag(s,i){const n=s.mag[i]||1;if(i===16||i===17||!s.sim[i]||!s.els.includes(i&3)||n>=5||s.pts<1||pedeMag(s,i))return 0;s.pts--;const q=(s.mp[i]||0)+1;if(q<passos(n)){s.mp[i]=q;return 1;}s.mp[i]=0;s.mag[i]=n+1;return 2;}
 // misturas: três formas, um ponto por forma. a segunda espera o nível 8 e a terceira o 14, e só sobe a que ele já descobriu
-const NIVELF=[0,8,14],TODASF=[...Array(16)].flatMap((_,a)=>[...Array(15-a)].map((_,k)=>a*16+a+1+k)),formaDe=(s,k)=>(s.fm&&s.fm[k])||1,podeJuntar=(s,k)=>[k>>4,k&15].every(i=>s.sim[i]&&s.els.includes(i&3)),sabeFus=(s,k)=>!!s.fus[k]&&podeJuntar(s,k);
+const NIVELF=[0,8,14],TODASF=[...Array(16)].flatMap((_,a)=>[...Array(15-a)].map((_,k)=>a*16+a+1+k)),formaDe=(s,k)=>(s.fm&&s.fm[k])||1,podeJuntar=(s,k)=>N.parDe(+k).every(i=>s.sim[i]&&s.els.includes(i&3)),sabeFus=(s,k)=>!!s.fus[k]&&podeJuntar(s,k);
 const pedeFus=(s,k)=>{const n=formaDe(s,k);return n<3&&s.nivel<NIVELF[n]?NIVELF[n]:0;},podeFus=(s,k)=>s.pts>0&&formaDe(s,k)<3&&sabeFus(s,k)&&!pedeFus(s,k);
 function sobeFus(s,k){if(!podeFus(s,k))return 0;s.pts--;return s.fm[k]=formaDe(s,k)+1;}
 // quantos pontos ainda faltam para ter na última forma todas as misturas que ele consegue desenhar

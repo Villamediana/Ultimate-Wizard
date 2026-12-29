@@ -17,28 +17,28 @@ function ganha(s,x){let sobe=0;s.ped+=x;while(s.ped>=precisa(s.nivel)){s.ped-=pr
 function gasta(s,id){const c=custoHab(h_(s,id));if(!G.HAB.some(h=>h.id===id)||s.pts<c)return false;s.pts-=c;s.hab[id]=h_(s,id)+1;return true;}
 // ---------- aprender símbolos ----------
 // todo mundo nasce com o disparo e a defesa do seu elemento
-const defesa=e=>e===3?11:12+e,tipo=i=>i===15?4:i>11?3:i>>2,CUSTA=[4,3,5,3,4];
-// cada um é de um elemento. no nível 80 escolhe um segundo, para sempre, e não passa disso: é o que faz um mago ser diferente do outro.
+const defesa=e=>e===3?11:12+e,tipo=i=>i>23?6:i>19?5:i===15?4:i>11?3:i>>2,CUSTA=[4,3,5,3,4,5,6],tem16=i=>N.SIMBOLOS.includes(i);
+// cada um é de um elemento. no nível 4 escolhe um segundo, para sempre, e não passa disso: é o que faz um mago ser diferente do outro.
 // é surpresa: antes da hora nenhuma tela mostra os outros elementos
-const SEGUNDO=80,cabem=nivel=>nivel>=SEGUNDO?2:1;
+const SEGUNDO=4,cabem=nivel=>nivel>=SEGUNDO?2:1;
 // devolve {custo, nivel}: o que falta para aprender o símbolo i. do próprio elemento é mais cedo e mais barato
-function pede(s,i){const e=i&3,tem=s.els.includes(e),k=tipo(i),casa=e===s.casa;if(!tem){if(s.els.length>1)return{custo:0,nivel:0,cheio:1};return k===0?{custo:4,nivel:SEGUNDO}:{custo:0,nivel:0,antes:e};}const b=casa?0:SEGUNDO;return{custo:CUSTA[k],nivel:b+[0,2,5,1,3][k]};}
-function aprende(s,i){if(i>15||s.sim[i])return false;const q=pede(s,i);if(q.cheio||q.antes!=null||s.nivel<q.nivel||s.pts<q.custo)return false;s.pts-=q.custo;s.sim[i]=1;s.mag[i]=1;if(!s.els.includes(i&3))s.els.push(i&3);return true;}
-// quem é de antes dessa regra e tem elemento demais volta ao seu, e recebe cada ponto que gastou nos outros. devolve quantos
-function acerta(s){if(s.els.length<=cabem(s.nivel))return 0;const fora=i=>i<16&&(i&3)!==s.casa;let v=0;for(const c of Object.keys(s.sim)){const i=+c;if(!fora(i))continue;v+=CUSTA[tipo(i)]+(s.mp[i]|0);for(let k=1;k<(s.mag[i]||1);k++)v+=G.passos(k);delete s.sim[i];delete s.mag[i];delete s.mp[i];}
-  for(const l of [s.fus,s.fm])for(const k of Object.keys(l))if(fora(k>>4)||fora(k&15)){if(l===s.fm)v+=l[k]-1;delete l[k];}for(const c in s.qd||{})if(s.qd[c].some(fora))delete s.qd[c];if(s.qua)s.qua=s.qua.filter(r=>r&&!r.some(fora));s.els=[s.casa];s.pts+=v;return v;}
+function pede(s,i){const e=i&3,tem=s.els.includes(e),k=tipo(i),casa=e===s.casa;if(!tem){if(s.els.length>1)return{custo:0,nivel:0,cheio:1};return k===0?{custo:4,nivel:SEGUNDO}:{custo:0,nivel:0,antes:e};}const b=casa?0:SEGUNDO;return{custo:CUSTA[k],nivel:b+[0,2,5,1,3,7,10][k]};}
+function aprende(s,i){if(!tem16(i)||s.sim[i])return false;const q=pede(s,i);if(q.cheio||q.antes!=null||s.nivel<q.nivel||s.pts<q.custo)return false;s.pts-=q.custo;s.sim[i]=1;s.mag[i]=1;if(!s.els.includes(i&3))s.els.push(i&3);return true;}
+// quem é de antes dessa regra e tem elemento demais volta ao seu, escolhe de novo o segundo e recebe cada ponto que gastou nos outros. devolve quantos
+function acerta(s){if(s.els.length<=cabem(s.nivel))return 0;const fora=i=>tem16(i)&&(i&3)!==s.casa;let v=0;for(const c of Object.keys(s.sim)){const i=+c;if(!fora(i))continue;v+=CUSTA[tipo(i)]+(s.mp[i]|0);for(let k=1;k<(s.mag[i]||1);k++)v+=G.passos(k);delete s.sim[i];delete s.mag[i];delete s.mp[i];}
+  for(const l of [s.fus,s.fm])for(const k of Object.keys(l))if(N.parDe(+k).some(fora)){if(l===s.fm)v+=l[k]-1;delete l[k];}for(const c in s.qd||{})if(s.qd[c].some(fora))delete s.qd[c];if(s.qua)s.qua=s.qua.filter(r=>r&&!r.some(fora));s.els=[s.casa];s.pts+=v;return v;}
 // ---------- nascer ----------
 const CARAS=6,CORES=6,limpa=n=>String(n||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12);
 function novo({nome,el=0,cara=0,cor=0}={}){const s={...G.novo(),on:1,nome:limpa(nome)||'Mago',casa:el&3,cara:(cara|0)%CARAS,cor:(cor|0)%CORES,nivel:1,topo:1,pts:6,hist:1};s.els=[s.casa];for(const i of [s.casa,defesa(s.casa)]){s.sim[i]=1;s.mag[i]=1;}return s;}
 // o que ele leva da bolsa para baixo: o cajado na mão, as poções do cinto e a chama engarrafada
 const mochila=b=>{const a=b&&b.armas?.find(q=>q.u===b.usa);return{arma:a?{b:a.b,m:a.m,c:a.c.slice()}:null,poc:b?Math.min(BL.LEVA,b.poc|0):0,cha:b&&b.chama>0?1:0};};
 // só o que a luta precisa saber dele: é isto que viaja pela rede
-const ficha=s=>({nome:s.nome,casa:s.casa,cara:s.cara,cor:s.cor|0,nivel:s.nivel,hab:{...s.hab},els:s.els.slice(),sim:Object.keys(s.sim).map(Number).filter(i=>i<16),mag:{...s.mag},mp:{...s.mp},fm:{...s.fm},...mochila(s.bolsa)});
+const ficha=s=>({nome:s.nome,casa:s.casa,cara:s.cara,cor:s.cor|0,nivel:s.nivel,hab:{...s.hab},els:s.els.slice(),sim:Object.keys(s.sim).map(Number).filter(tem16),mag:{...s.mag},mp:{...s.mp},fm:{...s.fm},...mochila(s.bolsa)});
 // uma ficha é possível? soma o que ela gastou e compara com o que o nível dá. barra número inventado
-function confere(f){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!f||!int(f.nivel,1,100000)||!int(f.casa,0,3)||!int(f.cara,0,CARAS-1)||!int(f.cor,0,CORES-1)||typeof f.nome!=='string'||!Array.isArray(f.els)||!Array.isArray(f.sim)||f.arma!=null&&!BL.boa(f.arma)||!int(f.poc|0,0,BL.LEVA)||!int(f.cha|0,0,1)||f.els.length>cabem(f.nivel)||f.sim.length>16)return false;let tem=6;for(let n=2;n<=Math.min(f.nivel,4000);n++)tem+=pontos(n);let g=0;
+function confere(f){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!f||!int(f.nivel,1,100000)||!int(f.casa,0,3)||!int(f.cara,0,CARAS-1)||!int(f.cor,0,CORES-1)||typeof f.nome!=='string'||!Array.isArray(f.els)||!Array.isArray(f.sim)||f.arma!=null&&!BL.boa(f.arma)||!int(f.poc|0,0,BL.LEVA)||!int(f.cha|0,0,1)||f.els.length>cabem(f.nivel)||f.sim.length>N.SIMBOLOS.length)return false;let tem=6;for(let n=2;n<=Math.min(f.nivel,4000);n++)tem+=pontos(n);let g=0;
   for(const id in f.hab||{}){if(!G.HAB.some(h=>h.id===id)||!int(f.hab[id],0,600))return false;for(let r=0;r<f.hab[id];r++)g+=custoHab(r);}
   if(new Set(f.els).size!==f.els.length||!f.els.every(e=>int(e,0,3))||!f.els.includes(f.casa)||new Set(f.sim).size!==f.sim.length)return false;
-  for(const i of f.sim){if(!int(i,0,15)||!f.els.includes(i&3))return false;const n=f.mag&&f.mag[i]||1;if(!int(n,1,5))return false;for(let k=1;k<n;k++)g+=G.passos(k);g+=Math.max(0,Math.min(4,f.mp&&f.mp[i]|0));if(i!==f.casa&&i!==defesa(f.casa))g+=CUSTA[tipo(i)];}
+  for(const i of f.sim){if(!tem16(i)||!f.els.includes(i&3))return false;const n=f.mag&&f.mag[i]||1;if(!int(n,1,5))return false;for(let k=1;k<n;k++)g+=G.passos(k);g+=Math.max(0,Math.min(4,f.mp&&f.mp[i]|0));if(i!==f.casa&&i!==defesa(f.casa))g+=CUSTA[tipo(i)];}
   for(const k in f.fm||{}){if(!N.FUSOES[k]||!int(f.fm[k],1,3))return false;g+=f.fm[k]-1;}return g<=tem+1;}
 // força de luta num número só, para juntar gente parecida
 const forca=f=>{const t=talentos({nivel:f.nivel,hab:f.hab||{}})[0];let m=0;for(const i of f.sim)m+=(f.mag[i]||1);let e=0;for(const k in f.fm||{})e+=f.fm[k]-1;return Math.round(100*Math.sqrt(t.dano*(100+t.vida)/100/t.res)*(1+.02*m+.004*Math.min(60,e)));};
@@ -46,7 +46,7 @@ const forca=f=>{const t=talentos({nivel:f.nivel,hab:f.hab||{}})[0];let m=0;for(c
 function entra(L,f,o={}){const T=talentos({nivel:f.nivel,hab:f.hab||{}}),B=o.bon||{},bn={el:[0,0,0,0],crit:0,reac:0,fus:0,suga:0,eco:0,furia:0},don={};bn.el[f.casa]+=.15;for(const id in B){const b=BENCAO[id];if(b&&b.f)for(const t of T)b.f(t,B[id],bn,don,t===T[0]);}BL.veste(f.arma,T,bn,don,f.casa);
   const m=L.entra({x:o.x,y:o.y,time:o.time||0,modelo:8+f.cara,fixa:f.cor?3+f.cor:f.casa,els:f.els.slice(),T,mag:f.mag,don,mira:o.mira??48,nome:f.nome});m.eu_=1;m.mp=f.mp||{};m.mf=f.fm||{};m.cp=G.corpo({hab:f.hab||{}});m.sabe=f.sim;m.casa=m.capa=f.casa;m.caj=f.arma||null;m.el=f.casa;m.t=m.T[m.el];m.bn=bn;m.almas={tome:B.guarda?1:0};m.viu=1;return m;}
 // gasta como gente: aprende o que dá, sobe magia, e o resto no corpo e nas misturas
-function investe(s,r){let k=0;while(k++<3000){const q=r();let fez=0;if(q<.30)for(let i=0,j=(r()*16)|0;i<16;i++){const z=(i+j)&15;if(aprende(s,z)){fez=1;break;}}if(!fez&&q<.55){const l=Object.keys(s.sim).map(Number);fez=G.sobeMag(s,l[(r()*l.length)|0]);}if(!fez&&q<.70){const k=G.TODASF.filter(k=>[k>>4,k&15].every(i=>s.sim[i])&&G.formaDe(s,k)<3);if(k.length){const z=k[(r()*Math.min(8,k.length))|0];s.fus[z]=1;fez=G.sobeFus(s,z);}}if(!fez&&q>.45){const h=['casca','punho','casca','punho','calo','calma','pulmao'][(r()*7)|0];fez=gasta(s,h);}if(!s.pts)break;}return s;}
+function investe(s,r){let k=0;while(k++<3000){const q=r();let fez=0;if(q<.30)for(let i=0,j=(r()*16)|0;i<16;i++){const z=(i+j)&15;if(aprende(s,z)){fez=1;break;}}if(!fez&&q<.55){const l=Object.keys(s.sim).map(Number);fez=G.sobeMag(s,l[(r()*l.length)|0]);}if(!fez&&q<.70){const k=G.TODASF.filter(k=>N.parDe(k).every(i=>s.sim[i])&&G.formaDe(s,k)<3);if(k.length){const z=k[(r()*Math.min(8,k.length))|0];s.fus[z]=1;fez=G.sobeFus(s,z);}}if(!fez&&q>.45){const h=['casca','punho','casca','punho','calo','calma','pulmao'][(r()*7)|0];fez=gasta(s,h);}if(!s.pts)break;}return s;}
 // um mago de robô: nasce no nível pedido e gasta os pontos sozinho. a mesma semente dá sempre o mesmo
 const NOMES=['Aldo','Brisa','Cael','Dora','Enzo','Flora','Guto','Helga','Ivo','Juno','Kira','Lenor','Mirna','Nilo','Odete','Pavel','Quim','Rute','Saulo','Tarsa','Ugo','Vera','Wando','Xênia','Yuri','Zilda','Bruno','Célia','Davi','Elza'];
 function robo(sem,nv,el){const r=N.sorteio(sem|0),s=novo({nome:NOMES[(r()*NOMES.length)|0],el:el??(r()*4|0),cara:(r()*CARAS)|0,cor:(r()*CORES)|0});investe(s,r);for(let n=2;n<=nv;n++){s.nivel=n;s.topo=n;s.pts+=pontos(n);investe(s,r);}return s;}

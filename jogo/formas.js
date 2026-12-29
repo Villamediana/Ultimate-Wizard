@@ -129,5 +129,7 @@ function boca(P,el,nv,x,y,ux,uy,t,b){if(el===1||el===2)return window.Encanto.boc
 function ronda(P,g,c,x,y,rx,ry,n,a0,o={}){for(let q=0;q<n;q++){const a=a0+q*6.283/n,s=o.s||1,X=x+Math.cos(a)*rx,Y=y+Math.sin(a)*ry,dx=-Math.sin(a)*s,dy=Math.cos(a)*s*ry/rx,l=Math.hypot(dx,dy)||1;figura((i,j,k,z)=>P.pontoD(i,j,k,z,Y+(o.b??10)),g,c,X,Y-(o.z||0),dx/l,dy/l,{e:o.e||.6,t:o.t||0,bal:o.bal||0,quadro:o.quadro||0,a:o.a});}}
 // a mão de pedra que sai do chão: h de 0 a 1 é quanto já subiu
 function mao(P,x,y,h,e,cor){const g=F.punho[0],C=COR[cor],W=Math.round(g.h*e),H=Math.round(g.w*e*1.25),sobe=Math.round(H*h);for(let j=0;j<sobe;j++)for(let i=0;i<W;i++){const u=g.w-1-(j/(e*1.25)|0),v=i/e|0,c=u<0?(v>1&&v<g.h-2?(v+j)%5===0?'b':'c':'.'):g.l[v][u];if(c==='.')continue;P.pontoD(x-W/2+i,y-sobe+j,C[c]||C.c,1,y+3);}}
-window.Formas={F,COR,TIRO,figura,corpo,tem,tiro,boca,ronda,mao};
+// uma lança: haste fina, ponta larga e a brasa que fica para trás
+function lanca(P,p,X,Y,ux,uy,t,b){const C=p.azul?COR.azul:COR.fogo,n=15,pt=(x,y,c,k=1)=>P.pontoD(x,y,c,k,b+4);for(let i=-n;i<=7;i++){const u=(i+n)/(n+7),w=i>1?(7-i)*.62:i>-n+3?.55:1.3*Math.abs(Math.sin(t*22+i));for(let j=-Math.ceil(w);j<=w;j++)if(Math.abs(j)<=w+.2)pt(X+ux*i-uy*j,Y+uy*i+ux*j,i>4?[1,1,.92]:Math.abs(j)>w-.9&&i>1?C.c:u>.55?C.e:u>.25?C.d:C.b,.35+.65*u);}P.luz(X,Y,p.azul?.5:1.5,p.azul?.9:.7,p.azul?1.5:.25,1);}
+window.Formas={lanca,F,COR,TIRO,figura,corpo,tem,tiro,boca,ronda,mao};
 })();

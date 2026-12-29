@@ -4,16 +4,16 @@
 'use strict';
 const N=window.Nucleo,{T,COR8}=window.Tema,A=window.App.prototype,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x;
 // a pedra é uma grade de cinco por cinco. um símbolo ocupa uma casa, uma mistura ocupa duas. o canto de baixo é do botão de esquiva
-const NC=5,NL=5,LX=12.6,LY=11.4,RU=10,presa=c=>(c/NC|0)>2&&c%NC>2,LUGAR=[0,1,2,3,5,6,7,8,10,11,12,13,15,16,17,20,21,22],cor=i=>COR8[i>15?4:i&3],chave=r=>r.slice().sort((a,b)=>a-b).join('+');
+const NC=5,NL=5,LX=12.6,LY=11.4,RU=10,presa=c=>(c/NC|0)>2&&c%NC>2,LUGAR=[0,1,2,3,5,6,7,8,10,11,12,13,15,16,17,20,21,22],cor=i=>COR8[N.elDe(i)],doE=(s,e)=>N.SIMBOLOS.filter(i=>(i&3)===e&&(s.on||i<16)),chave=r=>r.slice().sort((a,b)=>a-b).join('+');
 const bate=(a,n,b,m)=>(a/NC|0)===(b/NC|0)&&a<b+m&&b<a+n,cabe=(c,n)=>{if(c<0||c>=NC*NL||c%NC+n>NC)return false;for(let i=0;i<n;i++)if(presa(c+i))return false;return true;},livre=(d,c,n)=>cabe(c,n)&&!Object.keys(d).some(q=>bate(+q,d[q].length,c,n));
 const vaga=(d,n)=>{for(const f of n>1?[c=>c%NC>2,()=>1]:[()=>1])for(let c=0;c<NC*NL;c++)if(f(c)&&livre(d,c,n))return c;return-1;};
 // não tem duas casas juntas? se houver casas soltas, quem está no caminho muda para elas
 const abre=(d,n)=>{let c=vaga(d,n);if(c>=0||n<2)return c;let m=null;for(let q=NC*NL;q--;){if(!cabe(q,n))continue;const no=Object.keys(d).filter(k=>bate(+k,d[k].length,q,n));if(no.some(k=>d[k].length>1)||m&&no.length>=m.no.length)continue;const x={...d};for(const k of no)delete x[k];x[q]=[0,0];const v=[];for(const k of no){const z=vaga(x,1);if(z<0)break;x[z]=d[k];v.push([k,z]);}if(v.length===no.length)m={c:q,no,v};}if(!m)return-1;const g=m.v.map(([k,z])=>[z,d[k]]);for(const k of m.no)delete d[k];for(const [z,o] of g)d[z]=o;return m.c;};
 Object.assign(A,{
-  tem_(i){const s=this.s;return!!s.sim[i]&&(i>15||s.els.includes(i&3));},
+  tem_(i){const s=this.s;return!!s.sim[i]&&(i===16||i===17||s.els.includes(i&3));},
   // o que está gravado. sem ninguém ter mexido: cada original no seu lugar, um elemento por coluna
   pedraQ(){const s=this.s;if(s.qd)return s.qd;if(s.qua){/* quadro antigo do Cooperativo: só vale guardar se a pessoa pôs mistura */const l=s.qua.filter(r=>r&&r.length&&r.length<3);s.qua=null;if(l.some(r=>r.length>1)){const d={};for(const r of l){const c=vaga(d,r.length);if(c>=0)d[c]=r;}return s.qd=d;}}
-    const d={};for(let i=0;i<18;i++)if(this.tem_(i))d[LUGAR[i]]=[i];return d;},
+    const d={};if(s.on){/* no Cooperativo, um elemento de cada lado, em duas colunas */s.els.forEach((e,q)=>doE(s,e).forEach((i,z)=>{if(this.tem_(i))d[(z>>1)*NC+(z&1)+q*3]=[i];}));return d;}for(let i=0;i<18;i++)if(this.tem_(i))d[LUGAR[i]]=[i];return d;},
   novoNaPedra_(i){const s=this.s;if(!s.qd||Object.values(s.qd).some(r=>r.length===1&&r[0]===i))return;const c=vaga(s.qd,1);if(c>=0)s.qd[c]=[i];},
   original_(){this.s.qd=null;this.som?.toca('ponto');this.vibra(12);this.salva();},
   ondeQ_(c,n,e){const col=c%NC,p=this.s.cfg.canhoto?NC-col-n:col;return[Math.round((1+p*LX)*e),Math.round((1.6+(c/NC|0)*LY)*e)];},
@@ -27,9 +27,9 @@ Object.assign(A,{
   // ---------- tela ----------
   ini_quadro(){this.mq=null;this.sq=null;this.negaQ=0;},
   medQ_(){const {W,H}=this,y0=this.topo+4,e=H-y0>=214?1.6:1.15,w=Math.round(64*e),h=Math.round(57*e),x=Math.round((W-w)/2),y=y0+21,yi=y+h+9;return{y0,e,x,y,w,h,yi,yb:yi+38};},
-  mistura_(a,b){const k=N.chaveFusao(a,b),F=a<16&&b<16&&a!==b&&this.s.fus&&this.s.fus[k]?N.FUSOES[k]:null;return F&&this.tem_(a)&&this.tem_(b)?[F.a,F.b]:null;},
+  mistura_(a,b){const k=N.chaveFusao(a,b),F=N.elDe(a)<4&&N.elDe(b)<4&&a!==b&&this.s.fus&&this.s.fus[k]?N.FUSOES[k]:null;return F&&this.tem_(a)&&this.tem_(b)?[F.a,F.b]:null;},
   // os símbolos que a pessoa tem, como na tela de Magias: uma coluna por elemento. em tela baixa, blocos lado a lado
-  grade_(){const {W,H}=this,M=this.medQ_(),o=[],els=[0,1,2,3].filter(e=>[0,1,2,3].some(f=>this.tem_(f*4+e))),g=[16,17].filter(i=>this.tem_(i)),pa=Math.min(23,Math.floor((H-M.yb-1)/4));if(pa>=19){const n=els.length+(g.length?1:0),cw=Math.min(30,(W-4)/n|0),x0=Math.round((W-cw*n)/2)+1;els.forEach((e,c)=>[0,1,2,3].filter(f=>this.tem_(f*4+e)).forEach(f=>o.push({i:f*4+e,x:x0+c*cw,y:M.yb+f*pa,w:cw-2,h:pa-3})));g.forEach((i,q)=>o.push({i,x:x0+els.length*cw,y:M.yb+q*pa,w:cw-2,h:pa-3}));return o;}
+  grade_(){const {W,H}=this,M=this.medQ_(),o=[];if(this.s.on){const s=this.s,pa=Math.min(23,Math.floor((H-M.yb-1)/3)),cw=s.els.length>1?28:34,x0=Math.round((W-cw*2*s.els.length)/2)+1;s.els.forEach((e,q)=>doE(s,e).filter(i=>this.tem_(i)).forEach((i,z)=>o.push({i,x:x0+(q*2+(z&1))*cw,y:M.yb+(z>>1)*pa,w:cw-2,h:pa-3})));return o;}const els=[0,1,2,3].filter(e=>[0,1,2,3].some(f=>this.tem_(f*4+e))),g=[16,17].filter(i=>this.tem_(i)),pa=Math.min(23,Math.floor((H-M.yb-1)/4));if(pa>=19){const n=els.length+(g.length?1:0),cw=Math.min(30,(W-4)/n|0),x0=Math.round((W-cw*n)/2)+1;els.forEach((e,c)=>[0,1,2,3].filter(f=>this.tem_(f*4+e)).forEach(f=>o.push({i:f*4+e,x:x0+c*cw,y:M.yb+f*pa,w:cw-2,h:pa-3})));g.forEach((i,q)=>o.push({i,x:x0+els.length*cw,y:M.yb+q*pa,w:cw-2,h:pa-3}));return o;}
     const l=els.map(e=>[0,1,2,3].map(f=>f*4+e).filter(i=>this.tem_(i)));if(g.length)l.push(g);l.forEach((q,b)=>q.forEach((i,j)=>o.push({i,x:2+(b&1)*59+j*14.4|0,y:M.yb+(b>>1)*19,w:13,h:17})));return o;},
   pares_Q(i){return this.grade_().filter(o=>this.mistura_(i,o.i)).map(o=>o.i);},
   acheQ_(x,y){const M=this.medQ_(),d=this.pedraQ();for(const q in d){const n=d[q].length,[dx,dy]=this.ondeQ_(+q,n,M.e);if(x>=M.x+dx-1&&x<M.x+dx+n*LX*M.e&&y>=M.y+dy-2&&y<M.y+dy+LY*M.e)return{r:d[q],de:+q,on:'pedra'};}
@@ -61,7 +61,7 @@ Object.assign(A,{
     // o que está formado: um símbolo, ou os dois juntos. daqui vai para a pedra. o encaixe vazio espera o outro
     const r=leva?m.r:this.sq,na=r&&this.deQ_(r)!=null,um=!leva&&r&&r.length===1?r[0]:-1,par=um<0?[]:this.pares_Q(um),vao=(x,p)=>{for(let j=0;j<19;j++)for(let i=0;i<18;i++){const bo=!i||!j||i===17||j===18;if((i<2||i>15)&&(j<2||j>16)&&i+j!==2&&bo)continue;if(bo?((i+j)%4<2):0)U.ret(x+i,M.yi+j,1,1,p?[196,150,255].map(v=>v*(.6+.4*Math.sin(this.t*.2))):[74,58,88]);}},mais=x=>{U.ret(x,M.yi+9,5,1,T.fraco);U.ret(x+2,M.yi+7,1,5,T.fraco);};
     if(!r){vao(W/2-24|0,0);mais(W/2-2|0);vao(W/2+7|0,0);}
-    else{const n=r.length,w1=n>1?37:20,F=n>1?N.FUSOES[N.chaveFusao(r[0],r[1])]:null,tx=F?F.x:r[0]>15?(r[0]===16?'Para o tempo dos outros':'Faz aparecer outro de você'):window.Magias.MAG[r[0]][0].x,tr=this.negaQ>0?Math.round(Math.sin(this.negaQ*1.9)*2):0,no=leva&&m.on!=='pedra';
+    else{const n=r.length,w1=n>1?37:20,F=n>1?N.FUSOES[N.chaveFusao(r[0],r[1])]:null,tx=F?F.x:N.elDe(r[0])>3?(r[0]===16?'Para o tempo dos outros':'Faz aparecer outro de você'):window.Magias.MAG[r[0]][0].x,tr=this.negaQ>0?Math.round(Math.sin(this.negaQ*1.9)*2):0,no=leva&&m.on!=='pedra';
       if(no)U.ret(6,M.yi+1,w1-4,17,[18,12,25]);else{this.runa_(4+tr,M.yi-1,w1,21,{c:na?[46,37,56]:[84,66,102],ouro:!na});this.riscos_(r,4+tr+3+(n>1?0:1),M.yi+3,13,16,na?c=>c.map(v=>v*.62):null);if(this.formaQ>0)for(let q=0;q<10;q++){const a=q*.63,z=(14-this.formaQ)*1.6+4;U.ret(4+w1/2+Math.cos(a)*z*1.3,M.yi+9+Math.sin(a)*z*.8,1,1,cor(r[q%n]),this.formaQ/14);}}
       if(par.length){mais(27);vao(35,1);}const tx0=par.length?58:w1+10;U.txt(F?F.n:window.Simbolos.S[r[0]].n,tx0,M.yi-2,T.ouro);U.quebra(tx+'.',W-tx0-2).slice(0,3).forEach((l,q)=>U.txt(l,tx0,M.yi+8+q*8,[190,174,198]));}
     // os símbolos. com um escolhido, acendem os que formam uma mistura que ela já conhece

@@ -2,7 +2,7 @@
 // Símbolos: 0 Chama 1 Jorro 2 Sopro 3 Pedra | 4 Roda 5 Redemoinho 6 Vendaval 7 Tremor | 8 Meteoro 9 Cura 10 Raio 11 Casca
 (function(raiz){
 'use strict';
-const N=raiz.Nucleo,{q2,DX,DY,RAJ}=N,F=0,A=1,V=2,T=3,D={},chave=(a,b)=>a<b?a*16+b:b*16+a;
+const N=raiz.Nucleo,{q2,DX,DY,RAJ}=N,F=0,A=1,V=2,T=3,D={},/* os símbolos do Cooperativo passam de 16 e ganham uma faixa só deles */chave=(a,b)=>{if(a>b){const t=a;a=b;b=t;}return b<16?a*16+b:1024+a*32+b;},parDe=k=>k<1024?[k>>4,k&15]:[(k-1024)>>5,(k-1024)&31];
 // si: protege ou cura quem lança e não depende de mira, então sai assim que o desenho fecha
 const def=(a,b,n,x,f)=>{const c=f?String(f).split('=>').slice(1).join('=>'):'';D[chave(a,b)]={a,b,n,x,f,si:!!f&&[a,b].some(q=>q===9||q>=11&&q<15)&&!/\bd[xy]\b|\bo\b|m\.mira/.test(c)};};
 // o que cada mistura recebe: L luta, m quem lança, i índice, dx dy direção, k força pelo nível, o alvo {x,y}, r sorteio
@@ -158,6 +158,6 @@ Object.assign(D[chave(0,10)],{qs:40,seg:(L,m,i,dx,dy,k,q,n=1)=>{const d=q%4===1?
 // quem protege não pode machucar como quem só ataca: freio das formas 2 e 3 de algumas defesas, medido por testes/robos/fichas.js
 const DEF={'Braços de pedra':[.8,.5],'Cata-vento':[.65,.52],'Tromba d\'água':[1,.68],'Água-viva':[1,.62],'Farol':[.8,.78],'Armadura de brasa':[.5,.62],'Gaiola de raios':[1,.62],'Fosso':[1,.6],'Aurora':[.5,.62],'Manto do vento':[1,.75],'Colosso':[1,.8],'Coração de pedra':[.72,.64]};
 // a força de cada mistura, em cada forma, foi medida por testes/robos/pesos.js
-Object.assign(N,{FUSOES:D,chaveFusao:chave,PESOS:N.PESOS||{},peso:(k,n)=>{const p=N.PESOS[k];return p?p[n-1]:1.7*[1,1.12,1.25][n-1]*(DEF[D[k].n]?.[n-2]??1);},FERRA:{enrola,anel,tiro,giro,cai,poca,onda,depois,perto,sua,cura,casca,pinta,area,esc,chao,mano,gol}});
+Object.assign(N,{FUSOES:D,chaveFusao:chave,parDe,PESOS:N.PESOS||{},peso:(k,n)=>{const p=N.PESOS[k];return p?p[n-1]:1.7*[1,1.12,1.25][n-1]*(DEF[D[k].n]?.[n-2]??1);},FERRA:{enrola,anel,tiro,giro,cai,poca,onda,depois,perto,sua,cura,casca,pinta,area,esc,chao,mano,gol}});
 if(typeof module!=='undefined')module.exports=D;
 })(typeof globalThis!=='undefined'?globalThis:this);
