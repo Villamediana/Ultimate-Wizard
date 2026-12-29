@@ -1,5 +1,6 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.15.19',d:'29/12/2026',n:['No Cooperativo cada um tem um elemento só: o que escolheu na praia','Quem já tinha mais recebe todos os pontos de volta']},
  {v:'0.15.18',d:'29/12/2026',n:['Ajustes por dentro do jogo']},
  {v:'0.15.17',d:'29/12/2026',n:['Cena nova no túmulo da biblioteca, logo depois da luta']},
  {v:'0.15.16',d:'28/12/2026',n:['O raio da Bianca e a casca do Tomé entram sozinhos no Quadro quando o elemento chega']},

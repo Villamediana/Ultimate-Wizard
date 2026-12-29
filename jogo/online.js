@@ -16,7 +16,7 @@ const vai0=A.vai;
 Object.assign(A,{
   vai(tela,d){if(campo&&tela!=='grupo')tiraCampo();return vai0.call(this,tela,d);},
   // ---------- quem está em uso: a história guarda o Nico num lugar, o online guarda o mago em outro ----------
-  entraOnline(){if(!this.s.on){this.sH=this.s;const g=le(CH);this.mago=g&&g.on?{...MG.novo(),...g}:null;if(this.mago){if(!N.TRES&&this.mago.qua)this.mago.qua=this.mago.qua.map(r=>r&&r.length>2?r.slice(0,2):r);this.mago.cfg=this.sH.cfg;this.s=this.mago;}this.JnH=this.Jn;this.Jn=null;}this.rede=this.rede||new window.Rede(m=>this.daRede(m));if(this.s.on)this.rede.liga(()=>MG.ficha(this.s));this.vai(this.s.on?'online':'chegada');},
+  entraOnline(){if(!this.s.on){this.sH=this.s;const g=le(CH);this.mago=g&&g.on?{...MG.novo(),...g}:null;if(this.mago){if(!N.TRES&&this.mago.qua)this.mago.qua=this.mago.qua.map(r=>r&&r.length>2?r.slice(0,2):r);this.mago.cfg=this.sH.cfg;this.s=this.mago;if(MG.acerta(this.s))this.salva();}this.JnH=this.Jn;this.Jn=null;}this.rede=this.rede||new window.Rede(m=>this.daRede(m));if(this.s.on)this.rede.liga(()=>MG.ficha(this.s));this.vai(this.s.on?'online':'chegada');},
   saiOnline(){this.rede?.desliga();this.grupo=null;if(this.sH){this.sH.cfg=this.s.cfg;this.s=this.sH;this.sH=null;}this.Jn=this.JnH||null;this.JnH=null;this.saiu=1;this.salva();this.vai('titulo');},
   noOnline(){return!!this.s.on;},
   poeCampo_(x,y,w,h,val,max,dica,muda){poeCampo(this,x,y,w,h,val,max,{dica,muda});},
@@ -102,7 +102,7 @@ Object.assign(A,{
     if(a==='segueI'){const g=le(CI);if(g&&g.ini){g.ini.jog[0].ficha=MG.ficha(s);this.comecaI(g.ini);}return true;}if(a==='novaI'){const h=+b;if(this.tela==='infinito'&&!this.modoI&&le(CI)&&this.certeza!==h){this.certeza=h;return true;}this.certeza=0;this.comecaI(I.comeca(um(),[{id:'eu',ficha:MG.ficha(s)}],h));return true;}
     if(a==='salaCria'){r.manda({t:'ficha',ficha:MG.ficha(s)});r.manda({t:'salaCria'});return true;}if(a==='salaTem'){this.grupo=null;r.manda({t:'ficha',ficha:MG.ficha(s)});this.vai('grupo');return true;}if(a==='comecaG'){r.manda({t:'comeca',horda:+b});return true;}
     if(a==='buscar'){if(r.manda({t:'duelo',on:1}))this.busca=1;return true;}if(a==='paraBusca'){r.manda({t:'duelo',on:0});this.busca=0;return true;}
-    if(a==='aprende'){if(MG.aprende(s,+b)){this.novoNaPedra_(+b);this.salva();this.som?.toca('nivel');this.vibra(40);this.brilho={k:+b,n:1,t:26,f:1};this.sel=this.prox_(+b);}return true;}
+    if(a==='aprende'){/* o segundo elemento não muda mais: pede dois toques */if(!s.els.includes(b&3)&&this.certezaE!==+b){this.certezaE=+b;return true;}this.certezaE=null;if(MG.aprende(s,+b)){this.novoNaPedra_(+b);this.salva();this.som?.toca('nivel');this.vibra(40);this.brilho={k:+b,n:1,t:26,f:1};this.sel=this.prox_(+b);}return true;}
     if(a==='pausa'&&this.tela==='jogo'){const Q=this.Jn;if(Q.rede&&Q.modo==='infinito'&&!this.pausado)r.manda({t:'pausa',on:1});this.vai('pausa',{de:'jogo'});return true;}
     if(a==='titulo'){this.larga();return true;}
     if(a==='volta'){const t=this.tela,d=this.d.de;if(t==='online')this.saiOnline();else if(t==='grupo'){if(this.grupo)r.manda({t:'salaSai'});this.grupo=null;this.vai('infinito');}else if(t==='duelo'){if(this.busca)r.manda({t:'duelo',on:0});this.vai('online');}else if(t==='infinito'||t==='ranking'||t==='fim')this.vai('online');else if(t==='pausa'){if(this.pausado)r.manda({t:'pausa',on:0});this.vai('jogo');}else if(d==='perfil')this.vai('perfil',{de:'jogo'});else if(d==='jogo')this.vai('jogo');else this.vai('online');return true;}

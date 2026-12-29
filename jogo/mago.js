@@ -17,17 +17,23 @@ function ganha(s,x){let sobe=0;s.ped+=x;while(s.ped>=precisa(s.nivel)){s.ped-=pr
 function gasta(s,id){const c=custoHab(h_(s,id));if(!G.HAB.some(h=>h.id===id)||s.pts<c)return false;s.pts-=c;s.hab[id]=h_(s,id)+1;return true;}
 // ---------- aprender símbolos ----------
 // todo mundo nasce com o disparo e a defesa do seu elemento
-const defesa=e=>e===3?11:12+e,tipo=i=>i===15?4:i>11?3:i>>2,ABRE=[0,4,9,14],CUSTA=[4,3,5,3,4];
+const defesa=e=>e===3?11:12+e,tipo=i=>i===15?4:i>11?3:i>>2,CUSTA=[4,3,5,3,4];
+// cada um é de um elemento. no nível 80 escolhe um segundo, para sempre, e não passa disso: é o que faz um mago ser diferente do outro.
+// é surpresa: antes da hora nenhuma tela mostra os outros elementos
+const SEGUNDO=80,cabem=nivel=>nivel>=SEGUNDO?2:1;
 // devolve {custo, nivel}: o que falta para aprender o símbolo i. do próprio elemento é mais cedo e mais barato
-function pede(s,i){const e=i&3,tem=s.els.includes(e),k=tipo(i),casa=e===s.casa;if(!tem){const n=ABRE[Math.min(3,s.els.length)];return k===0?{custo:4,nivel:n}:{custo:0,nivel:0,antes:e};}const b=casa?0:ABRE[Math.max(1,Math.min(3,s.els.indexOf(e)))];return{custo:CUSTA[k],nivel:b+[0,2,5,1,3][k]};}
-function aprende(s,i){if(i>15||s.sim[i])return false;const q=pede(s,i);if(q.antes!=null||s.nivel<q.nivel||s.pts<q.custo)return false;s.pts-=q.custo;s.sim[i]=1;s.mag[i]=1;if(!s.els.includes(i&3))s.els.push(i&3);return true;}
+function pede(s,i){const e=i&3,tem=s.els.includes(e),k=tipo(i),casa=e===s.casa;if(!tem){if(s.els.length>1)return{custo:0,nivel:0,cheio:1};return k===0?{custo:4,nivel:SEGUNDO}:{custo:0,nivel:0,antes:e};}const b=casa?0:SEGUNDO;return{custo:CUSTA[k],nivel:b+[0,2,5,1,3][k]};}
+function aprende(s,i){if(i>15||s.sim[i])return false;const q=pede(s,i);if(q.cheio||q.antes!=null||s.nivel<q.nivel||s.pts<q.custo)return false;s.pts-=q.custo;s.sim[i]=1;s.mag[i]=1;if(!s.els.includes(i&3))s.els.push(i&3);return true;}
+// quem é de antes dessa regra e tem elemento demais volta ao seu, e recebe cada ponto que gastou nos outros. devolve quantos
+function acerta(s){if(s.els.length<=cabem(s.nivel))return 0;const fora=i=>i<16&&(i&3)!==s.casa;let v=0;for(const c of Object.keys(s.sim)){const i=+c;if(!fora(i))continue;v+=CUSTA[tipo(i)]+(s.mp[i]|0);for(let k=1;k<(s.mag[i]||1);k++)v+=G.passos(k);delete s.sim[i];delete s.mag[i];delete s.mp[i];}
+  for(const l of [s.fus,s.fm])for(const k of Object.keys(l))if(fora(k>>4)||fora(k&15)){if(l===s.fm)v+=l[k]-1;delete l[k];}for(const c in s.qd||{})if(s.qd[c].some(fora))delete s.qd[c];if(s.qua)s.qua=s.qua.filter(r=>r&&!r.some(fora));s.els=[s.casa];s.pts+=v;return v;}
 // ---------- nascer ----------
 const CARAS=6,CORES=6,limpa=n=>String(n||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12);
 function novo({nome,el=0,cara=0,cor=0}={}){const s={...G.novo(),on:1,nome:limpa(nome)||'Mago',casa:el&3,cara:(cara|0)%CARAS,cor:(cor|0)%CORES,nivel:1,topo:1,pts:6,hist:1};s.els=[s.casa];for(const i of [s.casa,defesa(s.casa)]){s.sim[i]=1;s.mag[i]=1;}return s;}
 // só o que a luta precisa saber dele: é isto que viaja pela rede
 const ficha=s=>({nome:s.nome,casa:s.casa,cara:s.cara,cor:s.cor|0,nivel:s.nivel,hab:{...s.hab},els:s.els.slice(),sim:Object.keys(s.sim).map(Number).filter(i=>i<16),mag:{...s.mag},mp:{...s.mp},fm:{...s.fm}});
 // uma ficha é possível? soma o que ela gastou e compara com o que o nível dá. barra número inventado
-function confere(f){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!f||!int(f.nivel,1,100000)||!int(f.casa,0,3)||!int(f.cara,0,CARAS-1)||!int(f.cor,0,CORES-1)||typeof f.nome!=='string'||!Array.isArray(f.els)||!Array.isArray(f.sim)||f.els.length>4||f.sim.length>16)return false;let tem=6;for(let n=2;n<=Math.min(f.nivel,4000);n++)tem+=pontos(n);let g=0;
+function confere(f){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!f||!int(f.nivel,1,100000)||!int(f.casa,0,3)||!int(f.cara,0,CARAS-1)||!int(f.cor,0,CORES-1)||typeof f.nome!=='string'||!Array.isArray(f.els)||!Array.isArray(f.sim)||f.els.length>cabem(f.nivel)||f.sim.length>16)return false;let tem=6;for(let n=2;n<=Math.min(f.nivel,4000);n++)tem+=pontos(n);let g=0;
   for(const id in f.hab||{}){if(!G.HAB.some(h=>h.id===id)||!int(f.hab[id],0,600))return false;for(let r=0;r<f.hab[id];r++)g+=custoHab(r);}
   if(new Set(f.els).size!==f.els.length||!f.els.every(e=>int(e,0,3))||!f.els.includes(f.casa)||new Set(f.sim).size!==f.sim.length)return false;
   for(const i of f.sim){if(!int(i,0,15)||!f.els.includes(i&3))return false;const n=f.mag&&f.mag[i]||1;if(!int(n,1,5))return false;for(let k=1;k<n;k++)g+=G.passos(k);g+=Math.max(0,Math.min(4,f.mp&&f.mp[i]|0));if(i!==f.casa&&i!==defesa(f.casa))g+=CUSTA[tipo(i)];}
@@ -69,10 +75,10 @@ const B_=[
  ['chama','Chama reserva','Levanta sozinho uma vez a cada seção',2,null],
  ['eco','Eco','Toda mistura acontece de novo, mais fraca',3,(t,n,b,d,u)=>{if(u)b.eco=.35+suave(n-1,.45,3);}],
  ['gigante','Sangue de gigante','+25% de Poder e +25% de vida',3,(t,n)=>{t.dano*=1+.25*n;t.vida=Math.round((100+t.vida)*(1+.25*n))-100;}],
- ['mestre','Mestre dos quatro','+20% de dano em todos os elementos e +12% nas misturas',3,(t,n,b,d,u)=>{if(u){for(let e=0;e<4;e++)b.el[e]+=.20*n;b.fus+=.12*n;}}]];
+ ['mestre','Mestre','+20% de dano e +12% nas misturas',3,(t,n,b,d,u)=>{if(u){for(let e=0;e<4;e++)b.el[e]+=.20*n;b.fus+=.12*n;}}]];
 const BENCAO={},BENCAOS=B_.map(([id,n,x,r,f,u])=>BENCAO[id]={id,n,x,r,f,u:u?1:0});
 // três ofertas diferentes. seções mais fundas trazem mais raridade; elemento que ele não usa não aparece
 function oferta(semente,f,B,secao){const r=N.sorteio(semente|0),peso=b=>[10,6,1.6+secao*.18,.35+secao*.09][b.r],l=BENCAOS.filter(b=>!(b.u&&B[b.id])&&!(/^b\d$/.test(b.id)&&!f.els.includes(+b.id[1]))),o=[];while(o.length<3&&l.length){let t=0;for(const b of l)t+=peso(b);let q=r()*t,i=0;while(i<l.length-1&&(q-=peso(l[i]))>0)i++;o.push(l.splice(i,1)[0].id);}return o;}
-const api={CARAS,CORES,LIVRE,EFEITO,custoHab,suave,talentos,pontos,precisa,ganha,gasta,pede,aprende,limpa,novo,ficha,confere,forca,entra,investe,robo,NOMES,BENCAO,BENCAOS,oferta};
+const api={CARAS,CORES,LIVRE,EFEITO,custoHab,suave,talentos,pontos,precisa,ganha,gasta,SEGUNDO,pede,aprende,acerta,limpa,novo,ficha,confere,forca,entra,investe,robo,NOMES,BENCAO,BENCAOS,oferta};
 if(typeof module!=='undefined')module.exports=api;raiz.Mago=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
