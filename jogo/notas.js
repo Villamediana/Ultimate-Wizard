@@ -1,5 +1,6 @@
 // NOTAS — o que mudou em cada versão, da mais nova para a mais velha. É o que aparece ao tocar no número da versão, e é daqui que android/lanca.sh tira o texto da publicação.
 (raiz=>{const Notas=[
+ {v:'0.15.17',d:'29/12/2026',n:['Cena nova no túmulo da biblioteca, logo depois da luta']},
  {v:'0.15.16',d:'28/12/2026',n:['O raio da Bianca e a casca do Tomé entram sozinhos no Quadro quando o elemento chega']},
  {v:'0.15.15',d:'28/12/2026',n:['Escudo, cura e casca não apagam mais o ataque que está na mão','A Cura pode ser usada de novo na hora, enquanto houver mana','Bianca e Tomé explicam melhor a magia que ensinam']},
  {v:'0.15.14',d:'28/12/2026',n:['Seu Bento agora tem cara de relojoeiro','A história dele no beco e no Avesso ficou mais clara','A roupa do Nico não fica mais no beco']},
