@@ -50,8 +50,8 @@ Object.assign(A,{
   // ---------- a página dos efeitos ----------
   ini_efeitos(){const l=MG.RAMOS[this.selC]||MG.RAMOS[this.selC='casca'],r=this.s.hab[this.selC]||0;if(MG.RAMO[this.ramoC]?.h!==this.selC)this.ramoC=(l.find((q,i)=>r>=MG.ABRE[i]&&!(this.s.ra?.[q[0]]|0))||l[0])[0];},
   passa_efeitos(){},
-  des_efeitos(){const U=this.U,{W,H}=this,s=this.s,h=G.HAB.find(q=>q.id===this.selC),r=s.hab[h.id]||0,cor=COR[h.id],ac=MG.ativosDe(s.ra,s.at).filter(q=>MG.RAMO[q].h===h.id);this.fundoO();let y=this.topo+28;
-    // a parte do corpo, grande, com o quanto ela já cresceu
+  des_efeitos(){const U=this.U,{W,H}=this,s=this.s,h=G.HAB.find(q=>q.id===this.selC),r=s.hab[h.id]||0,cor=COR[h.id],ac=MG.ativosDe(s.ra,s.at).filter(q=>MG.RAMO[q].h===h.id);this.fundoO();this.pagina_(this.topo+22,H,ro=>{let y=this.topo+28-ro;
+    const n0=U.z.length;// a parte do corpo, grande, com o quanto ela já cresceu
     if(H-this.topo>=232){const cy=y+14;for(let i=0;i<14;i++){const a=i*.449+this.t*.03;U.ret(60+Math.cos(a)*18,cy+Math.sin(a)*18,1,1,cor,.35+.35*Math.sin(this.t*.1+i));}this.medalha(60,cy,13,r?T.ouro:cor.map(v=>v*.6),r?[74,46,22]:[30,21,38]);U.icone(h.ic,49,cy-11,[255,226,170],{e:2});
       // os dois lugares, um de cada lado: o que está aceso agora
       for(let z=0;z<MG.ATIVOS;z++){const x=z?95:25,id=ac[z],i=id?MG.RAMO[id].q:-1;for(let g=0;g<12;g++)U.ret(z?79+g*.5:36+g*.5,cy,1,1,id?T.ouro:[70,54,78],(g+(this.t>>2))%4<2?.9:.3);for(let j=-9;j<=9;j++)for(let k=-9;k<=9;k++){const d=Math.abs(j)+Math.abs(k);if(d<=9)U.ret(x+k,cy+j,1,1,d>8?T.esc:d>7?id?T.ouro:[92,74,100]:id?[66,42,34]:[20,14,27]);}if(id)this.ramo_(h.id,i,x,cy,1);}y+=35;}
@@ -59,7 +59,7 @@ Object.assign(A,{
       U.painel(3,y,W-6,alt,{b:on?[255,250,232]:li?T.ouro:k?[112,94,112]:ab?cor.map(z=>z*.5):[54,42,62],f:on?[42,29,42]:[22,15,30]});this.ramo_(h.id,i,13,y+9,li?1:ab?.6:.3);U.txt(n,22,y+6,li?T.ouro:ab?T.claro:[122,102,130]);
       if(k)U.txt(''+k,W-9-U.larg(''+k),y+6,li?T.ouro:T.fraco);else if(ab){const z=pode?T.ouro:T.fraco;U.ret(W-15,y+9,7,1,z);U.ret(W-12,y+6,1,7,z);}else U.icone('cad',W-20,y+3,[104,86,114]);
       if(on){let Y=y+18;t.forEach(z=>{U.txt(z,10,Y,ab?T.claro:[150,130,156]);Y+=9;});if(ab){const b=le(v(k+1));let X=10;if(k){const a=le(v(k));U.txt(a,X,Y+1,T.fraco);X+=U.larg(a)+4;this.seta_(X,Y+1);X+=8;}U.txt(b,X,Y+1,T.ouro);const bt='mais:'+id,m=k?62:W-16,q=pode?T.ouro:T.fraco,ap=U.aperta===bt?1:0;U.botao(bt,8,y+alt-18,m,15,'',{pri:pode,des:!pode});if(k){const w=U.larg('+1')+18+U.larg(''+c),X=8+Math.round((m-w)/2);U.txt('+1',X,y+alt-14+ap,pode?T.claro:T.fraco);U.icone('alma',X+U.larg('+1')+3,y+alt-15+ap,q);U.txt(''+c,X+U.larg('+1')+16,y+alt-14+ap,q);U.botao('acende:'+id,72,y+alt-18,W-80,15,li?'Tirar':'Usar',{pri:!li});}else this.preco_('Abrir',c,y+alt-19,pode,ap);}else{/* quanto a parte já cresceu e até onde precisa ir */U.icone(h.ic,9,Y+1,[214,170,150]);const w=W-52-U.larg(q+'');U.barra(23,Y+4,w,r/q,T.ouro,{h:5});U.txt(r+'/'+q,W-9-U.larg(r+'/'+q),Y+2,T.claro);}}
-      U.z.unshift({id:'ramo:'+id,x:3,y,w:W-6,h:alt});y+=alt+3;});
+      U.z.splice(n0,0,{id:'ramo:'+id,x:3,y,w:W-6,h:alt});y+=alt+3;});return y;});
     this.cabecalho(h.n[0]);},
 });
 window.Ramos={SINAL};
