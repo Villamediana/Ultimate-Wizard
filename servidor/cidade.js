@@ -103,7 +103,7 @@ function maisObra(){const a=CI.OBRAS.filter(o=>obra>=o[0]).length;obra++;guarda(
 // gasto: quantas poções e chamas sobraram em cima do que ele levou
 function desconta(j,antes,poc,cha){const b=j.bolsa;if(!b)return;const p=Math.max(0,Math.min(B.LEVA,(antes.poc|0)-(poc|0))),c=Math.max(0,(antes.cha|0)-(cha|0));if(p)b.poc=Math.max(0,(b.poc|0)-p);if(c)b.chama=Math.max(0,(b.chama|0)-c);}
 // o Faro do corpo e o Traje de festa acham mais ouro
-const faro=j=>(1+(Mago.ramosDe(j.ficha?.ra).faro||0))*(1+(j.bolsa.ves==='festa'?.07:0)+(j.bolsa.vca==='festa'?.04:0));
+const faro=j=>(1+(Mago.ramosDe(j.ficha?.ra,j.ficha?.at).faro||0))*(1+(j.bolsa.ves==='festa'?.07:0)+(j.bolsa.vca==='festa'?.04:0));
 function paga(j,h,chefe,n){const b=j.bolsa;if(!b)return;const o=Math.round(B.ouro(h,chefe,n,rnd())*faro(j)),r={ouro:o,h};b.ouro+=o;if(chefe){const t=B.tesouro(Infinitos.secaoDe(h),rnd);if(t.caj){r.caj=t.caj.b;ganhaC(b,t.caj);if(B.CAJ[t.caj.b].r>2)noticia(j.nome+' achou '+B.CAJ[t.caj.b].n+' na horda '+h+'.',1);}if(t.cri){r.cri=t.cri;b.cri[t.cri]=(b.cri[t.cri]|0)+1;}if(t.cacos){r.cacos=t.cacos;b.cacos=(b.cacos|0)+t.cacos;}}salva(j,r);}
 const levou=(ini,i)=>{const g=ini.jog[i],e=g.est;return{poc:e?e.poc|0:g.ficha.poc|0,cha:e?e.cha|0:g.ficha.cha|0};};
 // uma horda de grupo que o servidor aceitou. sobra: poções e chamas de cada um no fim dela
