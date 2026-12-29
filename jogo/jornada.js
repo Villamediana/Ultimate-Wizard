@@ -160,6 +160,19 @@ class Jornada{
     yield this.fala([['lia','Tá quente.']]);yield this.espera(.8);yield this.fala([['nicov','Lia?']]);yield this.espera(1.6);yield this.fala([['lia','…Nico?']]);yield this.espera(.8);s.fim='luz';yield this.fim('fim58');}
   // ---------- almas tomadas ----------
   ganhaAlma(k){const s=this.s,[n,x]=G.ALMAS[k];s.almas[k]=1;this.eu.almas=this.almas_();const g=this.alma_(k);g.x=this.eu.x;g.y=this.eu.y;this.V.fx.anel(this.eu.x*E,this.eu.y*E-8,46,[.72,.44,1],.9);this.V.treme=6;this.app.som?.toca('segredo');this.app.vibra(50);this.app.salva();const c=this.conv=new Conversa([[{n:'Alma: '+n,c:T.alma,voz:1},x+'.']],()=>{if(this.conv===c)this.conv=null;});return()=>this.conv!==c;}
+  // o Malaquias larga um corpo que não é dele: a sombra se solta, encara o Nico e vai embora pela porta do fundo. só então quem estava ali dentro acorda
+  *larga(c,porta='N'){const eu=this.eu,V=this.V,P=V.P,f=this.L.f,som=this.app.som,q=this.M.portas[porta],m=this.novaGente('malaquias',[c.x,c.y+.5]),lado=u=>u*u*(3-2*u);let k=0;Object.assign(m,{id:'breu',breu:1,semsombra:1,some:1});this.nova=null;
+    const poeira=(n,x=m.x,y=m.y)=>{for(let i=0;i<n;i++)P.solta({x:x*E+(R()-.5)*14,y:y*E-4-R()*24,vx:(R()-.5)*14,vy:-10-R()*14,v:.5+R()*.6,r:.52,gg:.26,b:.95,f:3,s:R()<.35?2:1});},vai=(x,y,n,g=v=>v)=>{let i=0,x0,y0;return()=>{if(!i++){x0=m.x;y0=m.y;}const u=g(Math.min(1,i/n));m.x=x0+(x-x0)*u;m.y=y0+(y-y0)*u;poeira(1);P.luz(m.x*E,m.y*E-14,.5,.26,1,1.1);eu.mira=N.angulo(m.x-eu.x,m.y-eu.y);return i>=n;};};
+    // a fumaça da luta baixa e o fogo na roupa apaga, para dar para ver
+    for(const g of this.L.m)g.queima=0;this.foco={x:(eu.x+c.x)/2,y:(eu.y+c.y)/2};yield()=>{for(const a of f.q)for(let i=0;i<f.n;i++)a[i]*=.88;eu.mira=N.angulo(c.x-eu.x,c.y-eu.y);return++k>28;};
+    this.gente.push(m);this.foco=m;k=0;som?.toca('tremor');const cx=c.x;
+    yield()=>{k++;const u=Math.min(1,k/46);m.some=1-lado(u);m.alto_=1+13*lado(u);c.x=cx+(k&2?.6:-.6);V.treme=Math.max(V.treme,1+2*u);poeira(2,c.x,c.y);P.luz(c.x*E,c.y*E-14,.5,.26,1,1.4*u);return k>=46;};
+    // o corpo era só roupa emprestada: sem ele, cai
+    c.x=cx;c.fixa=6;c.rende=0;c.hp=0;c.cai=0;V.fx.anel(c.x*E,c.y*E-8,30,[.62,.36,1],.6);this.app.vibra(40);som?.toca('apaga');k=0;yield()=>{c.cai=Math.min(24,++k*2);poeira(1);return k>16;};
+    const X=c.x-eu.x,Y=c.y-eu.y,d=Math.hypot(X,Y)+.01,r=Math.min(d,26);yield vai(eu.x+X/d*r,eu.y+Y/d*r-(d<26?6:0),30,lado);k=0;yield()=>{m.alto_=14+Math.sin(k*.12);poeira(k&1);P.luz(m.x*E,m.y*E-14,.5,.26,1,1.2);return++k>38;};
+    som?.toca('nada');const leva=vai(q.x,q.y-3,44,u=>u*u);k=0;yield()=>{leva();m.some=cl((++k-24)/22);return k>=46;};this.sai_(m);
+    // agora sim: tem sombra no chão, e tem alguém ali
+    yield this.espera(.5);const z=X>0?-1:1,p=d>44&&[[22*z,4],[-22*z,4],[0,20],[0,-18]].map(([a,b])=>[c.x+a,c.y+b]).find(([a,b])=>this.L.livre(a,b,eu));if(p)yield this.anda(eu,p,36);this.foco={x:(eu.x+c.x)/2,y:(eu.y+c.y)/2};c.semsombra=0;k=24;yield()=>{eu.mira=N.angulo(c.x-eu.x,c.y-eu.y);c.cai=Math.max(0,--k);return k<=0;};c.hp=1;c.rende=1;c.mira=N.angulo(eu.x-c.x,eu.y-c.y);yield this.espera(.4);}
   // no fim, elas não têm porta para onde voltar
   *soltaAlmas(){const l=Object.keys(this.s.almas);if(!l.length)return;const eu=this.eu,gs=l.map((k,i)=>{const g=this.alma_(k);g.x=eu.x+(i%2?14:-14)*(1+(i>>1));g.y=eu.y-6;g.some=.3;g.fant=0;g.tinge=1;return g;});yield this.espera(1.6);yield this.fala([['nico','Desculpa.']]);yield()=>gs.map(g=>(g.f_=g.f_||this.some(g,2.4))()).every(Boolean);this.s.almas={};this.eu.almas={};}
   // o que o Elias sabe: dá os pontos que faltam para completar tudo antes do trono
