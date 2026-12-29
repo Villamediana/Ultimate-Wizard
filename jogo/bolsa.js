@@ -104,7 +104,7 @@ const boa=a=>!!a&&typeof a==='object'&&Object.hasOwn(CAJ,a.b)&&Number.isInteger(
 // ouro de uma horda vencida. grupo grande divide um pouco, mas cada um ainda leva mais do que sozinho no mesmo tempo
 const ouro=(h,chefe,n,r)=>Math.round((6+2*Math.min(h,60))*(chefe?4.2:1)*(1+.10*(n-1))*(.85+.30*r));
 // o que o chefe larga: cajado, cristal, caco. mais fundo, mais raro
-function tesouro(sec,r){const o={};if(r()<.20+Math.min(.15,sec*.015)){const q=[0,60,12+sec*2.2,sec>3?1.5+sec*.8:0],t=q[1]+q[2]+q[3];let v=r()*t,ra=1;while(ra<3&&(v-=q[ra])>0)ra++;const l=CAJS.filter(c=>c.r===ra);const b=l[(r()*l.length)|0];if(b)o.caj={b:b.id,m:0,c:[]};}if(r()<.26){const l=sec>2?CRIS:CRIS.filter(c=>c.o);o.cri=l[(r()*l.length)|0].id;}if(r()<.45)o.cacos=1+(r()*2|0);return o;}
+function tesouro(sec,r){const o={};if(r()<.36+Math.min(.24,sec*.04)){const q=[0,60,12+sec*4.4,sec>1?1.5+sec*1.6:0],t=q[1]+q[2]+q[3];let v=r()*t,ra=1;while(ra<3&&(v-=q[ra])>0)ra++;const l=CAJS.filter(c=>c.r===ra);const b=l[(r()*l.length)|0];if(b)o.caj={b:b.id,m:0,c:[]};}if(r()<.46){const l=sec>1?CRIS:CRIS.filter(c=>c.o);o.cri=l[(r()*l.length)|0].id;}if(r()<.80)o.cacos=1+(r()*3|0);return o;}
 const PRECO={poc:55,chama:700,ambar:1400,cla:1500},LIMITE={poc:9,chama:3,ambar:9,armas:24},LEVA=3; // quantas poções cabem no cinto numa descida
 const TAXA=.08; // o que a Firmina fica de cada venda
 // o que cada cidade tem na loja de cajados e de cristais

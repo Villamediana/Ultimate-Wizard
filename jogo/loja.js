@@ -8,7 +8,7 @@ Object.assign(A,{
   // ---------- entrar na cidade ----------
   // conta as hordas seguidas sem descanso. de cinco em cinco, o jogo lembra que dá para sair
   semCasa_(){this.semCasa=(this.semCasa|0)+1;return this.semCasa%5===0;},
-  praCidade(ponto='nasce',cid,luz){const s=this.s;s.pao=0;this.semCasa=0;/* antes de encontrar a Lia, o Cooperativo é só a descida */if(!s.mundo){this.Jn=null;this.pausado=0;this.vai('online');return;}if(cid)s.cid=cid;this.Jn=null;this.pausado=0;this.Jn=new window.Cidade(this,s.cid||'vila',{ponto});if(luz){this.iris={r:0,f:0};this.Jn.chega_={t:0};}this.saiu=0;this.vai('jogo');},
+  praCidade(ponto='nasce',cid,luz){const s=this.s;s.pao=0;this.semCasa=0;/* antes de encontrar a Lia não existe cidade: volta para a tela inicial */if(!s.mundo){this.Jn=null;this.pausado=0;this.saiOnline();return;}s.onde='cidade';if(cid)s.cid=cid;this.Jn=null;this.pausado=0;this.Jn=new window.Cidade(this,s.cid||'vila',{ponto});if(luz){this.iris={r:0,f:0};this.Jn.chega_={t:0};}this.saiu=0;this.vai('jogo');},
   daCidade(m,Q){if(m.t==='estado'&&!m.on&&Q?.cidade){Q.na=0;Q.outros.clear();}if(m.t==='bolsa'){this.s.bolsa=m.b;this.salva();if(Q?.cidade&&Q.eu){const k=MG.mochila(m.b);Q.eu.caj=k.arma;Q.eu.rou=k.rou;Q.eu.cab=k.cab;Q.eu.fixa=MG.manto({...this.s,rou:k.rou});}if(m.r)this.chegaR_(m.r,Q);return true;}
     if(m.t==='barracas'){this.feira_=m.l;return true;}if(m.t==='clas'){this.clas_=m;return true;}if(m.t==='jornal'){this.jornal_=m.l;return true;}
     if(m.t==='convite'){this.convite={de:m.de,codigo:m.codigo,t:300};this.som?.toca('ponto');this.vibra(30);return true;}

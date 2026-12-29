@@ -1,18 +1,19 @@
-// INFINITO — hordas sem fim, sozinho ou em grupo de até quatro. Cada seção tem quatro hordas e um chefe; vencido o chefe, cada um escolhe uma bênção.
+// INFINITO — hordas sem fim, sozinho ou em grupo de até quatro. Cada seção tem nove hordas e um chefe, no mesmo lugar; vencido o chefe, cada um escolhe uma bênção.
 // Só regras: nada de tela nem de rede. O mesmo começo com os mesmos comandos dá a mesma partida em todo aparelho.
 // Cada horda nasce de uma folha pequena (ini). Quem caiu da rede volta recebendo a folha da horda seguinte.
 (function(raiz){
 'use strict';
 const no=typeof require!=='undefined'&&typeof module!=='undefined',N=raiz.Nucleo||require('./nucleo.js'),CT=no?require('./conta.js'):raiz.Conta,G=no?require('./progresso.js'):raiz.Progresso,MG=no?require('./mago.js'):raiz.Mago,CP=no?require('./campo.js'):raiz.Campo;
 const DES_POC=40,DES_ESC=48,CURA_POC=.42,TEMPOM=180*30; // o gole da poção viaja no lugar do desenho | a luta com o chefe do mundo dura três minutos
-const HORDAS=5,RESPIRO=300,LEVANTA=75; // quadros
+const HORDAS=10,RESPIRO=300,LEVANTA=75; // quadros
 const DES_PULA=57; // sozinho, quem vai para a cidade não espera o respiro acabar
 const secaoDe=h=>Math.floor((h-1)/HORDAS)+1,ehChefe=h=>h%HORDAS===0;
 // nível do grupo: a média, puxada para o mais forte. assim ninguém carrega e ninguém fica de fora
 const nivelG=l=>{const m=l.reduce((a,b)=>a+b,0)/l.length,x=Math.max(...l);return Math.ceil(m+(x-m)*.35-1e-9);};
-// de onde os inimigos partem para um grupo de nível n: um pouco abaixo dele, e a cada horda sobem mais
-const parte=n=>Math.max(1,n<=50?.80*n-.8:39.2+.45*(n-50));
-const nivelIn=(h,n=1)=>parte(n)+.62*(h-1)+.0026*(h-1)*(h-1);
+// de onde os inimigos partem para um grupo de nível n: um pouco abaixo dele, e a cada horda sobem mais. do 47 em diante quase param de subir, porque a vida
+// deles multiplica a cada nível e a força da pessoa só soma: medido com robôs equipados, para o mesmo jogador chegar perto da horda 25 em qualquer nível
+const parte=n=>Math.max(1,n<=47?.80*n-.8:36.8+.10*(n-47));
+const nivelIn=(h,n=1)=>parte(n)+.54*(h-1)+.0026*(h-1)*(h-1);
 // cada horda pode vir com um jeito próprio, e cada jeito pede outra resposta. a força sozinha não resolve
 const JEITO=['Blindados','Velozes','Brutamontes','Explosivos','Sanguessugas','Gêmeos','Impostor'],LIMITE=5400;
 const ALMA={sombra:1,brasa:1,morcego:1,arqueira:2,lodo:2,armadura:3,golem:5,invocador:4,cavaleiro:4,lobo:2,bruto:6,assassino:4,xama:4};
@@ -21,7 +22,7 @@ const TIPO=[['sombra',1,1],['brasa',1,1],['morcego',2,.6],['lodo',2,1.4],['arque
 const GA=[['leque','pancada','chuva'],['onda','pancada','leque'],['investida','leque','corte'],['pancada','raiz','investida']],GB=[['chuva','jato','leque','investida'],['onda','jato','leque','raiz'],['corte','salto','sumir','leque'],['raiz','salto','pancada','investida']];
 const NOMEG=['Guardião do Fogo','Guardião das Águas','Guardião do Vento','Guardião de Pedra'];
 const GIG=[{forma:'colosso',nome:'Colosso',afe:0,els:[0,3,0],golpes:['soco','palmas'],vira:['soco','sopro','palmas','dois'],hp:390,mao:66,forca:2.1},{forma:'leviata',nome:'Leviatã',afe:1,els:[1,2,1],golpes:['soco','cuspe','sopro'],vira:['mergulha','dois','sopro','chuva','palmas'],hp:430,mao:68,forca:1.9},{forma:'rei',nome:'Rei Oco',afe:0,els:[0,1,3],golpes:['soco','sopro','palmas','cuspe'],vira:['varre','dois','chuva','sopro','raiz','palmas'],hp:570,mao:90,forca:2.2}];
-// quem espera no fim de cada seção: guardião, gigante, guardião com ajudante, rival que joga como mago
+// quem espera de dez em dez hordas. sec é a vez do chefe, 1 para o da horda 10: guardião, gigante, guardião com ajudante, rival que joga como mago
 // luta de chefe passa de três minutos: vida por tipo, medida por testes/robos/infinito.js chefes
 const IMPV=260,IMPF=.64; // vida e força do impostor, medidas por testes/robos/impostor.js
 const VIDAC=[5.0,4.0,1.65],FORCAC=[.68,.40,.26];
@@ -30,17 +31,17 @@ const DURA=['esc','efs','cmk','casca','cascat','cesp','cfim','cel','espelho','co
 const copia=v=>v==null||typeof v!=='object'?v:JSON.parse(JSON.stringify(v));
 class Infinito{
   // ini: {semente, horda, jog:[{id,ficha,bon,est}]}. est nulo = começou agora
-  constructor(ini){this.ini=ini;const h=this.h=ini.horda,sec=this.sec=secaoDe(h);this.chefe_=ehChefe(h);this.fase='luta';this.t=0;this.ng=nivelG(ini.jog.map(j=>j.ficha.nivel));this.nv=nivelIn(h,this.ng);this.r=N.sorteio((ini.semente^(h*104729))|0);this.gig=this.chefe_&&chefeDe(sec,ini.semente).t==='gigante';
+  constructor(ini){this.ini=ini;const h=this.h=ini.horda,sec=this.sec=secaoDe(h);this.chefe_=ehChefe(h);/* quem volta ao jogo no meio de uma horda tem uns segundos antes de ela começar */this.fase=ini.pre?'entrada':'luta';this.falta=ini.pre|0;this.t=0;this.ng=nivelG(ini.jog.map(j=>j.ficha.nivel));this.nv=nivelIn(h,this.ng);this.r=N.sorteio((ini.semente^(h*104729))|0);this.gig=this.chefe_&&chefeDe(sec,ini.semente).t==='gigante';
     this.modo=ini.modo||'';if(this.modo==='mundo'){this.chefe_=true;this.gig=true;}if(this.modo==='resgate')this.chefe_=false;this.plano=this.modo==='mundo'?{l:CP.sorteia(ini.semente|0,{limpo:true,seco:true}),t:9}:Infinito.plano(ini.semente,sec,ini.tema0);this.tema=this.plano.t;const c=CP.monta(this.plano.l),p=ini.jog.length;this.P=p;/* o que já foi quebrado nesta seção continua quebrado */const fe=new Set(ini.feito||[]);if(fe.size){for(const k of c.coisas)if(fe.has(k.id))k.vale=0;c.abrigos=c.abrigos.filter(a=>c.coisas.some(k=>k.tipo==='pilar'&&k.vale>0&&k.x===a.x&&k.y===a.y));}const nd=CT.vidaIn(this.nv);this.kv=nd*(1+.20*(p-1));this.kd=CT.golpeIn(this.nv)*(1+.05*(p-1));
-    const L=this.L=new N.Luta({W:c.W,H:c.H,parede:c.parede,agua:c.agua,coisas:c.coisas,abrigos:c.abrigos,semente:(ini.semente^(h*31337))|0,gesto:1,amb:[this.kd,1]});L.juntos=Math.min(6,2+(sec>>1)+(p-1));L.equipe=p>1?1:0;L.tres=1;
+    const L=this.L=new N.Luta({W:c.W,H:c.H,parede:c.parede,agua:c.agua,coisas:c.coisas,abrigos:c.abrigos,semente:(ini.semente^(h*31337))|0,gesto:1,amb:[this.kd,1]});L.juntos=Math.min(6,2+((h-1)/10|0)+(p-1));L.equipe=p>1?1:0;L.tres=1;
     const w=this.plano.l[0].length,H=this.plano.l.length;this.jog=ini.jog.map((j,k)=>{const [x,y]=CP.lugar((w-1)/2+(p>1?(k-(p-1)/2)*1.4:0),H-3),m=MG.entra(L,j.ficha,{x,y,bon:j.bon});m.id=j.id;m.vez=k;const e=j.est;if(e){if(L.livre(e.x,e.y,m)&&!e.novo){m.x=m.sx=e.x;m.y=m.sy=e.y;}m.hp=Math.max(1,Math.round(m.max*e.hp));m.fol=m.mfol*e.fol;m.mira=e.mira??48;if(e.el!=null&&m.els.includes(e.el)){m.el=e.el;m.t=m.T[e.el];}for(const q in e.dura||{})m[q]=copia(e.dura[q]);}if(e&&e.reserva!=null)m.reserva=e.reserva;else m.reserva=(j.bon.chama||0);m.poc=e?e.poc|0:j.ficha.poc|0;m.cha=e?e.cha|0:j.ficha.cha|0;if(m.mao&&!m.els.includes(m.mao.el))m.mao=null;m.furias=0;return m;});this.ajeita_();
     L.amb[1]=this.jog.reduce((s,m)=>s+m.t.dano,0)/p;this.so_=new Set(ini.jog.flatMap(j=>j.ficha.els)).size===1?ini.jog[0].ficha.els[0]:-1;this.fila=[];this.xp=0;this.mortos=0;this.caidos=0;this.ofertas=null;this.escolhas={};this.monta_();}
   // quem está abaixo do grupo ganha um empurrão na vida e no dano, até a metade do caminho
   ajeita_(){for(const [k,m] of this.jog.entries()){const n=this.ini.jog[k].ficha.nivel;if(n>=this.ng)continue;const v=Math.sqrt((100+8*this.ng)/(100+8*n)),d=Math.sqrt((1+CT.PODERN*this.ng)/(1+CT.PODERN*n))*Math.sqrt(1+.012*(this.ng-n)),q=m.hp/m.max;m.max=Math.round(m.max*v);m.hp=Math.max(1,Math.round(m.max*q));for(const t of m.T)t.dano*=d;}}
-  static plano(sem,sec,tema0=0){const g=chefeDe(sec,sem).t==='gigante';return{l:CP.sorteia((sem^(sec*65537))|0,{limpo:g,seco:g}),t:CP.TEMAS[(sec-1+(tema0|0))%CP.TEMAS.length]};}
+  static plano(sem,sec,tema0=0){/* o lugar do gigante precisa de espaço em cima */const g=chefeDe(sec,sem).t==='gigante';return{l:CP.sorteia((sem^(sec*65537))|0,{limpo:g,seco:g}),t:CP.TEMAS[(sec-1+(tema0|0))%CP.TEMAS.length]};}
   // sorteia quem vem e quando
   monta_(){const {h,P,r}=this,f=this.fila;if(this.modo==='mundo'){this.falta=TEMPOM;f.push({t:30,chefe:{t:'gigante',g:{...GIG[(this.ini.gig|0)%3],hp:GIG[(this.ini.gig|0)%3].hp*400}}});return;}if(this.chefe_){const c=this.quem=chefeDe(this.sec,this.ini.semente);f.push({t:40,chefe:c});return;}
-    /* o impostor só vem em grupo: primeiro na horda 9, depois uma vez a cada dez, sempre logo antes de um chefe. a semente diz em qual das duas */const im=P>1&&(h===9||h>9&&h%HORDAS===HORDAS-1&&N.sorteio((this.ini.semente^((h/10|0)*7331))|0)()<.5===(h%10===HORDAS-1));if(im)this.imp={f:'espera',t:0,m:null,quem:-1,ja:[],vit:-1};const je=this.jeito=im?6:h>2&&r()<.72?(r()*6)|0:-1;if(je===0)this.jel=this.elBlinda_();let peso=(4.2+1.15*Math.min(h,40)*.60+(h>40?(h-40)*.12:0))*(1+.85*(P-1))*(je===2?.62:je===6?.42:1);const l=TIPO.filter(q=>q[1]<=h);let t=20,n=0;while(peso>.5&&n<46){const novos=l.slice(-6),q=(r()<.6?novos:l)[(r()*(r()<.6?novos:l).length)|0]||l[0];const el=h>5&&r()<.06+.005*Math.min(h,40);f.push({t,tipo:q[0],af:r()<Math.min(.55,.12+h*.012)?this.ini.el>=0&&r()<.6?this.ini.el:(r()*4)|0:-1,elite:el?1:0});peso-=q[2]*(el?2:1);n++;t+=n%(3+(P>>1)+(h>>3))===0?70:4;}if(this.modo==='resgate'){for(const q of f)q.t+=60;this.crianca_();}}
+    /* o impostor só vem em grupo: primeiro na horda 9, depois uma vez a cada dez, na que termina em quatro ou em nove. a semente diz em qual das duas */const im=P>1&&(h===9||h>9&&h%5===4&&N.sorteio((this.ini.semente^((h/10|0)*7331))|0)()<.5===(h%10===9));if(im)this.imp={f:'espera',t:0,m:null,quem:-1,ja:[],vit:-1};const je=this.jeito=im?6:h>2&&r()<.72?(r()*6)|0:-1;if(je===0)this.jel=this.elBlinda_();let peso=(4.2+1.15*Math.min(h,40)*.60+(h>40?(h-40)*.12:0))*(1+.85*(P-1))*(je===2?.62:je===6?.42:1);const l=TIPO.filter(q=>q[1]<=h);let t=20,n=0;while(peso>.5&&n<46){const novos=l.slice(-6),q=(r()<.6?novos:l)[(r()*(r()<.6?novos:l).length)|0]||l[0];const el=h>5&&r()<.06+.005*Math.min(h,40);f.push({t,tipo:q[0],af:r()<Math.min(.55,.12+h*.012)?this.ini.el>=0&&r()<.6?this.ini.el:(r()*4)|0:-1,elite:el?1:0});peso-=q[2]*(el?2:1);n++;t+=n%(3+(P>>1)+(h>>3))===0?70:4;}if(this.modo==='resgate'){for(const q of f)q.t+=60;this.crianca_();}}
   // a blindagem cede ao elemento oposto, então precisa ser de um que o grupo tenha
   elBlinda_(){const tem=new Set(this.ini.jog.flatMap(j=>j.ficha.els)),l=[0,1,2,3].filter(e=>tem.has([1,0,3,2][e]));return l[(this.r()*l.length)|0]??-1;}
   veste_(m,vale){const je=this.jeito;if(je==null||je<0||m.chefe)return;if(je===0&&this.jel>=0){m.blinda=this.jel;}else if(je===1){m.vel*=1.38;m.max=m.hp=Math.max(1,Math.round(m.hp*.72));}else if(je===2){m.max=m.hp=Math.round(m.hp*2.3);m.dano=(m.dano||0)*1.25;m.forca*=1.2;m.r+=1;m.grande=1;}else if(je===3)m.bomba=1;else if(je===4)m.suga=1;else if(je===5&&vale){if(this.par_&&this.par_.hp>0&&!this.par_.gemeo){m.gemeo=this.par_;this.par_.gemeo=m;this.par_=null;}else this.par_=m;}}
@@ -66,6 +67,7 @@ class Infinito{
     if(luta&&this.modo==='mundo'){if(--this.falta<=0||this.boss&&this.boss.hp<=0||!this.vivos().length){this.dano=this.boss?Math.max(0,Math.round((this.boss.max-Math.max(0,this.boss.hp))/this.kv)):0;this.fase='fim';this.venceu=1;}return ev;}if(luta&&this.kid&&this.kid.hp<=0){this.acaba_();return ev;}
     if(luta){if(!this.fila.length&&!this.inimigos&&!(this.imp&&this.imp.f!=='luta'&&this.imp.f!=='fim'))this.vence_();else if(!this.vivos().length)this.acaba_();}
     /* sem pressa: ninguém escolhe por ninguém. quem sumiu da sala é o servidor que responde por ele */else if(this.fase==='escolha'){if(this.jog.every((m,i)=>this.escolhas[i]!=null)){this.fase='respiro';this.falta=RESPIRO;}}
+    else if(this.fase==='entrada'){if(--this.falta<=0){this.fase='luta';this.t=0;}}
     else if(this.fase==='respiro'){if(this.P<2&&cmds[0]&&cmds[0].des===DES_PULA)this.falta=0;if(--this.falta<=0)this.fase='pronto';}
     return ev;}
   escolhe_(m,i,c){if(c.des>=DES_ESC&&c.des<DES_ESC+3&&this.escolhas[i]==null)this.escolhas[i]=c.des-DES_ESC;return{...c,des:0,lan:0,seg:0};}
@@ -102,15 +104,15 @@ class Infinito{
   socorre_(){for(const m of this.jog){if(m.hp>0||m.fora)continue;if(m.renasce>0){if(--m.renasce===0){this.ergue_(m,.5);this.L.avisa({tipo:'onda',x:m.x,y:m.y,r:8,v:3,max:66,t:1,d:26*m.t.dano,k:9,el:0,de:m});}continue;}let a=0;for(const o of this.jog)if(o!==m&&o.hp>0&&!o.fora&&(o.x-m.x)*(o.x-m.x)+(o.y-m.y)*(o.y-m.y)<260)a=1;m.ajuda_=a?(m.ajuda_||0)+1:Math.max(0,(m.ajuda_||0)-2);if(m.ajuda_>=LEVANTA)this.ergue_(m,.35);}}
   ergue_(m,q){m.hp=Math.round(m.max*q);m.cai=0;m.ajuda_=0;m.queima=m.gelo=m.preso=m.tonto=m.molhado=0;m.esq=0;m.bolha=45;this.L.ev('folego',{i:this.L.m.indexOf(m),x:m.x,y:m.y});}
   vence_(){const L=this.L;this.venceu=1;L.quieto=0;for(const m of this.jog){if(m.fora)continue;if(m.hp<=0)this.ergue_(m,.4);else m.hp=Math.min(m.max,m.hp+m.max*(this.chefe_?1:.18));}L.avisos=[];L.quedas=[];L.proj=L.proj.filter(p=>p.de.time===0);L.ev('horda',{h:this.h,x:L.W/2,y:L.H/2});if(this.modo==='resgate'){this.salvou=1;this.fase='fim';return;}
-    if(this.chefe_){this.fase='escolha';this.ofertas=this.jog.map((m,i)=>MG.oferta((this.ini.semente^(this.h*911)^(i*65599))|0,this.ini.jog[i].ficha,this.ini.jog[i].bon,this.sec));}else{this.fase='respiro';this.falta=RESPIRO;}}
+    if(this.chefe_){this.fase='escolha';this.ofertas=this.jog.map((m,i)=>MG.oferta((this.ini.semente^(this.h*911)^(i*65599))|0,this.ini.jog[i].ficha,this.ini.jog[i].bon,this.sec*2));}else{this.fase='respiro';this.falta=RESPIRO;}}
   acaba_(){this.fase='fim';this.venceu=0;}
-  // alma da horda, para cada um. em grupo cada um ganha um pouco menos por inimigo, mas vêm muito mais inimigos: cresce com o nível dos inimigos, e o chefe vale por meia horda a mais
-  alma(){return Math.round((this.xp+(this.venceu?4+(this.chefe_?18+this.sec*2:0):0))*(1+.085*this.nv)/(1+.30*(this.P-1)));}
+  // alma da horda, para cada um. em grupo cada um ganha um pouco menos por inimigo, mas vêm muito mais inimigos: cresce com o nível dos inimigos, e o chefe vale por uma horda a mais
+  alma(){return Math.round((this.xp+(this.venceu?4+(this.chefe_?36+this.sec*4:0):0))*(1+.085*this.nv)/(1+.30*(this.P-1)));}
   // a folha da horda seguinte. fichas novas (quem subiu de nível) entram por cima
   proxima(fichas={}){const h=this.h+1,nova=secaoDe(h)!==this.sec,feito=nova?[]:this.L.coisas.filter(k=>k.vale<=0).map(k=>k.id);return{semente:this.ini.semente,horda:h,...(feito.length?{feito}:{}),...(this.ini.cid?{cid:this.ini.cid,tema0:this.ini.tema0,el:this.ini.el}:{}),jog:this.ini.jog.map((j,i)=>{const m=this.jog[i],bon={...j.bon};if(this.ofertas&&this.escolhas[i]!=null){const b=this.ofertas[i][this.escolhas[i]];if(b)bon[b]=(bon[b]||0)+1;}const dura={};for(const q of DURA)if(m[q]&&q!=='furias')dura[q]=copia(m[q]);if(dura.esc)dura.esc.cdr=0;return{id:j.id,ficha:fichas[j.id]||j.ficha,bon,est:{x:Math.round(m.x*100)/100,y:Math.round(m.y*100)/100,novo:nova?1:0,hp:Math.max(.05,Math.min(1,m.hp/m.max)),fol:Math.max(0,Math.min(1,m.fol/m.mfol)),mira:m.mira,el:m.el,dura,reserva:nova?(bon.chama||0):m.reserva,poc:m.poc,cha:m.cha}};})};}
   soma(){return this.L.soma()+':'+this.fase+':'+this.t;}
 }
 // quem cai volta à primeira horda; quem está vivo continua de onde parou. o grupo desce na horda de quem está mais atrás
-const comeca=(semente,jog,horda=1,op=null)=>({semente:semente|0,horda,...(op||{}),jog:jog.map((j,i)=>{const cabe=secaoDe(horda)-1,bon={};let tem=0;for(const k of Object.keys(j.bon||{}).sort((a,b)=>MG.BENCAO[b].r-MG.BENCAO[a].r))for(let q=0;q<j.bon[k]&&tem<cabe;q++){bon[k]=(bon[k]||0)+1;tem++;}for(let s=tem+1;s<=cabe;s++){const b=MG.oferta((semente^(s*7717)^(i*65599))|0,j.ficha,bon,s)[0];if(b)bon[b]=(bon[b]||0)+1;}return{id:j.id,ficha:j.ficha,bon,est:null};})});
+const comeca=(semente,jog,horda=1,op=null)=>({semente:semente|0,horda,...(op||{}),jog:jog.map((j,i)=>{const cabe=secaoDe(horda)-1,bon={};let tem=0;for(const k of Object.keys(j.bon||{}).sort((a,b)=>MG.BENCAO[b].r-MG.BENCAO[a].r))for(let q=0;q<j.bon[k]&&tem<cabe;q++){bon[k]=(bon[k]||0)+1;tem++;}for(let s=tem+1;s<=cabe;s++){const b=MG.oferta((semente^(s*7717)^(i*65599))|0,j.ficha,bon,s*2)[0];if(b)bon[b]=(bon[b]||0)+1;}return{id:j.id,ficha:j.ficha,bon,est:null};})});
 const api={DES_POC,DES_ESC,DES_PULA,TEMPOM,HORDAS,RESPIRO,Infinito,comeca,secaoDe,ehChefe,nivelIn,nivelG,parte,JEITO,VIDAC,FORCAC,chefeDe,NOMEG};if(typeof module!=='undefined')module.exports=api;Object.assign(raiz,{Infinitos:api});
 })(typeof globalThis!=='undefined'?globalThis:this);

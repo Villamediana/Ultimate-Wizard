@@ -62,7 +62,7 @@ No caminho tem gente para conhecer, bibliotecas escondidas e algumas escolhas qu
 Abre para quem termina a história. É outra criança, em outro lugar e outro ano, que acha uma pedra dessas na praia.
 
 - Você joga sozinho ou com até três amigos, contra hordas que não acabam.
-- A cada cinco hordas vem um chefe. Quem vence escolhe um poder, que vale até o fim da partida.
+- A cada dez hordas vem um chefe. Quem vence escolhe um poder, que vale até o fim da partida.
 - Em grupo, uma horda ou outra esconde um impostor com a cara de um dos seus amigos. Repare nas sombras.
 - O personagem é seu e sobe de nível. A dificuldade acompanha a média do grupo.
 - As magias dos amigos se encontram: dois jatos no mesmo rumo vão mais longe, fogo com água vira vapor, e a cura chega em quem está perto.
