@@ -76,7 +76,7 @@ class App{
     if(a==='volta'&&this.tela==='notas'){this.vai(this.d.de||'titulo',this.d.d0||{});return;}if(a==='volta'){const d=this.d.de;this.vai(['pausa','titulo','perfil'].includes(d)?d:'jogo',{de:d==='pausa'||d==='perfil'?'jogo':undefined});}
     if(a==='levanta'&&!this.qs){this.qs=1;this.som?.toca('nivel');}if(a==='acorda'&&!this.qs){this.Jn.cai();this.Jn.morto=0;this.vai('jogo');}
     if(a==='segue')this.vai('jogo');if(a==='titulo')this.vai('titulo');
-    if(a==='mais'){if(G.gasta(s,b)){this.ganhou();const f=s.hab[b]===G.F1+1;this.brilhoC={k:b,t:30,f};if(f){this.ape=-16;this.vibra(60);this.som?.toca('nivel');}}}
+    if(a==='mais'){if(G.gasta(s,b)){this.ganhou();const f=s.hab[b]===G.F1+1;this.brilhoC={k:window.Mago.RAMO[b]?.h||b,t:30,f};if(f){this.ape=-16;this.vibra(60);this.som?.toca('nivel');}}}
     if(a==='sobeF'){const n=G.sobeFus(s,+b);if(n){this.ganhou();this.brilhoF={k:+b,n,t:26};this.sel={...this.sel,n};this.voltaF=46;this.ape=-24;this.vibra(60);this.som?.toca('nivel');}}
     if(a==='formaF'){this.sel={...this.sel,n:+b};this.voltaF=0;}if(a==='pel')this.vaiAba_(+b);if(a==='par')this.anda_(+b);if(a==='cres'){this.abaA=null;this.vai('jogo');}
     if(a==='sobe'){const r=G.sobeMag(s,+b);if(r){this.ganhou();this.brilho={k:+b,n:(s.mag[b]||1)+(r>1?0:1),t:r>1?26:12,f:r>1};if(r>1){this.sel=this.prox_(+b);this.ape=-16;this.vibra(60);this.som?.toca('nivel');}}}
@@ -118,7 +118,7 @@ class App{
     const q=M.pedra,Z=J.risco,tr=C.tr,vivo=tr&&tr.vivo!=null?tr.vivo:m.mao?m.mao.s:-1,sem=J.def.semmagia||!s.els.length;U.ret(q.x+1,q.y,q.w-2,q.h,[34,26,44]);U.ret(q.x,q.y+1,q.w,q.h-2,[34,26,44]);U.ret(q.x+2,q.y,q.w-4,1,[62,48,74]);U.ret(q.x+1,q.y+q.h-1,q.w-2,1,[12,8,18]);for(const [x,y,w] of [[8,46,7],[14,47,5],[41,3,9],[49,4,4],[3,24,3],[58,30,4]])U.ret(q.x+x,q.y+y,w,1,[22,15,30]);
     if(!sem){const b=M.esq,r=b.r+3;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const X=b.x+i,Y=b.y+j,d=Math.max(Math.abs(i),Math.abs(j),(Math.abs(i)+Math.abs(j))*.70);if(d>r||X<q.x||X>=q.x+q.w||Y>=q.y+q.h)continue;U.ret(X,Y,1,1,d>r-1?[62,48,74]:d>r-2?[12,8,18]:[20,13,26]);}}
     const riscando=tr&&!tr.modo&&tr.len>4;if(!sem&&!(J.perto&&!riscando))this.pedra_(q.x,q.y,riscando?.18:.54,1,vivo,m);
-    if(J.perto){const t=J.perto.t;disco(M.uso,!!tr,T.ouro);U.icone({fala:'balao',fogo:'fogo',le:'livro',livro:'livro',olha:'olho',usa:'olho'}[t],M.uso.x-11,M.uso.y-11,t==='fogo'?J.M.azul?[120,190,255]:COR8[0]:T.claro,{e:2});}
+    if(J.perto){const t=J.perto.t;disco(M.uso,!!tr,T.ouro);U.icone({fala:'balao',fogo:'fogo',le:'livro',livro:'livro',olha:'olho',usa:'olho',olho:'olho'}[t]||'olho',M.uso.x-11,M.uso.y-11,t==='fogo'?J.M.azul?[120,190,255]:COR8[0]:T.claro,{e:2});}
     if(sem)return;
     if(s.pao>0){const b=M.pao,bom=m.hp<m.max-1;disco(b,J.comendo>0,bom?[230,110,116]:[96,70,78]);U.icone('pocao',b.x-5,b.y-6,bom?[240,86,96]:[140,84,92]);U.txt(''+s.pao,b.x+4,b.y+2,T.claro,{liso:0});}
     const ce=N.CORPO[m.el].ec,pr=m.erec<=0&&m.fol>=ce&&m.gelo<=0;this.relogio_(m,M.esq,disco,pr);
@@ -178,7 +178,7 @@ class App{
   Z(){return this.Jn?.risco||(this.Z_=this.Z_||new Traco(this.U));}
   sabeA(i){return!!this.s.sim[i]&&this.s.els.includes(i&3);}
   // voltar, título e pontos
-  cabecalho(nome){const U=this.U,s=this.s,y=4+this.topo,W=this.W,h=21;U.ret(0,0,W,h+1+this.topo,[18,12,25]);U.ret(0,h+this.topo,W,1,[58,40,60]);this.volta_(y);U.txt(nome,W/2,y+2,T.claro,{meio:1});U.icone('alma',W-30,y+1,s.pts?T.ouro:T.fraco);U.txt(''+s.pts,W-17,y+2,s.pts?T.ouro:T.fraco);}
+  cabecalho(nome){const U=this.U,s=this.s,y=4+this.topo,W=this.W,h=21;U.ret(0,0,W,h+1+this.topo,[18,12,25]);U.ret(0,h+this.topo,W,1,[58,40,60]);this.volta_(y);const co=s.on&&nome==='Corpo',v=''+((co?s.ptc:s.pts)|0),x=W-4-U.larg(v);U.txt(nome,W/2-(s.on?6:0),y+2,T.claro,{meio:1});U.icone(co?'corpo':'alma',s.on?x-13:W-30,y+1,+v?T.ouro:T.fraco);U.txt(v,s.on?x:W-17,y+2,+v?T.ouro:T.fraco);}
   medalha(x,y,r,c,f,on){const U=this.U;for(let j=-r-1;j<=r+1;j++)for(let i=-r-1;i<=r+1;i++){const d=Math.max(Math.abs(i),Math.abs(j),(Math.abs(i)+Math.abs(j))*.70);if(d>r+1)continue;U.ret(x+i,y+j,1,1,d>r?T.esc:d>r-1.2?(on?[255,250,232]:c.map(v=>v*(i+j<0?1:.62))):i+j<-r*.6?f.map(v=>v*1.35):f);}}
   pedeNv(n,y){const U=this.U,tx='Nível '+n,x=Math.round((this.W-U.larg(tx)-14)/2);U.icone('cad',x,y-1,[150,122,160]);U.txt(tx,x+14,y,[190,164,196]);}
   // ---------- corpo e dons ----------
@@ -189,7 +189,7 @@ class App{
     G.HAB.forEach((h,q)=>{const [x,y,a,b]=LUGAR[q],r=s.hab[h.id]||0,c=r>G.F1?T.ouro:r?LUZ1.map(v=>v*.7):[62,48,70],n=Math.ceil(Math.hypot(a-x,b-y));for(let i=12;i<n;i++){if((i+(r>G.F1?t*14|0:0))%4>1&&r<G.F1)continue;U.ret(x+(a-x)*i/n,Y+y+(b-y)*i/n,1,1,c,r>G.F1?.55+.45*Math.sin(i*.6-t*7):.8);}});
     for(let j=-5;j<=6;j++)for(let i=-19;i<=19;i++)if((i/19)**2+(j/5)**2<=1||j>0&&(i/19)**2+((j-1)/5)**2<=1)U.ret(60+i,Y+102+j,1,1,(i/19)**2+(j/5)**2>1?[36,27,44]:[76,60,84]);this.nico_(60,Y+104,0,1,el,1.05);
     G.HAB.forEach((h,q)=>{const [x,y0]=LUGAR[q],y=Y+y0,r=s.hab[h.id]||0,f=r>G.F1,c=f?T.ouro:r?LUZ1:[92,74,100],on=this.selC===h.id;if(f)for(let i=0;i<10;i++){const a=i*.628+t*1.4,k=14+Math.sin(t*4+i*2)*1.2;U.ret(x+Math.cos(a)*k,y+Math.sin(a)*k,1,1,T.ouro,.8);}this.medalha(x,y,11,c,f?[74,46,22]:r?[52,40,46]:[27,19,33],on);U.icone(h.ic,x-5,y-6,f?[255,214,130]:r?[232,208,178]:[108,88,116]);
-      if(s.on)U.txt(''+r,x,y+12,r?T.ouro:T.fraco,{meio:1});else{U.ret(x-11,y+12,21,4,T.esc);for(let i=0;i<5;i++)U.ret(x-10+i*4,y+13,3,2,f?i<r-G.F1?T.ouro:[110,80,44]:i<r?LUZ1:[70,52,76]);}if(s.on?s.pts>=window.Mago.custoHab(r):s.pts>0&&r<h.max&&!G.pedeHab(s,h.id)){const b=s.on?T.ouro:r===G.F1?Math.sin(t*6)>0?[255,250,220]:T.ouro:T.ouro;U.ret(x+6,y-13,7,7,T.esc);U.ret(x+7,y-10,5,1,b);U.ret(x+9,y-12,1,5,b);}
+      if(s.on)U.txt(''+r,x,y+12,r?T.ouro:T.fraco,{meio:1});else{U.ret(x-11,y+12,21,4,T.esc);for(let i=0;i<5;i++)U.ret(x-10+i*4,y+13,3,2,f?i<r-G.F1?T.ouro:[110,80,44]:i<r?LUZ1:[70,52,76]);}if(s.on?(s.ptc|0)>=window.Mago.custoHab(r)||window.Mago.RAMOS[h.id].some((q,i)=>r>=window.Mago.ABRE[i]&&(s.ptc|0)>=window.Mago.custoRamo(s.ra?.[q[0]]|0)):s.pts>0&&r<h.max&&!G.pedeHab(s,h.id)){const b=s.on?T.ouro:r===G.F1?Math.sin(t*6)>0?[255,250,220]:T.ouro:T.ouro;U.ret(x+6,y-13,7,7,T.esc);U.ret(x+7,y-10,5,1,b);U.ret(x+9,y-12,1,5,b);}
       if(this.brilhoC&&this.brilhoC.k===h.id){const u=1-this.brilhoC.t/30;for(let n=0;n<40;n++){const a=n/40*6.283,k=12+u*(this.brilhoC.f?46:20);U.ret(x+Math.cos(a)*k,y+Math.sin(a)*k,this.brilhoC.f?2:1,1,T.ouro,1-u);}if(--this.brilhoC.t<=0)this.brilhoC=null;}nos.push({x,y,n:h.id});});
     {const J=this.Jn?.eu,q=G.talentos(s)[el],po=Math.round(100*q.dano)+'',vi=Math.round(100+q.vida)+'',w=U.larg('Poder  Vida ')+U.larg(po)+U.larg(vi)+12;let x=(W-w)>>1;for(const [n,v,c] of [['Poder',po,[255,132,84]],['Vida',vi,[140,230,150]]]){U.txt(n,x,Y+131,T.fraco);x+=U.larg(n)+4;U.txt(v,x,Y+131,c);x+=U.larg(v)+10;}void J;}
     // dons dos santuários, mais abaixo

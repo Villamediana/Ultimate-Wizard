@@ -25,7 +25,7 @@ const GIG=[{forma:'colosso',nome:'Colosso',afe:0,els:[0,3,0],golpes:['soco','pal
 const IMPV=260,IMPF=.64; // vida e força do impostor, medidas por testes/robos/impostor.js
 const VIDAC=[5.0,4.0,1.65],FORCAC=[.68,.40,.26];
 const chefeDe=(sec,sem)=>{const r=N.sorteio(sem^(sec*7919)),t=(sec-1)%4;return t===1?{t:'gigante',g:GIG[((sec-2)/4|0)%3]}:t===3?{t:'rival',els:[0,1,2,3].filter(()=>r()<.75)}:{t:'guardiao',el:(r()*4)|0,b:(r()*4)|0,aj:t===2?1:0};};
-const DURA=['esc','efs','cmk','casca','cascat','cesp','cfim','cel','espelho','colosso','cok','tita','vela','velax','voo','barato','bracos','brk','rastro','veloz','mao','furias'];
+const DURA=['esc','efs','cmk','casca','cascat','cesp','cfim','cel','espelho','colosso','cok','tita','vela','velax','voo','barato','bracos','brk','rastro','veloz','mao','sob','brio','briot','furias'];
 const copia=v=>v==null||typeof v!=='object'?v:JSON.parse(JSON.stringify(v));
 class Infinito{
   // ini: {semente, horda, jog:[{id,ficha,bon,est}]}. est nulo = começou agora
@@ -68,7 +68,7 @@ class Infinito{
     else if(this.fase==='respiro'){if(--this.falta<=0)this.fase='pronto';}
     return ev;}
   escolhe_(m,i,c){if(c.des>=DES_ESC&&c.des<DES_ESC+3&&this.escolhas[i]==null)this.escolhas[i]=c.des-DES_ESC;return{...c,des:0,lan:0,seg:0};}
-  evento_(v){const L=this.L;if(v.t==='cai'){const q=L.m[v.i];if(q.time===1){if(q.bomba){const x=q.x,y=q.y;L.avisa({tipo:'circulo',x,y,r:21,t:20,d:17*this.kd,k:7,el:0,de:q.de_||null,ceu:1});}this.xp+=q.vale||0;if(q.vale)this.mortos++;for(const m of this.vivos()){if(m.don.sangue)m.hp=Math.min(m.max,m.hp+m.max*.01);const f=this.ini.jog[m.vez].bon.furia;if(f&&m.furias<20){m.furias++;m.bn.furia=.02*f*m.furias;}}if(q===this.boss){for(const o of L.m)if(o.time===1&&o!==q&&o.hp>0)L.fere(o,1e9,-1);this.fila=[];}}else if(q.eu_){this.caidos++;if(q.reserva>0){q.reserva--;q.renasce=36;}else if(q.cha>0){q.cha--;q.renasce=36;}}}
+  evento_(v){const L=this.L;if(v.t==='cai'){const q=L.m[v.i];if(q.time===1){if(q.bomba){const x=q.x,y=q.y;L.avisa({tipo:'circulo',x,y,r:21,t:20,d:17*this.kd,k:7,el:0,de:q.de_||null,ceu:1});}this.xp+=q.vale||0;if(q.vale)this.mortos++;for(const m of this.vivos()){if(m.don.sangue)m.hp=Math.min(m.max,m.hp+m.max*.01);if(q.vale&&m.ra){if(m.ra.colhe)L.cura_(m,m.max*m.ra.colhe);if(m.ra.bebe)m.fol=Math.min(m.mfol,m.fol+m.ra.bebe);}const f=this.ini.jog[m.vez].bon.furia;if(f&&m.furias<20){m.furias++;m.bn.furia=.02*f*m.furias;}}if(q===this.boss){for(const o of L.m)if(o.time===1&&o!==q&&o.hp>0)L.fere(o,1e9,-1);this.fila=[];}}else if(q.eu_){this.caidos++;if(q.reserva>0){q.reserva--;q.renasce=36;}else if(q.cha>0){q.cha--;q.renasce=36;}}}
     else if(v.t==='invoca'){const q=L.m[v.i];for(let i=0;i<2;i++)this.nasce('morcego',q.x+(i?9:-9),q.y+4,-1,0,0);}
     else if(v.t==='chama_'){const ja=L.m.filter(q=>q.time===1&&q.hp>0&&!q.chefe&&q.tipo!=='mao').length,l=TIPO.filter(q=>q[1]<=this.h&&q[2]<2.5);for(let i=0;i<Math.min(v.n+this.P-1,3+this.P-ja);i++){const a=(i*21+7)&63;this.nasce(l[(this.r()*l.length)|0][0],v.x+N.DX[a]*22,v.y+N.DY[a]*18,-1,0,0);}}
     else if(v.t==='aliado'){const d=L.m[v.i];if(!d||d.time!==0)return;const b=L.entra({x:v.x,y:v.y,tipo:'golem',time:0,hp:Math.round(d.max*.35*v.k),dano:18*v.k*d.t.dano});b.acesa=v.brasa|0;b.dono=d;if(!L.livre(b.x,b.y,b)){b.x=d.x;b.y=d.y+6;}b.ia=N.instinto(3+v.i);b.viu=1;b.vista=999;L.agenda.push({t:480,f:()=>{if(b.hp>0)L.fere(b,1e9,-1);}});}}

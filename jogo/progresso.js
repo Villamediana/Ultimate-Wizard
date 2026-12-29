@@ -43,12 +43,12 @@ const nasce=(s,and)=>{const f=[1,2,3,4,5,5][and]||1;if(and>3)return 5;let n=1;wh
 const ESCRITOS={16:['Ampulheta','O tempo para para todo mundo, menos para você'],17:['Reflexo','Outro de você sai do ar e luta por um tempo']};
 const ALMAS={bianca:['Bianca','Um raio dela cai sozinho no inimigo'],tome:['Tomé','Entra na frente e segura um golpe inteiro'],corvo:['Corvo','Quem você vence levanta e luta por você']};
 // e cada forma só chega na sua hora: começo, meio e fim do jogo. devolve o nível que falta, ou 0
-const NIVEL=[0,2,6,11,16],pedeMag=(s,i)=>{const n=s.mag[i]||1;return n<5&&(s.mp[i]||0)+1>=passos(n)&&s.nivel<NIVEL[n]?NIVEL[n]:0;};
-function sobeMag(s,i){const n=s.mag[i]||1;if(i===16||i===17||!s.sim[i]||!s.els.includes(i&3)||n>=5||s.pts<1||pedeMag(s,i))return 0;s.pts--;const q=(s.mp[i]||0)+1;if(q<passos(n)){s.mp[i]=q;return 1;}s.mp[i]=0;s.mag[i]=n+1;return 2;}
+const NIVEL=[0,2,6,11,16],/* na história todo ponto vale um passo; no Cooperativo cada passo custa mais (mago.js) */custoMag=(s,i)=>s.on?raiz.Mago.custoMag(s,i):1,custoFus=(s,k)=>s.on?raiz.Mago.custoFus(s,k):1,pedeMag=(s,i)=>{if(s.on)return raiz.Mago.pedeMag(s,i);const n=s.mag[i]||1;return n<5&&(s.mp[i]||0)+1>=passos(n)&&s.nivel<NIVEL[n]?NIVEL[n]:0;};
+function sobeMag(s,i){const n=s.mag[i]||1;if(i===16||i===17||!s.sim[i]||!s.els.includes(i&3)||n>=5||s.pts<custoMag(s,i)||pedeMag(s,i))return 0;s.pts-=custoMag(s,i);const q=(s.mp[i]||0)+1;if(q<passos(n)){s.mp[i]=q;return 1;}s.mp[i]=0;s.mag[i]=n+1;return 2;}
 // misturas: três formas, um ponto por forma. a segunda espera o nível 8 e a terceira o 14, e só sobe a que ele já descobriu
 const NIVELF=[0,8,14],TODASF=[...Array(16)].flatMap((_,a)=>[...Array(15-a)].map((_,k)=>a*16+a+1+k)),formaDe=(s,k)=>(s.fm&&s.fm[k])||1,podeJuntar=(s,k)=>N.parDe(+k).every(i=>s.sim[i]&&s.els.includes(i&3)),sabeFus=(s,k)=>!!s.fus[k]&&podeJuntar(s,k);
-const pedeFus=(s,k)=>{const n=formaDe(s,k);return n<3&&s.nivel<NIVELF[n]?NIVELF[n]:0;},podeFus=(s,k)=>s.pts>0&&formaDe(s,k)<3&&sabeFus(s,k)&&!pedeFus(s,k);
-function sobeFus(s,k){if(!podeFus(s,k))return 0;s.pts--;return s.fm[k]=formaDe(s,k)+1;}
+const pedeFus=(s,k)=>{if(s.on)return raiz.Mago.pedeFus(s,k);const n=formaDe(s,k);return n<3&&s.nivel<NIVELF[n]?NIVELF[n]:0;},podeFus=(s,k)=>s.pts>=custoFus(s,k)&&formaDe(s,k)<3&&sabeFus(s,k)&&!pedeFus(s,k);
+function sobeFus(s,k){if(!podeFus(s,k))return 0;s.pts-=custoFus(s,k);return s.fm[k]=formaDe(s,k)+1;}
 // quantos pontos ainda faltam para ter na última forma todas as misturas que ele consegue desenhar
 const faltaF=s=>TODASF.reduce((t,k)=>t+(podeJuntar(s,k)?3-formaDe(s,k):0),0);
 function ganha(s,n){if(s.on)return raiz.Mago.ganha(s,n);let sobe=0;s.ped+=n;while(s.nivel<MAX&&s.ped>=precisa(s.nivel)){s.ped-=precisa(s.nivel);s.nivel++;sobe++;if(s.nivel>s.topo){s.topo=s.nivel;s.pts+=pontos(s.nivel);}}if(s.nivel>=MAX)s.ped=0;return sobe;}
@@ -70,6 +70,6 @@ const CHEFE={'Guardião das Celas':[5.8,.56],'Bianca':[8.4,.48],'Guardião 2':[1
 const hordasDe=f=>/^f[12]_/.test(f||'')?5:10,PARTE={5:[.12,.16,.20,.24,.28],10:[.05,.06,.07,.08,.10,.10,.11,.12,.14,.17]},PREMIO=20;
 const premioFundo=n=>{const p=pontos(n+1),cheio=p<=12;return{alma:Math.round(precisa(n)*(cheio?1:.5)),bonus:Math.max(5,PREMIO-(cheio?p:Math.round(p/2)))};};
 const fundoDe=(s,f)=>(s.av&&s.av[f])||1,fechada=(s,f)=>fundoDe(s,f)>hordasDe(f);
-const api={hordasDe,PARTE,PREMIO,premioFundo,fundoDe,fechada,CHEFE,FORCA,DOR,CHEFEV,CHEFED,JUNTOS,PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,corpo,gasta,F1,NIVEL,passos,pontos,falta,nasce,cresce,ALMAS,ESCRITOS,FORCAP,pedeMag,pedeHab,sobeMag,base,maisF,NIVELF,TODASF,formaDe,sabeFus,pedeFus,podeFus,sobeFus,faltaF,ganha,perde,queda};
+const api={custoMag,custoFus,hordasDe,PARTE,PREMIO,premioFundo,fundoDe,fechada,CHEFE,FORCA,DOR,CHEFEV,CHEFED,JUNTOS,PESO,forca,MAX,PISOS,HAB,DONS,precisa,piso,novo,talentos,corpo,gasta,F1,NIVEL,passos,pontos,falta,nasce,cresce,ALMAS,ESCRITOS,FORCAP,pedeMag,pedeHab,sobeMag,base,maisF,NIVELF,TODASF,formaDe,sabeFus,pedeFus,podeFus,sobeFus,faltaF,ganha,perde,queda};
 if(typeof module!=='undefined')module.exports=api;raiz.Progresso=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

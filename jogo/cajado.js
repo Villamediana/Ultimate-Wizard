@@ -26,7 +26,7 @@ const cache={};
 // lista de pontos [x,y,cor,brilha], com o pé em (0,0)
 function pontos(id){if(cache[id])return cache[id];const c=B.CAJ[id];if(!c)return[];const g=G[c.cab]||G.ponta,l=[],h=g.length,cor=c.c,q={1:cor.map(v=>Math.min(255,v*1.18+18)|0),2:cor,3:cor.map(v=>v*.62|0)};g.forEach((r,y)=>[...r].forEach((z,x)=>{if(z==='.')return;l.push([x-4,y-h-HASTE,FIXA[z]||q[z],z>='1'&&z<='3'||z==='b'?1:0]);}));for(let y=0;y<HASTE;y++){l.push([-1,-y-1,FIXA.k,0],[0,-y-1,y%5===2?FIXA.n:FIXA.m,0],[1,-y-1,FIXA.k,0]);}l.push([0,0,FIXA.k,0]);return cache[id]=l;}
 const NIV=m=>m>8?[255,236,150]:m>7?[214,150,255]:m>6?[130,214,255]:null; // a luz do +7, do +8 e do +9
-const Cajado={G,HASTE,NIV,pontos,altura:id=>(G[B.CAJ[id]?.cab]||G.ponta).length+HASTE,
+const Cajado={tinta,G,HASTE,NIV,pontos,altura:id=>(G[B.CAJ[id]?.cab]||G.ponta).length+HASTE,
   // na tela de bolsa: e é o tamanho, t o relógio do brilho
   icone(U,id,x,y,e=1,m=0,t=0,o={}){const l=pontos(id),z=NIV(m),k=o.k??1;if(z)for(const [a,b,,br] of l)if(br)for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]])U.ret(x+(a+i)*e,y+(b+j)*e,e,e,z,(.20+.14*Math.sin(t*.12+b))*k);for(const [a,b,c,br] of l){const v=br&&z?c.map((q,i)=>q+(z[i]-q)*(.25+.2*Math.sin(t*.12+b*.6))):c;U.ret(x+a*e,y+b*e,e,e,v,k);}},
   // só a cabeça, para a grade

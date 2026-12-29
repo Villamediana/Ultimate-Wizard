@@ -65,7 +65,7 @@ const MAPAS={
     // acampamento dos clãs
     P.faz('v_tenda1',31,8).faz('v_tenda2',37,7).faz('v_tenda3',42,11).faz('v_estandarte',34,7).faz('v_estandarte',40,9).ponto('cla',39,13).faz('v_lenha',31,13).faz('v_banco',38,14).faz('v_carroca',43,16);
     // mercado: a rua que vai da praça à ponte
-    P.faz('vb_c',36,22).faz('vb_k',40.5,22).faz('vb_p',35,31).pontos({cajados:[36,24],cristais:[40,24],pocoes:[35,33],mascate:[32,24]}).faz('vb_f',39,31).faz('vb_b',43,31).faz('vb_t',31.5,20).faz('vb_v',43,35).faça('v_poste',[33,24],[43,24],[33,29],[42,28]).poe('c',[38,33],[41,33]).poe('b',[34,20],[44,22]);
+    P.faz('vb_c',36,22).faz('vb_k',40.5,22).faz('vb_p',35,31).pontos({cajados:[36,24],cristais:[40,24],pocoes:[35,33],roupas:[43,36],mascate:[32,24]}).faz('vb_f',39,31).faz('vb_b',43,31).faz('vb_v',31.5,20).faz('vb_t',43,34).faça('v_poste',[33,24],[43,24],[33,29],[42,28]).poe('c',[38,33],[41,33]).poe('b',[34,20],[44,22]);
     P.ponte('v_pontel',47,26,1).ponte('v_pontel',49,38,1);
     // taverna, ferreiro e as casas em volta da praça
     P.faz('v_taverna',14,33).faz('v_oficina',8,24).ponto('ferreiro',9,26).faz('v_casa2',13,20.0).faz('v_chale1',4,33).faz('v_casa1',33,17).faz('v_chale1',5,41,{mole:1}).faz('v_lenha',4,27).faz('v_mural_',0,0,{mole:1});P.casas.pop();P.faz('mural',31,34).ponto('mural',31,35).faz('v_varal',21,14);
@@ -88,20 +88,20 @@ const MAPAS={
     P.chao(8,35,10,6).chao(9,50,4.4,2.6).chao(57,41,5.4,4);P.g[41][57]='.';
     for(let y=0;y<4;y++)for(let x=0;x<66;x++)P.g[y][x]='#';for(let y=0;y<34;y++){P.g[y][0]='#';if(y<20)P.g[y][65]=P.g[y][64]='#';}
     // os degraus
-    P.caixa(2,4,62,12,'.').caixa(2,11,62,12,':').caixa(2,21,58,22,':').rua([[32,12],[32,33]],5).caixa(16,28,58,33,':');P.estrada(30,':');P.muro('p',2,63,13,[14,32,50]).muro('p',2,23,24,[10,20]).muro('p',41,59,24,[46,56]);P.caixa(24,14,40,28,':').caixa(26,15,38,26,':');
+    P.caixa(2,4,62,12,'.').caixa(2,11,62,12,':').caixa(2,21,58,22,':').rua([[32,12],[32,33]],5).caixa(16,28,58,33,':');P.estrada(32,':');P.muro('p',2,63,13,[14,32,50]).muro('p',2,23,24,[10,20]).muro('p',41,59,24,[46,56]);P.caixa(24,14,40,28,':').caixa(26,15,38,26,':');
     P.tapete('ros_p',32,20).faz('p_fonte',32,20);
     // alto: a igreja no eixo da praça, a boca das masmorras e as casas
     P.faz('p_igreja',32,8).faz('portao',8,7).pontos({portao:[8,9],volta:[10,11],capita:[12,9]}).faz('p_casa1',18,8).faz('p_casa3',25,8).faz('p_casa2',40,8).faz('p_casa4',47,8).faz('p_casa3',54,8).faz('p_casa1',61,8,{mole:1});P.caixa(58,5,64,9,'.','%');P.faça('p_vaso',[29,11],[36,11],[22,11],[44,10]).faça('p_palmeira1',[14,5],[4,10]).faça('p_palmeira2',[37,5],[58,11]);
     // meio
     P.faz('p_casa4',5,18).faz('p_casa2',12,18).faz('p_casa3',19,18).faz('p_casa1',45,18).faz('p_casa4',52,18).faz('p_casa2',58,18).faz('p_arco',32,34,{mole:1}).faça('p_vasos',[9,23],[49,23]).faça('p_vaso',[16,20],[41,21]).faz('p_banco',27,15).faz('p_banco',37,15).faz('p_palmeira1',25,16).faz('p_palmeira2',39,16).faz('p_palmeira2',25,25).faz('p_palmeira1',39,25);
     // feira na beira do mar
-    P.faz('pb_k',20,28).faz('pb_c',25,28).faz('pb_p',40,28).pontos({cristais:[20,30],cajados:[25,30],pocoes:[40,30],mascate:[36,31]}).faz('pb_f',45,28).faz('pb_t',49.5,28).faz('pb_b',54,28).faz('p_sombra',36,17,{mole:1});P.casas.pop();P.faz('mural',28,17).ponto('mural',28,18);
+    P.faz('pb_k',20,28).faz('pb_c',25,28).faz('pb_p',40,28).pontos({cristais:[20,30],cajados:[25,30],pocoes:[40,30],roupas:[49,30],mascate:[36,30]}).faz('pb_f',45,28).faz('pb_t',49.5,28).faz('pb_b',54,28).faz('p_sombra',36,17,{mole:1});P.casas.pop();P.faz('mural',28,17).ponto('mural',28,18);
     // cais: um braço comprido, a nau de um lado e os barcos do outro
     P.caixa(31,34,33,52,'d').poe('%',[30,33],[34,33]).caixa(22,44,42,46,'d').caixa(48,34,50,38,'d').caixa(50,37,54,39,'d').caixa(14,34,15,42,'d');P.faz('p_nau',44,51).faz('p_veleiro',25,40).faz('p_canoa1',28,48).faz('p_canoa2',12,42).faz('p_canoa1',18,38).faz('p_veleiro',55,53).faz('p_guindaste',40,33).faz('p_caixas',36,33).faz('p_caixas',27,33).faz('p_corda',44,33).faz('p_ancora',55,33);
     P.faz('p_farol',57,41).faz('p_rocha1',62,45).faz('p_rocha2',50,43).faz('p_rocha1',64,33).faz('p_rocha2',5,45).faz('p_rocha1',20,54).faz('p_rocha2',37,56);P.faz('p_palmeira1',8,50).faz('p_palmeira2',11,50).faz('p_vaso',9,51,{mole:1});P.casas.pop();
     P.faz('p_peixes',5,32).faz('p_peixes',9,31).faz('p_redes',12,34).faz('p_redes',4,36).faz('p_canoa2',9,38,{mole:1}).faz('p_sombra',13,30,{mole:1});P.casas.pop();P.faça('p_palmeira2',[3,29],[15,27]).faça('p_palmeira1',[7,27],[2,38]).faz('p_corda',7,35);
     P.faça('p_poste',[24,14],[40,14],[24,27],[40,27],[17,33],[23,33],[30,33],[34,33],[46,33],[58,30],[30,40],[34,40],[30,48],[34,48],[22,43],[42,43],[12,12],[52,12],[8,22],[48,22],[56,22],[47,36]);
-    P.pontos({nasce:[32,25],estrada:[22,31],carroca:[20,32],pescador:[32,51],velho:[16,22],crianca:[37,24]});
+    P.pontos({nasce:[32,25],estrada:[29,31],carroca:[28,30],pescador:[32,51],velho:[16,22],crianca:[37,24]});
     P.bairro('Portão das masmorras',1,3,15,12).bairro('Alto da igreja',16,3,64,12).bairro('Praça do azulejo',24,13,41,27).bairro('Rua das redes',1,14,23,24).bairro('Ladeira',42,14,60,24).bairro('Praia',1,25,15,44).bairro('Feira do mar',16,25,59,33).bairro('Farol',50,34,65,46).bairro('Cais',14,34,49,57);
     P.enfeita(['p_vaso','p_flores','p_caixas','p_flores','p_cactos','p_corda','p_vaso'],.8).margem(['p_flores','p_vaso','p_flores','p_cactos'],5);return P.espalha(16,['p_palmeira1','p_flores','p_cactos','p_palmeira2'],2,3,62,37).fim();},
   // ---------- brasa alta: fortaleza de basalto, um rio de lava no meio e a fornalha que nunca apaga ----------
@@ -117,7 +117,7 @@ const MAPAS={
     // forjas a oeste, casas a leste
     P.faz('f_oficina',9,19).ponto('ferreiro',10,21).faz('f_oficina',19,19).faz('f_bigorna',14,22).faz('f_carvao',5,22).faz('f_lingotes',15,18).faz('f_lingotes',5,24).faz('f_casa3',44,18).faz('f_casa1',50.5,18).faz('f_casa2',56,18,{mole:1});P.caixa(54,16,58,19,'.','%');
     // a praça de baixo, em volta do ferreiro de bronze
-    P.tapete('ros_f',31,38).faz('f_estatua',31,38);P.faz('fb_c',17,34).faz('fb_k',17,39).faz('fb_p',45,34).faz('fb_t',45,39).faz('fb_f',23,43).faz('fb_v',39,43).pontos({cajados:[17,36],cristais:[17,41],mascate:[25,36]});
+    P.tapete('ros_f',31,38).faz('f_estatua',31,38);P.faz('fb_c',17,34).faz('fb_k',17,39).faz('fb_p',45,34).faz('fb_t',45,39).faz('fb_f',23,43).faz('fb_v',39,43).pontos({cajados:[17,36],cristais:[17,41],roupas:[45,41],mascate:[25,36]});
     P.faz('f_casa1',8,35).faz('f_casa2',8,42).faz('f_casa3',54,35).faz('f_casa1',54,42).faz('mural',36.5,33).ponto('mural',36,34).faz('f_armas',12,38).faz('f_banco',26,43).faz('f_banco',36,43).faça('f_carvao',[50,38]).faz('f_lingotes',49,43).poe('b',[13,34],[13,35],[49,34]).poe('c',[21,36],[41,36],[42,36]);
     // a muralha
     for(let x=6;x<56;x+=2)if(x<25||x>36)P.casas.push([x%6?'f_muralha':'f_muralhab',x+.5,47]);P.caixa(3,46,25,47,'.','%').caixa(37,46,58,47,'.','%');P.casas.push(['f_portal',31,47]);for(const [a,m] of LUZ.f_portal)P.luzes.push([31*16+8+a,24+47*13+6+m]);P.caixa(26,46,28,47,'.','%').caixa(34,46,36,47,'.','%');P.faz('f_torreao',4,47).faz('f_torreao',57,47);
@@ -137,7 +137,7 @@ const MAPAS={
     // oeste e leste: ruas de sobrados
     P.faz('l_casa1',6,28).faz('l_casa2',11,28).faz('l_casa4',7,38.0).faz('l_casa3',14,38).faz('l_casa2',57,28).faz('l_casa3',62,28).faz('l_casa1',54,38).faz('l_casa4',60.5,38).faz('l_casa1',19,24).faz('l_casa2',50,24);
     // feira de livros, na rua do leste, e os vendedores
-    P.faz('l_estante',26,20.4).faz('l_estante',42,20.4).faz('l_banca',52,30).faz('l_banca',52,36,{mole:1});P.casas.pop();P.faz('l_estante',49,29).faz('l_estante',49,37).faz('l_banca',45,46).pontos({livros:[51,32]}).faz('lb_k',19,29).faz('lb_c',19,37).faz('lb_p',24,47).pontos({cristais:[19,31],cajados:[19,39],pocoes:[24,49],mascate:[29,38]}).faz('mural',28,27).ponto('mural',28,28);
+    P.faz('l_estante',26,20.4).faz('l_estante',42,20.4).faz('l_banca',52,30).faz('l_banca',52,36,{mole:1});P.casas.pop();P.faz('l_estante',49,29).faz('l_estante',49,37).faz('l_banca',45,46).pontos({livros:[51,32]}).faz('lb_k',19,29).faz('lb_c',19,37).faz('lb_p',24,47).faz('lb_t',41,48).pontos({roupas:[41,50],cristais:[19,31],cajados:[19,39],pocoes:[24,49],mascate:[29,38]}).faz('mural',28,27).ponto('mural',28,28);
     // jardim de sebes, no canto de baixo, com a estátua no fim
     for(const [x,y] of [[8,46],[10,46],[14,46],[16,46],[8,48],[16.0,48],[8,50],[12,50],[16,50],[8,52],[10,54],[12,54],[14,54],[16,54],[16,52]])P.faz('l_sebe',x+.5,y);P.faz('l_estatua',12,52).faz('l_bola',12,46).faz('l_coreto',21,54).faz('l_boneco',19,48);
     // o lago de patins, o pinheiro de velas e o arco da saída
@@ -165,16 +165,16 @@ const GENTE={
   firmina:{n:'Firmina',ano:0,modelo:'mascate',papel:'barracas'},
   matias:{n:'Matias',ano:1377,modelo:'velho',papel:'cla'},
   tonho:{n:'Tonho',ano:1602,modelo:'homem2',papel:'estrada'},
-  dora:{n:'Dora',ano:1702,modelo:'mulher1'},
+  dora:{n:'Dora',ano:1702,modelo:'mulher1',papel:'roupas'},
   ines:{n:'Inês',ano:1175,modelo:'mulher2'},
   pedro:{n:'Pedro',ano:1540,modelo:'crianca'},
   gil:{n:'Gil',ano:1390,modelo:'garoto'},
 };
 // quem mora onde: [quem, ponto, passeia]
-const MORA={vila:[['nico','fogo'],['bras','ferreiro'],['osvaldo','cajados'],['rute','cristais'],['zuri','pocoes'],['firmina','mascate'],['helga','capita'],['matias','cla'],['anselmo','pescador'],['tonho','carroca'],['dora','velho',1],['pedro','crianca',1],['gil','moca',1],['ines','mocoila',1]],
-  porto:[['anselmo','pescador'],['osvaldo','cajados'],['rute','cristais'],['zuri','pocoes'],['firmina','mascate'],['helga','capita'],['tonho','carroca'],['ines','velho',1],['pedro','crianca',1]],
-  forja:[['bras','ferreiro'],['osvaldo','cajados'],['rute','cristais'],['firmina','mascate'],['helga','capita'],['tonho','carroca'],['matias','velho',1],['dora','crianca',1]],
-  livros:[['cecilia','livros'],['osvaldo','cajados'],['rute','cristais'],['zuri','pocoes'],['firmina','mascate'],['helga','capita'],['tonho','carroca'],['ines','velho',1],['pedro','crianca',1]]};
+const MORA={vila:[['nico','fogo'],['bras','ferreiro'],['osvaldo','cajados'],['rute','cristais'],['zuri','pocoes'],['firmina','mascate'],['helga','capita'],['matias','cla'],['anselmo','pescador'],['tonho','carroca'],['dora','roupas'],['ines','velho',1],['pedro','crianca',1],['gil','mocoila',1]],
+  porto:[['anselmo','pescador'],['osvaldo','cajados'],['rute','cristais'],['zuri','pocoes'],['firmina','mascate'],['helga','capita'],['tonho','carroca'],['dora','roupas'],['ines','velho',1],['pedro','crianca',1]],
+  forja:[['bras','ferreiro'],['osvaldo','cajados'],['rute','cristais'],['firmina','mascate'],['helga','capita'],['tonho','carroca'],['matias','velho',1],['dora','roupas'],['gil','crianca',1]],
+  livros:[['cecilia','livros'],['osvaldo','cajados'],['rute','cristais'],['zuri','pocoes'],['firmina','mascate'],['helga','capita'],['tonho','carroca'],['dora','roupas'],['ines','velho',1],['pedro','crianca',1]]};
 // o que dizem. c: {pri: primeira vez, h: recorde de horda, ob: obra, mais: o maior + da arma, noite, cid, nome, chegou: último resgatado}
 const F=l=>l; // cada fala é uma linha; a conversa mostra uma depois da outra
 const FALAS={
@@ -189,7 +189,7 @@ const FALAS={
   firmina:c=>c.pri?F([['firmina','Eu não vendo nada. Eu guardo o que os outros vendem.'],['eu','E você ganha o quê?'],['firmina','Um pouquinho. De cada um.']]):F([[['firmina','Tem coisa nova hoje.']],[['firmina','Esse aí pechinchou comigo uma hora. Uma hora!']]][c.r*2|0]),
   matias:c=>c.pri?F([['matias','Quer um clã ou quer companhia?'],['eu','Tem diferença?'],['matias','Tem. Clã tem nome.']]):F([[['matias','O meu tinha trinta. Hoje tem eu.']],[['matias','Bandeira bonita ajuda. Briga dentro de casa, não.']]][c.r*2|0]),
   tonho:c=>c.pri?F([['tonho','Vai pra onde?'],['eu','Tem mais cidade?'],['tonho','Tem três. Eu levo.'],['tonho','Só que o cavalo sente medo de longe. Se você for fraco, ele nem sai.']]):F([[['tonho','A estrada tá boa. O cavalo que não tá.']],[['tonho','Passei por um lugar que não tava ali ontem.']],[['tonho','Se ele parar no meio do caminho, não olha pra trás.']]][c.r*3|0]),
-  dora:c=>F([[['dora','Você viu um gato? Cinza. Ele não caiu, eu acho.']],[['dora','Tô fazendo uma cortina. Não tem sol, mas eu gosto.']],[['dora',c.ob<80?'Ali dava um moinho bonito.':'O moinho faz barulho a noite toda. Eu durmo melhor.']]][c.r*3|0]),
+  dora:c=>c.pri?F([['dora','Levanta o braço.'],['eu','Assim?'],['dora','O outro também. Pronto, já sei o seu tamanho.'],['dora','As do fundo ainda não são pra você. Volta depois.']]):F([[['dora','Você viu um gato? Cinza. Ele não caiu, eu acho.']],[['dora','Tô fazendo uma cortina. Não tem sol, mas eu gosto.']],[['dora',c.ob<80?'Ali dava um moinho bonito.':'O moinho faz barulho a noite toda. Eu durmo melhor.']]][c.r*3|0]),
   ines:c=>F([[['ines','O meu marido fazia sapato.'],['ines','Você não viu ninguém com um sapato bom demais, viu?']],[['ines','Toda pedra que cai, eu vou lá ver quem é.']]][c.r*2|0]),
   pedro:c=>F([[['pedro','Aposto que eu corro mais que você!']],[['pedro','Eu vi uma pessoa sem sombra ontem. Ninguém acredita.']],[['pedro','O Nico me deu pão. Tava queimado. Eu falei que tava bom.']]][c.r*3|0]),
   gil:c=>F([[['gil','Eu e o Pedro contamos cento e doze passos até o portão. Ele roubou.']],[['gil','Quando eu crescer eu vou descer também.'],['eu','Aqui ninguém cresce.'],['gil','O Nico cresceu.']],[['gil','A Helga deixou eu segurar a espada. Caiu no meu pé.']]][c.r*3|0]),

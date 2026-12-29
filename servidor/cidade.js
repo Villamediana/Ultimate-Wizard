@@ -30,10 +30,12 @@ function ganhaC(b,c){if(b.armas.length>=B.LIMITE.armas){b.ouro+=B.vende(c);retur
 const LOJA={
  // o presente da Lia: uma vez por pessoa
  boasVindas(j){const b=j.bolsa;if(b.bv)return;b.bv=1;b.ouro+=160;b.poc=Math.min(B.LIMITE.poc,(b.poc|0)+2);const a=ganhaC(b,{b:'galho'});salva(j,{ouro:160,caj:a?'galho':undefined,por:'lia'});mudou(j);},
- compra(j,m){const b=j.bolsa,cid=j.praca?.cid;if(!cid)return nega(j,'Só na cidade');if(m.o==='caj'){const c=B.VENDE[cid].includes(m.b)&&B.CAJ[m.b];if(!c||!c.o)return;if(b.armas.length>=B.LIMITE.armas)return nega(j,'Bolsa cheia');if(!gasta(j,c.o))return nega(j,'Falta ouro');const a=ganhaC(b,{b:c.id});salva(j,{comprou:a.u});return mudou(j);}
+ compra(j,m){const b=j.bolsa,cid=j.praca?.cid;if(!cid)return nega(j,'Só na cidade');if(m.o==='caj'){const c=B.VENDE[cid].includes(m.b)&&B.CAJ[m.b];if(!c||!c.o)return;if((j.ficha?.nivel|0)<c.nv)return nega(j,'Nível '+c.nv);if(b.armas.length>=B.LIMITE.armas)return nega(j,'Bolsa cheia');if(!gasta(j,c.o))return nega(j,'Falta ouro');const a=ganhaC(b,{b:c.id});salva(j,{comprou:a.u});return mudou(j);}
+   if(m.o==='rou'){const r=Object.hasOwn(B.ROU,m.b)&&B.ROU[m.b];if(!r||b.rou.includes(r.id))return;if(!B.podeR(r.id,j.ficha.els,j.ficha.nivel))return nega(j,'Nível '+r.nv);if(!gasta(j,r.o))return nega(j,'Falta ouro');b.rou.push(r.id);b.ves=r.id;salva(j,{vestiu:r.id});return mudou(j);}
    if(m.o==='cri'){const c=B.VENDEC[cid].includes(m.b)&&B.CRI[m.b];if(!c||!c.o)return;if(!gasta(j,c.o))return nega(j,'Falta ouro');b.cri[c.id]=(b.cri[c.id]|0)+1;return salva(j,{cri:c.id});}
    if(['poc','chama','ambar'].includes(m.o)){if((b[m.o]|0)>=B.LIMITE[m.o])return nega(j,'Não cabe mais');if(!gasta(j,B.PRECO[m.o]))return nega(j,'Falta ouro');b[m.o]=(b[m.o]|0)+1;return salva(j,{mais:m.o});}},
  empunha(j,m){const a=achaC(j,m.u);if(!a)return;j.bolsa.usa=a.u;salva(j,{usa:a.u});mudou(j);},
+ vesteR(j,m){const id=String(m.r||'');if(id&&!j.bolsa.rou.includes(id))return;j.bolsa.ves=id;salva(j,{vestiu:id});mudou(j);},
  vende(j,m){const b=j.bolsa;if(m.u!=null){const a=achaC(j,m.u);if(!a||a.u===b.usa)return nega(j,'Está na sua mão');b.armas=b.armas.filter(x=>x!==a);const v=B.vende(a);b.ouro+=v;return salva(j,{vendeu:v});}const c=Object.hasOwn(B.CRI,m.c)&&B.CRI[m.c];if(!c||!((b.cri[c.id]|0)>0))return;b.cri[c.id]--;const v=Math.round((c.o||500)*.35);b.ouro+=v;salva(j,{vendeu:v});},
  melhora(j,m){const b=j.bolsa,a=achaC(j,m.u);if(!a||a.m>=B.MAXM)return;const cacos=Math.max(0,Math.min(B.MAXC,b.cacos|0,m.cacos|0)),am=m.ambar&&a.m>5&&(b.ambar|0)>0?1:0;if(!gasta(j,B.CUSTO[a.m]))return nega(j,'Falta ouro');b.cacos=(b.cacos|0)-cacos;if(am)b.ambar--;const de=a.m,r={forja:a.u,de};
    if(rnd()<B.chance(a.m,cacos)){a.m++;r.deu=1;r.m=a.m;if(a.m>6)noticia(j.nome+' levou '+artigo(a)+' ao +'+a.m+'.',a.m>7);}else{const n=B.falha(a.m,am,rnd());if(n<0){r.quebrou=1;r.cacos=B.sobra(a.m);b.cacos+=r.cacos;b.armas=b.armas.filter(x=>x!==a);if(b.usa===a.u)b.usa=b.armas[0]?.u||0;for(const c of a.c)b.cri[c]=(b.cri[c]|0)+1;if(de>7)noticia('Quebrou. '+artigo(a)+' de '+j.nome+', no +'+de+'.');}else{a.m=n;r.m=n;while(a.c.length>B.lugares(a.m)){const c=a.c.pop();b.cri[c]=(b.cri[c]|0)+1;}}}
@@ -62,7 +64,7 @@ const CLA={clas:listaC,
 
 // ---------- praças ----------
 const MAXG=28,PR=new Map();let nv=0;
-const cartao=j=>({id:j.id,num:j.num,nome:j.nome,nivel:j.ficha.nivel,casa:j.ficha.casa,cara:j.ficha.cara,cor:j.ficha.cor|0,arma:j.ficha.arma?{b:j.ficha.arma.b,m:j.ficha.arma.m}:null,cla:j.cla?.sigla||'',...(j.praca?{x:j.px,y:j.py,m:j.pm,g:j.pg}:{})});
+const cartao=j=>({id:j.id,num:j.num,nome:j.nome,nivel:j.ficha.nivel,casa:j.ficha.casa,cara:j.ficha.cara,cor:j.ficha.cor|0,arma:j.ficha.arma?{b:j.ficha.arma.b,m:j.ficha.arma.m}:null,rou:j.ficha.rou||'',cla:j.cla?.sigla||'',...(j.praca?{x:j.px,y:j.py,m:j.pm,g:j.pg}:{})});
 const todos=(p,o,menos)=>{const t=JSON.stringify(o);for(const g of p.gente)if(g!==menos&&g.ws&&g.ws.readyState===1)g.ws.send(t);};
 const tudo=o=>{for(const p of PR.values())todos(p,o);};
 const coord=(v,mx)=>Math.max(0,Math.min(mx,+v||0));

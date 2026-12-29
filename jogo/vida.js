@@ -19,7 +19,7 @@ const B={
 const CHAM={v_chale1:[[21,-56]],v_chale2:[[-25,-56]],v_casa1:[[20,-68]],v_casa2:[[22,-92]],v_casa3:[[-35,-69]],v_taverna:[[29,-100]],v_oficina:[[-22,-67]],p_casa3:[[24,-56]],f_casa1:[[24,-53]],f_casa2:[[-26,-64]],f_casa3:[[0,-55]],f_oficina:[[-22,-67]],f_fornalha:[[-56,-101],[56,-101],[0,-95]],l_casa1:[[14,-77]],l_casa2:[[14,-89]],l_casa3:[[16,-75]],l_casa4:[[-12,-85],[38,-78]]};
 const PRONTO=new Map(),cor=c=>c.map(v=>v/255);let uso=0;
 // os desenhos viram pontos de cor na primeira vez. ocupam as últimas casas da tabela
-function figura(P,n,ar,q,esp){const k=n+(ar?'a':'q')+q+(esp?'e':'');let g=PRONTO.get(k);if(g)return g;const D=B[n];if(!D.t){D.t={};for(const l in D.c)D.t[l]=P.extra(159-uso++,...cor(D.c[l]));}const l=(ar?D.a:D.q)[q].split('|'),h=l.length,w=Math.max(...l.map(s=>s.length)),d=new Uint16Array(w*h);l.forEach((s,y)=>[...s].forEach((c,x)=>{if(D.t[c])d[y*w+(esp?w-1-x:x)]=D.t[c];}));g={w,h,d};PRONTO.set(k,g);return g;}
+function figura(P,n,ar,q,esp){const k=n+(ar?'a':'q')+q+(esp?'e':'');let g=PRONTO.get(k);if(g)return g;const D=B[n];if(!D.t){D.t={};for(const l in D.c)D.t[l]=P.extra(699-uso++,...cor(D.c[l]));}const l=(ar?D.a:D.q)[q].split('|'),h=l.length,w=Math.max(...l.map(s=>s.length)),d=new Uint16Array(w*h);l.forEach((s,y)=>[...s].forEach((c,x)=>{if(D.t[c])d[y*w+(esp?w-1-x:x)]=D.t[c];}));g={w,h,d};PRONTO.set(k,g);return g;}
 class Vida{
   constructor(C){this.C=C;const v=this.v=C.pl.vida||{},M=C.M,l=this.l=[];this.t=(R()*999)|0;this.cham=[];for(const [n,x,y] of C.pl.casas)for(const [a,b] of CHAM[n]||[])this.cham.push([x*16+8+a,TOPO+y*13+6+b,/^f_forn/.test(n)?2:1]);
     const L=C.L,ok=(x,y)=>L.livre(x,y,{r:3}),postes=C.pl.casas.filter(c=>/poste$/.test(c[0])),pts=Object.values(M.p);

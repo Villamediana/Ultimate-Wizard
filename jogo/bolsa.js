@@ -19,11 +19,46 @@ const L=[
  ['microfone','Sino de mão',.16,2,0,'Todo símbolo acende uma carga a mais',(t,b,d)=>{d.quarta=1;},'Lola, 1496','sino',[250,206,110],['Lola tocava o sino quando alguém se perdia na neve.','Aqui ela tocava toda noite, pra juntar quem tava perdido.','Se você ficar quieto na horda 30, ainda dá pra ouvir.']],
  ['cetro','Cetro partido',.18,3,0,'Toda mistura acontece de novo, mais fraca',(t,b)=>{b.eco=Math.max(b.eco,.30);},'Um rei, 1033','coroa',[255,206,90],['Ele mandou acender uma fogueira numa praça. E riu.','Aqui ninguém sabia que ele era rei. Ele contou pra todo mundo.','No fim ele só repetia um nome de mulher. Não era da mulher dele.']],
  ['metade','A outra metade',.20,3,0,'+18% de dano no seu elemento e +12% nas misturas',(t,b,d,e)=>{b.el[e]+=.18;b.fus+=.12;},'Malaquias','runa',[190,130,255],['Tá quente. Parece que respira.','“Você não é o Nico.”','“Fala pro meu irmão que eu guardei o casaco.”']]];
-const CAJ={},CAJS=L.map(([id,n,p,r,o,x,f,d,cab,c,h])=>CAJ[id]={id,n,p,r,o,x,f,d,cab,c,h});
+// em que nível a loja mostra cada um, e o preço dos raros. os dois lendários só existem lá embaixo
+const NV={galho:1,pastor:4,remo:8,vassoura:8,guarda:15,bengala:22,farol:24,taco:26,batuta:28,antena:40,foice:44,espelho:48,microfone:52,cetro:70,metade:90},OU={bengala:3200,farol:3200,taco:3600,batuta:3800,antena:9500,foice:11000,espelho:11500,microfone:13000};
+const CAJ={},CAJS=L.map(([id,n,p,r,o,x,f,d,cab,c,h])=>CAJ[id]={id,n,p,r,o:o||OU[id]||0,x,f,d,cab,c,h,nv:NV[id]});
 // cristais: encaixam no cajado e racham se forem tirados. um lugar de começo, outro no +4 e outro no +7
 const K=[['rubi','Rubi','+6% de Poder',260,[255,92,84],(t)=>{t.dano*=1.06;}],['granada','Granada','Vida +9%',240,[255,150,90],(t)=>{t.vida=Math.round((100+t.vida)*1.09)-100;}],['safira','Safira','+14 de mana',220,[92,160,255],(t)=>{t.fol+=14;}],['jade','Jade','Mana volta 14% mais rápido',240,[110,226,160],(t)=>{t.regen*=1.14;}],['topazio','Topázio','Sofre 5% menos dano',300,[255,214,110],(t)=>{t.res*=.95;}],['ametista','Ametista','5% de chance de bater em dobro',420,[196,130,255],(t,b)=>{b.crit+=.05;}],['opala','Opala','Misturas batem 11% mais',0,[236,226,255],(t,b)=>{b.fus+=.11;}],['onix','Ônix','Tira um pouco de vida de quem você acerta',0,[96,84,120],(t,b)=>{b.suga+=.010;}]];
 const CRI={},CRIS=K.map(([id,n,x,o,c,f])=>CRI[id]={id,n,x,o,c,f});
 const lugares=m=>1+(m>3?1:0)+(m>6?1:0);
+// ---------- roupas: cor, chapéu e um efeito. as de um elemento só servem para quem é dele. cada uma abre num nível; antes disso a loja só mostra o vulto ----------
+// id, nome, elemento (-1 qualquer), raridade, nível, ouro, o que faz, efeito, tecido (5 tons), barra (5 tons), chapéu, cor do enfeite, o que solta no ar
+const TR_=[[1,120],[12,900],[28,3600],[48,10000],[72,24000]],EL_=(e,v)=>(t,b)=>{b.el[e]+=v;},vid=(t,k)=>{t.vida=Math.round((100+t.vida)*(1+k))-100;},mais=(...f)=>(t,b,d,el)=>{for(const q of f)q(t,b,d,el);};
+const ROU={},ROUPAS=[
+ ['forno','Avental de forno',0,0,0,'Fogo bate 6% mais',EL_(0,.06),'241410 5c3420 94603a c08c58 e4bc84','2a1008 7c2c18 b84c28 e08040 fcc070','bandana',[208,76,44],''],
+ ['brasa','Casaco de brasa',0,1,1,'Fogo 10% e vida 5%',mais(EL_(0,.10),t=>vid(t,.05)),'1c0c10 401820 6c2428 9c3c30 d06c40','401004 a03808 f07820 ffb040 ffe890','capuz',[255,150,60],'brasa'],
+ ['fenix','Manto da fênix',0,2,2,'Fogo 14% e a vida volta de quem você queima',mais(EL_(0,.14),(t,b)=>{b.suga+=.008;}),'380c08 90200c d84c14 fc8c28 ffd068','5c2408 c06810 f8a820 ffe068 fffcd8','penas',[255,176,60],'brasa'],
+ ['carvao','Couraça de carvão',0,2,3,'Fogo 18% e sofre 7% menos',mais(EL_(0,.18),t=>{t.res*=.93;}),'08060a 1c181e 34303a 544c56 847a80','541004 c03408 ff6c18 ffa840 fff0a0','chifres',[255,110,30],'brasa'],
+ ['vulcao','Rei do vulcão',0,3,4,'Fogo 25%, misturas 10%',mais(EL_(0,.25),(t,b)=>{b.fus+=.10;}),'240408 641010 a41c14 e44418 ff9440','5c3000 c87808 fcc028 ffec70 ffffe0','coroa',[255,214,80],'brasa'],
+ ['pesca','Capa de pescador',1,0,0,'Água bate 6% mais',EL_(1,.06),'141c20 34484c 5c7470 8ca094 c0ccb4','201408 604020 98703c c8a468 ecd8a8','aba',[210,176,110],''],
+ ['mare','Túnica da maré',1,1,1,'Água 10% e mana +10',mais(EL_(1,.10),t=>{t.fol+=10;}),'081828 144868 2080a0 48b8c8 a0ecec','183048 3c78a0 80bcd8 c4ecf4 ffffff','tiara',[120,220,250],'gota'],
+ ['geada_','Manto de geada',1,2,2,'Água 14% e a mana volta 12% mais rápido',mais(EL_(1,.14),t=>{t.regen*=1.12;}),'28385c 6488b8 a4c8e8 d8f0fc ffffff','1c2c58 3c64a4 74a8dc b0dcf8 f0fcff','cristais',[170,226,255],'neve'],
+ ['escama','Escamas do leviatã',1,2,3,'Água 18% e vida 10%',mais(EL_(1,.18),t=>vid(t,.10)),'04181c 0c4048 18706c 38a88c 88e0b0','301858 5c309c 9058d4 c090f8 f0d8ff','nadadeira',[90,220,180],'gota'],
+ ['fundo','O fundo do mar',1,3,4,'Água 25%, misturas 10%',mais(EL_(1,.25),(t,b)=>{b.fus+=.10;}),'04041c 0c1048 182480 3050c0 6c9cf4','084858 10909c 40dcd0 a0fce8 ffffff','coroa',[120,250,236],'gota'],
+ ['viagem','Cachecol de viagem',2,0,0,'Vento bate 6% mais',EL_(2,.06),'1c201c 445048 748878 a8bca4 dce8d0','381418 843038 c45850 ec9478 fcd0b0','capuz',[214,96,86],''],
+ ['pena','Casaco de penas',2,1,1,'Vento 10% e anda 5% mais rápido',mais(EL_(2,.10),t=>{t.vel*=1.05;}),'302820 785c40 b8946c e4cca4 fff8e4','183c38 387870 68b4a0 a8e4cc f0fff4','penas',[240,250,236],'pluma'],
+ ['nuvem','Manto de nuvem',2,2,2,'Vento 14% e esquiva 10% mais longe',mais(EL_(2,.14),t=>{t.esq*=1.10;}),'5c6484 9ca8c8 d0dcf0 f0f8ff ffffff','4c6ca0 80a8dc b8d8f8 e4f4ff ffffff','halo',[255,250,220],'pluma'],
+ ['trovao','Roupa de tempestade',2,2,3,'Vento 18% e 5% de bater em dobro',mais(EL_(2,.18),(t,b)=>{b.crit+=.05;}),'100c24 282450 48448c 7470c8 b4b4f8','504000 b09010 f4dc30 fff890 ffffe8','raios',[255,240,110],'faisca'],
+ ['ceu','O dono do céu',2,3,4,'Vento 25%, misturas 10%',mais(EL_(2,.25),(t,b)=>{b.fus+=.10;}),'0c2450 2058a0 48a0e0 98d8fc f0fcff','5c4008 bc8c18 f8d048 fff0a0 ffffff','coroa',[255,240,150],'faisca'],
+ ['mina','Colete de mina',3,0,0,'Pedra bate 6% mais',EL_(3,.06),'20180c 504028 887048 b8a070 e0d0a0','181418 403840 6c6068 9c9098 d0c8cc','lampiao',[255,220,120],''],
+ ['musgo','Gibão de musgo',3,1,1,'Pedra 10% e vida 6%',mais(EL_(3,.10),t=>vid(t,.06)),'101c0c 2c4c1c 4c7c30 80b050 c0e088','2c1808 6c4020 a46c38 d8a464 fcdca0','folhas',[120,196,84],'folha'],
+ ['crista','Manto de cristal',3,2,2,'Pedra 14% e sofre 5% menos',mais(EL_(3,.14),t=>{t.res*=.95;}),'28103c 5c2880 9450c0 c890ec f4d8ff','083840 107880 38c0b8 90f0dc f0fff8','cristais',[214,140,255],'cristal'],
+ ['muralha','Couraça da muralha',3,2,3,'Pedra 18% e sofre 9% menos',mais(EL_(3,.18),t=>{t.res*=.91;}),'1c1c20 48484c 7c7c80 b0b0b0 e4e4e0','3c1408 84381c c46c38 f0a868 fce0b0','elmo',[208,108,60],''],
+ ['montanha','Coração da montanha',3,3,4,'Pedra 25%, misturas 10%',mais(EL_(3,.25),(t,b)=>{b.fus+=.10;}),'180c08 44281c 7c5038 b48860 e8c8a0','083c18 107838 30c060 88f090 e8ffd8','coroa',[110,240,140],'cristal'],
+ ['aldeia','Roupa de aldeia',-1,0,-1,'Vida 4%',t=>vid(t,.04),'241810 5c4428 947448 c4a878 ecdcb8','182810 3c5828 648c44 98bc70 d0e4a8','palha',[226,190,106],'',1,60],
+ ['festa','Traje de festa',-1,1,-1,'Acha 10% mais ouro',()=>{},'300830 74187c b838ac f070c8 ffc0e8','5c3000 bc7410 f8bc38 ffe888 ffffe8','festa',[255,214,90],'papel',8,500],
+ ['andarilho','Manto do andarilho',-1,1,-1,'Anda 8% mais rápido',t=>{t.vel*=1.08;},'14181c 343c40 5c6864 8c9884 c4c8a8','2c1c10 6c4c2c a87c48 d8b078 f8e4bc','pontudo',[150,190,160],'',20,2400],
+ ['toga','Toga da biblioteca',-1,2,-1,'Misturas 9%, mana +16',mais((t,b)=>{b.fus+=.09;},t=>{t.fol+=16;}),'141030 30286c 544cac 8884dc c8c8fc','503008 a87018 e4b040 fce080 fffce0','capelo',[236,190,90],'papel',35,6500],
+ ['avesso','Negro do Avesso',-1,2,-1,'Poder 9%, 5% de bater em dobro',mais(t=>{t.dano*=1.09;},(t,b)=>{b.crit+=.05;}),'020104 0c0814 1c1430 342454 5c4090','180830 4a1c80 8038c8 b46cf4 e4b4ff','capuz',[180,108,244],'sombra',60,16000],
+ ['realeza','Traje de rei',-1,3,-1,'Poder 12%, vida 12%, sofre 6% menos',mais(t=>{t.dano*=1.12;t.res*=.94;},t=>vid(t,.12)),'380818 7c1030 bc1c44 ec4c60 ffa8a8','5c4000 b88c10 f4d038 fff490 ffffff','coroa',[255,226,110],'ouro',90,40000]].map(([id,n,el,r,k,x,f,tec,bar,chap,c,solta,nv,o])=>ROU[id]={id,n,el,r,nv:k<0?nv:TR_[k][0],o:k<0?o:TR_[k][1],x,f,tec,bar,chap,c,solta});
+ROUPAS.forEach((r,i)=>{r.manto=9+i;});
+const podeR=(id,els,nivel)=>{const r=ROU[id];return!!r&&(r.el<0||els.includes(r.el))&&nivel>=r.nv;};
+function vesteR(id,T,bn,don,el){const r=ROU[id];if(!r)return;T.forEach((t,i)=>r.f(t,i?{el:[0,0,0,0],crit:0,reac:0,fus:0,suga:0,eco:0,furia:0}:bn,don,el));}
 // ---------- ferreiro ----------
 const MAXM=9,CHANCE=[1,1,1,.80,.70,.60,.45,.35,.25],CUSTO=[40,80,140,260,420,640,980,1500,2300],CACO=.05,MAXC=4;
 // chance de ir de m para m+1. cada caco, até quatro, soma 5%
@@ -40,12 +75,12 @@ const boa=a=>!!a&&typeof a==='object'&&Object.hasOwn(CAJ,a.b)&&Number.isInteger(
 // ouro de uma horda vencida. grupo grande divide um pouco, mas cada um ainda leva mais do que sozinho no mesmo tempo
 const ouro=(h,chefe,n,r)=>Math.round((6+2*Math.min(h,60))*(chefe?4.2:1)*(1+.10*(n-1))*(.85+.30*r));
 // o que o chefe larga: cajado, cristal, caco. mais fundo, mais raro
-function tesouro(sec,r){const o={};if(r()<.20+Math.min(.15,sec*.015)){const q=[0,60,12+sec*2.2,sec>3?1.5+sec*.8:0],t=q[1]+q[2]+q[3];let v=r()*t,ra=1;while(ra<3&&(v-=q[ra])>0)ra++;const l=CAJS.filter(c=>!c.o&&c.r===ra);const b=l[(r()*l.length)|0];if(b)o.caj={b:b.id,m:0,c:[]};}if(r()<.26){const l=sec>2?CRIS:CRIS.filter(c=>c.o);o.cri=l[(r()*l.length)|0].id;}if(r()<.45)o.cacos=1+(r()*2|0);return o;}
+function tesouro(sec,r){const o={};if(r()<.20+Math.min(.15,sec*.015)){const q=[0,60,12+sec*2.2,sec>3?1.5+sec*.8:0],t=q[1]+q[2]+q[3];let v=r()*t,ra=1;while(ra<3&&(v-=q[ra])>0)ra++;const l=CAJS.filter(c=>c.r===ra);const b=l[(r()*l.length)|0];if(b)o.caj={b:b.id,m:0,c:[]};}if(r()<.26){const l=sec>2?CRIS:CRIS.filter(c=>c.o);o.cri=l[(r()*l.length)|0].id;}if(r()<.45)o.cacos=1+(r()*2|0);return o;}
 const PRECO={poc:55,chama:700,ambar:1400,cla:1500},LIMITE={poc:9,chama:3,ambar:9,armas:24},LEVA=3; // quantas poções cabem no cinto numa descida
 const TAXA=.08; // o que a Firmina fica de cada venda
 // o que cada cidade tem na loja de cajados e de cristais
-const VENDE={vila:['galho','pastor','remo','vassoura'],porto:['remo','guarda','pastor'],forja:['pastor','vassoura','guarda'],livros:['remo','vassoura','guarda']},VENDEC={vila:['rubi','granada','safira'],porto:['safira','jade','topazio'],forja:['rubi','topazio','ametista'],livros:['jade','ametista','granada']};
-const nova=()=>({ouro:0,armas:[],usa:0,cri:{},cacos:0,poc:0,chama:0,ambar:0,u:1,cla:0});
-const api={CAJ,CAJS,CRI,CRIS,lugares,MAXM,CHANCE,CUSTO,MAXC,QUEBRA,chance,falha,sobra,poderDe,vende,veste,boa,ouro,tesouro,PRECO,LIMITE,LEVA,TAXA,VENDE,VENDEC,nova};
+const VENDE={vila:['galho','pastor','remo','vassoura','guarda','bengala'],porto:['remo','guarda','farol','taco','espelho'],forja:['pastor','vassoura','guarda','bengala','antena','foice'],livros:['remo','farol','batuta','antena','microfone','espelho']},VENDEC={vila:['rubi','granada','safira'],porto:['safira','jade','topazio'],forja:['rubi','topazio','ametista'],livros:['jade','ametista','granada']};
+const nova=()=>({ouro:0,armas:[],usa:0,cri:{},cacos:0,poc:0,chama:0,ambar:0,u:1,cla:0,rou:[],ves:''});
+const api={ROU,ROUPAS,podeR,vesteR,CAJ,CAJS,CRI,CRIS,lugares,MAXM,CHANCE,CUSTO,MAXC,QUEBRA,chance,falha,sobra,poderDe,vende,veste,boa,ouro,tesouro,PRECO,LIMITE,LEVA,TAXA,VENDE,VENDEC,nova};
 if(typeof module!=='undefined')module.exports=api;raiz.Bolsa=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
