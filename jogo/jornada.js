@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const N=window.Nucleo,G=window.Progresso,{SALAS,GENTE}=window.Roteiro,{E,TX,TY,alto,AL}=window.Sala,{T,COR,COR8}=window.Tema,X_=window.Textos,R=Math.random,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,um=l=>l[(R()*l.length)|0];
-const el_=s=>s>15?4:s&3; // cor de um símbolo: os dois escondidos não têm elemento
+const el_=s=>s===16||s===17?4:s&3; // cor de um símbolo: os dois escondidos não têm elemento
 const OPOSTA={N:'S',S:'N',L:'O',O:'L'},BARRA=['espinho','fogo','nevoa','racha'];
 const {FORCA,DOR}=G,ALMA={sombra:1,brasa:1,morcego:1,arqueira:2,lodo:2,armadura:3,golem:5,invocador:4,cavaleiro:4,lobo:2,bruto:6,assassino:4,xama:4};
 const VIDAS=2,LEVA=[1,.5,.25]; // quantas vezes ele levanta antes de voltar para a fogueira, e quanto da alma sobra para quem levantou nenhuma, uma ou duas vezes na mesma luta
@@ -223,7 +223,7 @@ class Jornada{
   ve(o,fim){if(!fim&&o.p.length===o.lido)return;if(!fim&&(o.vz=(o.vz||0)+1)%3)return;o.lido=o.p.length;const L=this.licao,g=Simbolos.reconhece(o.p,L?i=>i===L.s:i=>this.sabe(i)),corte=L?[.70,.58,.35][Math.min(2,L.err)]:fim?Simbolos.PASSA:Simbolos.VIVO,antes=o.vivo;
     if(g&&g.nota>=corte){o.vivo=g.s;o.nota=g.nota;o.onde=o.len;}else if(!(o.vivo!=null&&o.len-o.onde<o.len*.16))o.vivo=null;if(o.vivo!=null&&antes==null)this.app.som?.toca('risco');}
   mao(){const m=this.eu;return[m.x*E-this.P.cam[0]+N.DX[m.mira]*7,m.y*E-this.P.cam[1]-9+N.DY[m.mira]*4];}
-  pega(p,s,nota){const f=this.s.f,bom=nota>=Simbolos.PERFEITO,h=s<16&&this.L.par_(this.eu,s);this.risco.pega(p,el_(s),()=>this.mao(),{perfeito:bom});f['d_'+s]=(f['d_'+s]||0)+1;if(h){const F=N.FUSOES[N.chaveFusao(h.s,s)];this.V.diz(this.eu,F.n,COR8[s&3]);}else if(f['d_'+s]<6)this.V.diz(this.eu,Simbolos.S[s].n,COR8[el_(s)]);this.app.vibra(bom?26:14);this.bom_=bom?1:0;return s+1;}
+  pega(p,s,nota){const f=this.s.f,bom=nota>=Simbolos.PERFEITO,h=s!==16&&s!==17&&this.L.par_(this.eu,s);this.risco.pega(p,el_(s),()=>this.mao(),{perfeito:bom});f['d_'+s]=(f['d_'+s]||0)+1;if(h){const F=N.FUSOES[N.chaveFusao(h.s,s)];this.V.diz(this.eu,F.n,COR8[s&3]);}else if(f['d_'+s]<6)this.V.diz(this.eu,Simbolos.S[s].n,COR8[el_(s)]);this.app.vibra(bom?26:14);this.bom_=bom?1:0;return s+1;}
   // aprender é fazer: o risco aparece no ar e só passa quem desenha
   aprende(s){let k=0;return()=>{if(!k){k=1;this.s.sim[s]=1;this.s.mag[s]=this.s.mag[s]||G.nasce(this.s,this.and);this.app.novoNaPedra_(s);this.licao={s,t:0,err:0,ok:0};this.C.zera();return false;}return!this.licao;};}
   ensina(s){if(s>15||this.s.els.includes(s&3))return this.aprende(s);this.s.sim[s]=1;this.s.mag[s]=this.s.mag[s]||G.nasce(this.s,this.and);return()=>true;}

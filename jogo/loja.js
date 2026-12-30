@@ -35,7 +35,7 @@ Object.assign(A,{
     if(a==='entraG'){this.mandaFicha_();r.manda({t:'salaEntra',codigo:b});return true;}
     return false;},
   // campo de texto de verdade, por cima do painel: o teclado do celular escreve, e o Enter manda
-  escreve_(ok,max=80){const H=this.H,W=this.W;this.escrita=ok;/* no alto: o teclado do celular cobre a metade de baixo */this.poeCampo_(4,this.topo+22,W-8,19,'',max,'Falar');void H;const i=document.querySelector('input[type=text]:last-of-type');if(!i)return;i.style.textAlign='left';i.style.fontSize='16px';i.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){const t=i.value.trim();this.tiraCampo_();if(t)ok(t);}if(ev.key==='Escape')this.tiraCampo_();};i.onblur=()=>setTimeout(()=>this.tiraCampo_(),120);i.focus();},
+  escreve_(ok,max=80){const H=this.H,W=this.W;this.escrita=ok;/* no alto: o teclado do celular cobre a metade de baixo */this.poeCampo_(4,this.topo+22,W-8,19,'',max,'Falar',null,1);void H;const i=document.querySelector('input[type=text]:last-of-type');if(!i)return;i.style.textAlign='left';i.style.fontSize='16px';i.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){const t=i.value.trim();this.tiraCampo_();if(t)ok(t);}if(ev.key==='Escape')this.tiraCampo_();};i.onblur=()=>setTimeout(()=>this.tiraCampo_(),120);i.focus();},
   // ---------- a boca das masmorras ----------
   ini_masmorra(){this.certeza=0;this.aviso_='';},
   passa_masmorra(){},

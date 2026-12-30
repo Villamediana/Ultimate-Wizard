@@ -159,5 +159,7 @@ class Palco{
 }
 // direção (vetor) -> [coluna 0..4, espelhado]
 function lado(dx,dy){let k=Math.round(Math.atan2(dx,dy)/(Math.PI/4));return[Math.abs(k),k<0];}
-window.Palco=Palco;window.Arte={carrega:async p=>{await carrega(p);paleta();return ART;},get a(){return ART;},manto,MANTOS,lado,ruido,RU};
+// ¿ e ¡ são ? e ! de cabeça para baixo
+const viraLetra=()=>{for(const F of Object.values(ART.f||{}))for(const [de,para] of [['?','¿'],['!','¡']]){const q=F.g[de];if(!q||F.g[para])continue;const l=q[1],us=l.map((r,i)=>r?i:-1).filter(i=>i>=0),a=us[0],b=us[us.length-1],tudo=l.reduce((x,r)=>x|r,0);let lo=0,hi=0;for(let i=0;i<16;i++)if(tudo>>i&1){hi=i;}while(!(tudo>>lo&1))lo++;const esp=r=>{let v=0;for(let i=lo;i<=hi;i++)if(r>>i&1)v|=1<<(lo+hi-i);return v;};F.g[para]=[q[0],l.map((r,i)=>i<a||i>b?0:esp(l[a+b-i]))];}};
+window.Palco=Palco;window.Arte={carrega:async p=>{await carrega(p);viraLetra();paleta();return ART;},get a(){return ART;},manto,MANTOS,lado,ruido,RU};
 })();
