@@ -51,13 +51,16 @@ public class Lembrete extends JobService {
     }
 
     @Override public boolean onStartJob(JobParameters p) {
-        String x = p.getExtras().getString("x");
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (x == null || nm == null || !nm.areNotificationsEnabled()) return false;
-        nm.createNotificationChannel(new NotificationChannel(CANAL, "Eventos", NotificationManager.IMPORTANCE_DEFAULT));
-        PendingIntent abre = PendingIntent.getActivity(this, 71, new Intent(this, Jogo.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        nm.notify(p.getJobId(), new Notification.Builder(this, CANAL).setSmallIcon(R.drawable.ic_evento).setContentTitle("Ultimate Wizard").setContentText(x).setContentIntent(abre).setAutoCancel(true).build());
+        mostra(this, p.getJobId(), p.getExtras().getString("x"));
         return false;
+    }
+
+    static void mostra(Context c, int id, String x) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (x == null || nm == null || !nm.areNotificationsEnabled()) return;
+        nm.createNotificationChannel(new NotificationChannel(CANAL, "Eventos", NotificationManager.IMPORTANCE_DEFAULT));
+        PendingIntent abre = PendingIntent.getActivity(c, 71, new Intent(c, Jogo.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        nm.notify(id, new Notification.Builder(c, CANAL).setSmallIcon(R.drawable.ic_evento).setContentTitle("Ultimate Wizard").setContentText(x).setContentIntent(abre).setAutoCancel(true).build());
     }
 
     @Override public boolean onStopJob(JobParameters p) { return false; }
