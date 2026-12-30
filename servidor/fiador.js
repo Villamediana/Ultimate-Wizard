@@ -30,5 +30,5 @@ function falta(j,motivo){if(!j.fi)return;j.fi.faltas=Math.min(20,j.fi.faltas+1);
 function precisa(j,h,carga,sorte){const f=j.fi;return!f||j.fora||f.faltas>0||f.oks<8||h>(j.horda|0)||h%10===0||sorte<Math.max(.15,1-carga);}
 // o nível com que ela lutou cabe no que já se viu?
 const cabe=(j,n)=>!j.fi||(n|0)<=teto(j,n|0);
-return{chegou,ve,pode,cabe,valeu,falta,precisa,nivelDe,ate,despeja,saiu(j){if(j.fi)grava(j);}};
+const mais=db.prepare('UPDATE fiador SET xp=xp+? WHERE id=?');return{/* experiência dada pelo próprio servidor, para quem está e para quem não está */credita(id,j,x){if(j?.fi){j.fi.xp+=Math.max(0,x);suja(j);if(j.fora)ve(j);}else mais.run(Math.max(0,x),id);},chegou,ve,pode,cabe,valeu,falta,precisa,nivelDe,ate,despeja,saiu(j){if(j.fi)grava(j);}};
 };

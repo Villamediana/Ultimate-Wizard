@@ -76,7 +76,7 @@ const G={
 // ---------- a luta ----------
 // fo: a folha do evento (eventos.js). F: a força. hp: quanta vida
 function chega(S,fo,no_,F,hp){const L=S.L,V=EV.VERSOES.find(v=>v.id===fo.ver)||{},el=S.elm(fo.el),m=no_({tipo:'tita',forma:fo.corpo,x:L.W/2,y:L.H*.30,els:[el,el],hp:Math.round(hp*(V.vida||1)),forca:F*.44,cor_:V.cor||null});m.r=20;m.afe=-1;S.obras=[];S.nome=fo.nome;m.sx=m.x;m.sy=m.y;
-  const op={s:(S.r()*1e9)|0,F,pausa:36,parado:1,golpes:{},sempre(L,o,b){m.kx=m.ky=m.vx=m.vy=0;m.preso=m.lento=m.cego=m.poeira=m.gelo=0;if(m.tonto>70)m.tonto=70;
+  const op={s:(S.r()*1e9)|0,F,pausa:36,parado:1,golpes:{},/* o de temporada tem vida demais para mudar pela vida: muda com o tempo */...(S.modo==='saz'?{fase:()=>S.falta>S.falta0*.66?0:S.falta>S.falta0*.33?1:2}:{}),sempre(L,o,b){m.kx=m.ky=m.vx=m.vy=0;m.preso=m.lento=m.cego=m.poeira=m.gelo=0;if(m.tonto>70)m.tonto=70;
      /* cada fase tem os seus golpes */const f=b.fase||0;if(b.f_!==f||!b.f_&&!b.ja){b.ja=1;b.f_=f;for(const k in op.golpes)delete op.golpes[k];for(const g of fo.fases[f])op.golpes[g]={f:k=>{b.k={...k,m,S,F:F*(1+f*.08),r:b.r,el};G[g](b.k);}};}
      for(const z of S.obras){z.t--;z.f(z);}S.obras=S.obras.filter(z=>z.t>0);
      /* perto demais, ele empurra */if(!m.salvo)for(const q of vivos(S)){const X=q.x-m.x,Y=(q.y-m.y)*1.4,d=Math.sqrt(X*X+Y*Y)+.01;if(d<27&&!(q.esq>0)){q.kx+=X/d*1.5;q.ky+=Y/d*1.5+.3;}}},

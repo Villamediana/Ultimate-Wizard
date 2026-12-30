@@ -73,7 +73,7 @@ class Conversa{
 class Controle{
   constructor(){this.zera();}
   zera(){this.d={};this.esq=0;this.fim=[];}
-  medidas(W,H,alt,can){const y=H-alt,m=x=>can?W-x:x;return{y,W,pad:{x:m(26),y:y+alt*.54,r:19},esq:{x:m(W-13),y:H-14,r:10},pao:{x:m(9),y:y+9,r:7},uso:{x:m(W-34),y:y+alt*.42,r:16},pedra:{x:can?4:52,y:y+4,w:W-56,h:alt-8},can};}
+  medidas(W,H,alt,can){const y=H-alt,m=x=>can?W-x:x;return{y,W,pad:{x:m(26),y:y+alt*.54,r:19},esq:{x:m(W-13),y:H-14,r:10},pao:{x:m(9),y:y+9,r:7},pod:{x:m(44),y:y+9,r:7},uso:{x:m(W-34),y:y+alt*.42,r:16},pedra:{x:can?4:52,y:y+4,w:W-56,h:alt-8},can};}
   baixa(id,x,y,M,mouse){const lado=M.can?x>M.pedra.x+M.pedra.w+1:x<M.pedra.x-1,bot=!mouse&&(x-M.esq.x)**2+(y-M.esq.y)**2<(M.esq.r*1.35)**2;
     // o joystick vale só no canto dele, dentro do painel. dali para cima é tudo desenho
     if(!mouse&&!bot&&lado&&y>=M.y){for(const k in this.d)if(this.d[k].t==='pad')delete this.d[k];const o={t:'pad',x0:x,y0:y,x,y},dx=x-M.pad.x,dy=y-M.pad.y;if(dx*dx+dy*dy<(M.pad.r*1.5)**2){o.x0=M.pad.x;o.y0=M.pad.y;}this.d[id]=o;return'pad';}

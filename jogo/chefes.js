@@ -23,7 +23,7 @@ function lugar(L,r,x,y,a,b){for(let q=0;q<40;q++){const w=(r()*64)|0,d=a+r()*(b-
 function cabeca(S,m,op){const r=sorteio(op.s),b={fila:[],esp:62,fase:0,mov:0,t:0,lado:1,ult:'',r};m.bc=b;const depois=(t,f)=>b.fila.push({t,f});b.depois=depois;
   return(L,i)=>{const e=nada(),o=L.alvo(i);m.guardado=1;if(op.sempre)op.sempre(L,o,b);if(m.hp<=0||!o||b.trava)return e;
     const dx=o.x-m.x,dy=o.y-m.y,d=Math.sqrt(dx*dx+dy*dy)+.01,ve=L.ve(m,o);e.mira=angulo(dx,dy);e.el=m.el;
-    const fase=m.hp>m.max*.66?0:m.hp>m.max*.33?1:2;if(fase>b.fase){b.fase=fase;b.fila=[];b.esp=38;m.tonto=0;m.inv=null;L.ev('fase',{i,n:fase,el:m.el,x:m.x,y:m.y});onda(L,m,{r:6,v:1.6,max:76,t:12,d:9*op.F});if(op.vira)op.vira(fase,L,b);return e;}
+    const fase=op.fase?op.fase():m.hp>m.max*.66?0:m.hp>m.max*.33?1:2;if(fase>b.fase){b.fase=fase;b.fila=[];b.esp=38;m.tonto=0;m.inv=null;L.ev('fase',{i,n:fase,el:m.el,x:m.x,y:m.y});onda(L,m,{r:6,v:1.6,max:76,t:12,d:9*op.F});if(op.vira)op.vira(fase,L,b);return e;}
     if(m.salto)return e;if(m.tonto>0||m.gelo>0||m.inv){if(!m.inv)b.fila=[];return e;}
     for(const q of b.fila)q.t--;const ja=b.fila.filter(q=>q.t<=0);b.fila=b.fila.filter(q=>q.t>0);for(const q of ja)q.f();if(b.fila.length){m.conj=Math.max(m.conj,4);return e;}
     if(m.cansa>0)return e;

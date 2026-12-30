@@ -57,6 +57,9 @@ public class Jogo extends Activity {
         /** Altura do recorte da câmera, em pixels da tela. */
         @JavascriptInterface public int recorte() { return recorte; }
         /** Em que pé está a versão nova (JSON). A página desenha; o módulo de atualização faz o resto. */
+        /** Os avisos de evento: a lista vem pronta do jogo. */
+        @JavascriptInterface public void agenda(String l) { Lembrete.agenda(Jogo.this, l); }
+        @JavascriptInterface public void pedeAviso() { runOnUiThread(() -> Lembrete.pede(Jogo.this)); }
         @JavascriptInterface public String novidade() { return estado(); }
         @JavascriptInterface public void procura() { novas.checkNow(); }
         @JavascriptInterface public void atualiza() { runOnUiThread(() -> novas.update()); }

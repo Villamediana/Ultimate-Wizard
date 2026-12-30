@@ -98,7 +98,7 @@ class Palco{
       if(fl){const gx=((x*4+2+cx)*fs)|0,gy=((y*4+2+cy)*fs)|0,gA=((y*4+2+cy+this.alt)*fs)|0;if(gx>0&&gy>0&&gx<fl.W&&gy<fl.H){const d=gy*fl.W+gx,F=gA<fl.H?Math.min(1.1,fl.q[0][gA*fl.W+gx]):0,l=fl.lava[d];if(F>.08){I[0][c]+=F*cl[0];I[1][c]+=F*cl[1];I[2][c]+=F*cl[2];}if(l>.1){I[0][c]+=l*.7;I[1][c]+=l*.22;I[2][c]+=l*.05;}const g=fl.gelo[d];if(g>.2){I[1][c]+=g*.03;I[2][c]+=g*.05;}}}}
     for(const [lx,ly,r,g,b] of this.luzes){const x=((lx-cx)/4)|0,y=((ly-cy)/4)|0;if(x<0||y<0||x>=w||y>=h)continue;const c=y*w+x;I[0][c]+=r;I[1][c]+=g;I[2][c]+=b;}this.luzes.length=0;
     const cx_=(s,d,r)=>{const k=1/(2*r+1);for(let y=0;y<h;y++){let a=0;const o=y*w;for(let i=-r;i<=r;i++)a+=s[o+Math.min(w-1,Math.max(0,i))];for(let x=0;x<w;x++){d[o+x]=a*k;a+=s[o+Math.min(w-1,x+r+1)]-s[o+Math.max(0,x-r)];}}},cy_=(s,d,r)=>{const k=1/(2*r+1);for(let x=0;x<w;x++){let a=0;for(let i=-r;i<=r;i++)a+=s[Math.min(h-1,Math.max(0,i))*w+x];for(let y=0;y<h;y++){d[y*w+x]=a*k;a+=s[Math.min(h-1,y+r+1)*w+x]-s[Math.max(0,y-r)*w+x];}}};
-    for(let c=0;c<3;c++){const a=L[c];cx_(I[c],T,1);cy_(T,a,1);cx_(a,T,3);cy_(T,I[c],3);cx_(I[c],T,7);cy_(T,I[c],7);cx_(I[c],T,6);cy_(T,I[c],6);for(let i=0;i<a.length;i++)a[i]=a[i]*1.15+I[c][i]*5.2;}
+    for(let c=0;c<3;c++){const a=L[c];cx_(I[c],T,1);cy_(T,a,1);cx_(a,T,3);cy_(T,I[c],3);cx_(I[c],T,7);cy_(T,I[c],7);cx_(I[c],T,6);cy_(T,I[c],6);for(let i=0;i<a.length;i++)a[i]=a[i]*1.15+I[c][i]*5.2;if(this.calmo>0)for(let i=0;i<a.length;i++)a[i]/=1+a[i]*this.calmo*.85;}
     const g0=I[0],g1=I[1],g2=I[2];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=y*w+x,l=x?c-1:c,r=x<w-1?c+1:c,u=y?c-w:c,d=y<h-1?c+w:c,s=i=>g0[i]+g1[i]+g2[i];const a=s(r)-s(l),b=s(d)-s(u),m=Math.sqrt(a*a+b*b)+s(c)*.045+1e-5;this.gx[c]=a/m;this.gy[c]=b/m;}}
   // compõe a imagem final: luz + chão molhado/lava/gelo + fluidos
   ativa(fl,fs){const {at,w,h}=this,[cx,cy]=this.cam,ha=this.alt/4;at.fill(0);if(!fl)return;const q=fl.q,[a,b,c,d,e,f]=q,{lava,lama,gelo,poca,cinza,quei,umi,trin,tem,mar}=fl,W=fl.W,k=1/(fs*4),ox=cx/4,oy=cy/4,/* só as colunas e as linhas que caem na tela: num mapa grande quase tudo está fora */i0=Math.max(0,Math.floor((ox-1)/k-1.5)),i1=Math.min(W,Math.ceil((w+ox)/k+.5)+1),j0=Math.max(0,Math.floor((oy-1)/k-1.5)),j1=Math.min(fl.H,Math.ceil((h+oy+ha+1)/k+.5)+1);
@@ -106,6 +106,7 @@ class Palco{
   pinta(fl,fs=1,rampa='fogo'){
     this.ativa(fl,fs);const at=this.at;
     const {W,H,w,A,Nn:M,K,D,px,L,gx,gy,bl}=this,[cx,cy]=this.cam,t=this.t,R=RAMPAS[rampa],eb=this.brilho,pu=this.pulso,vz=this.vazio,es=this.escuro,[L0,L1,L2]=L,B0=bl[0],B1=bl[1],B2=bl[2];
+    /* muita gente lançando ao mesmo tempo: fogo, vapor e água ficam transparentes, e quem está de pé aparece através deles */const ca=this.calmo||0,mg=1-ca*.60,mi=1-ca*.80,Id=this.Id;
     const q=fl&&fl.q,GW=fl?fl.W:0,GH=fl?fl.H:0,ALT=this.alt;
     for(let y=0;y<this.Hy;y++){const ly=(y+.5)/4,y0=ly|0,fy=ly-y0,o0=y0*w,sm=es?es(y+cy):1;const gyy=(y+cy+.5)*fs-.5,Y0=Math.floor(gyy),v=gyy-Y0,okY=fl&&Y0>=0&&Y0<GH-1,gya=(y+cy+ALT+.5)*fs-.5,YA=Math.floor(gya),va=gya-YA,okA=fl&&YA>=0&&YA<GH-1,ya=y+cy+ALT;
       const gy0=1-fy;let lr=0,lg=0,lb=0,dx=0,dy=0,sr=0,sg=0,sb=0,sx=0,sy=0,ac=0;
@@ -132,12 +133,13 @@ class Palco{
           }
           r=ar*(br+lr*dl)+er;g=ag*(bg+lg*dl)+eg;b=ab*(bb+lb*dl)+ebx;
           if(e){const k=e/7*pu*(.82+.18*Math.sin(t*2.1+(x+y+cy)*.05));r+=eb[0]*k;g+=eb[1]*k;b+=eb[2]*k;}}
-        if(AR>.05){const h=AR*2.3+by*.05,k=h<.14?0:h<.30?.13:h<.55?.20:.28;r+=(.80+lr*.2-r)*k;g+=(.94+lg*.2-g)*k;b+=(.94+lb*.2-b)*k;}
+        const r_=r,g_=g,b_=b;if(AR>.05){const h=AR*2.3+by*.05,k=h<.14?0:h<.30?.13:h<.55?.20:.28;r+=(.80+lr*.2-r)*k;g+=(.94+lg*.2-g)*k;b+=(.94+lb*.2-b)*k;}
         if(P>.04){const X=x+cx,Y=y+cy,z=ruido(X*.20+Y*.04-t*2.2,Y*.34-t*1.1),h=P*(.74+.5*z)+by*.06;if(h>.09){const k=h>.70?.94:h>.40?.84:h>.20?.62:.32,s=h>.70?(z>.55?1:.84):h>.40?(z>.5?.80:.64):.54;r+=(.90*s+lr*.14-r)*k;g+=(.67*s+lg*.12-g)*k;b+=(.37*s+lb*.08-b)*k;}}
         if(Q>.05){const h=Q+by*.08;if(h>.08){const z=ruido((x+cx)*.33+t*2,(y+cy)*.33-t*3);let c0,c1,c2,k;if(h>.62&&z>.55){c0=.90;c1=.98;c2=1;k=.95;}else if(h>.42){c0=.42;c1=.74;c2=.98;k=.90;}else if(h>.22){c0=.22;c1=.50;c2=.86;k=.84;}else{c0=.12;c1=.30;c2=.62;k=.62;}const s=.72+Math.min(.5,lr*.25);r+=(c0*s-r)*k;g+=(c1*(.72+lg*.25)-g)*k;b+=(c2*(.78+lb*.2)-b)*k;}}
         if(S>.05){const h=Math.min(.72,S*.8+by*.1);if(h>0){const s=.16+lr*.16;r+=(s-r)*h;g+=(s*.92-g)*h;b+=(s*1.02-b)*h;}}
         if(V>.05){const X=x+cx,Y=y+cy,z=ruido(X*.10,Y*.10-t*.8)*.6+ruido(X*.27+t*.5,Y*.27)*.4,h=V*(.62+.76*z)+by*.05;if(h>.10){const cl=ruido(X*.10-.5,Y*.10-t*.8-.6)*.6+ruido(X*.27+t*.5,Y*.27-.5)*.4,lz=z-cl;const k=h>.62?.96:h>.36?.86:h>.20?.62:.34,s=h>.36?(lz>.03?1:lz>-.05?.86:.70):.74;r+=(s*.96+lr*.10-r)*k;g+=(s*.97+lg*.08-g)*k;b+=(s*1.04+lb*.08-b)*k;}}
         if(F>.04){const h=F+by*.05;if(h>=.05){let i=0;while(i<R.length-1&&h>=R[i+1][0])i++;const e=R[i],k=i==0?.42:i==1?.78:1;r+=(e[1]-r)*k;g+=(e[2]-g)*k;b+=(e[3]-b)*k;}}
+        if(ca>0&&ac&1){const u=Id[p]?mi:mg;r=r_+(r-r_)*u;g=g_+(g-g_)*u;b=b_+(b-b_)*u;}
         const o=p*4;px[o]=r*255;px[o+1]=g*255;px[o+2]=b*255;px[o+3]=255;}}
   }
   particulas(dt,fl,fs){const [cx,cy]=this.cam,{W,H,px}=this;let n=0;for(const p of this.part){p.v-=dt;if(p.v<=0)continue;this.part[n++]=p;if(p.puxa){const dx=p.puxa[0]-p.x,dy=p.puxa[1]-p.y,d=Math.hypot(dx,dy)+.1;p.vx+=(dx/d*p.fo-dy/d*p.gi)*dt;p.vy+=(dy/d*p.fo+dx/d*p.gi)*dt;p.vx*=.90;p.vy*=.90;if(d<5)p.v=0;}
@@ -161,5 +163,7 @@ class Palco{
 function lado(dx,dy){let k=Math.round(Math.atan2(dx,dy)/(Math.PI/4));return[Math.abs(k),k<0];}
 // ¿ e ¡ são ? e ! de cabeça para baixo
 const viraLetra=()=>{for(const F of Object.values(ART.f||{}))for(const [de,para] of [['?','¿'],['!','¡']]){const q=F.g[de];if(!q||F.g[para])continue;const l=q[1],us=l.map((r,i)=>r?i:-1).filter(i=>i>=0),a=us[0],b=us[us.length-1],tudo=l.reduce((x,r)=>x|r,0);let lo=0,hi=0;for(let i=0;i<16;i++)if(tudo>>i&1){hi=i;}while(!(tudo>>lo&1))lo++;const esp=r=>{let v=0;for(let i=lo;i<=hi;i++)if(r>>i&1)v|=1<<(lo+hi-i);return v;};F.g[para]=[q[0],l.map((r,i)=>i<a||i>b?0:esp(l[a+b-i]))];}};
-window.Palco=Palco;window.Arte={carrega:async p=>{await carrega(p);viraLetra();paleta();return ART;},get a(){return ART;},manto,MANTOS,lado,ruido,RU};
+// mais corpos, na mesma tabela de cores
+async function mais(P){const b=atob(P.z),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const buf=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());for(const k in P.meta){const m=P.meta[k];ART.s[k]={w:m.w,h:m.h,pe:m.pe||m.h,b:0,p:0,f:m.f.map(([x,y,w,h,o])=>({x,y,w,h,a:buf.subarray(o,o+w*h),n:buf.subarray(o+w*h,o+2*w*h),k:buf.subarray(o+2*w*h,o+3*w*h),z:null}))};}}
+window.Palco=Palco;window.Arte={mais,cor:i=>[CR[i]*255,CG[i]*255,CB[i]*255],carrega:async p=>{await carrega(p);viraLetra();paleta();return ART;},get a(){return ART;},manto,MANTOS,lado,ruido,RU};
 })();

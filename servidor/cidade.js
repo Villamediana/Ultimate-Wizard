@@ -67,6 +67,8 @@ const LOJA={
    if(rnd()<B.chance(de,cacos)){R[id]=de+1;r.deu=1;r.m=de+1;if(de>5)noticia(j.nome+' levou '+q.n+' ao +'+(de+1)+'.',de>6);}else{const n=B.falha(de,am,rnd());if(n<0){r.quebrou=1;r.cacos=B.sobra(de);b.cacos+=r.cacos;delete R[id];b[l]=b[l].filter(x=>x!==id);if(b[cab?'vca':'ves']===id)b[cab?'vca':'ves']='';if(de>7)noticia('Rasgou. '+q.n+' de '+j.nome+', no +'+de+'.');}else{r.m=n;if(n)R[id]=n;else delete R[id];}}
    salva(j,r);mudou(j);},
  encaixa(j,m){const b=j.bolsa,a=achaC(j,m.u),c=String(m.c);if(!a||!Object.hasOwn(B.CRI,c)||!((b.cri[c]|0)>0))return;if(a.c.length>=B.lugares(a))return nega(j,'Não tem lugar');b.cri[c]--;/* pode não pegar: aí o cristal vira caco */if(rnd()<B.encaixe(c,a.c.length)){a.c.push(c);salva(j,{encaixou:c,u:a.u});}else{b.cacos=(b.cacos|0)+1;salva(j,{trincou:c,u:a.u});}},
+ // o poder que fica no botão da horda
+ podUsa(j,m){const b=j.bolsa,id=String(m.id||'');if(id&&!(b.pod||[]).includes(id))return;b.podU=id;salva(j,{pod:id});},
  racha(j,m){const a=achaC(j,m.u);if(!a||!a.c[m.i|0])return;a.c.splice(m.i|0,1);salva(j,{rachou:1,u:a.u});},
 };
 const artigo=a=>B.CAJ[a.b].n;
@@ -106,7 +108,7 @@ const cartao=j=>({id:j.id,num:j.num,nome:j.nome,nivel:j.ficha.nivel,casa:j.ficha
 const todos=(p,o,menos)=>{const t=JSON.stringify(o);for(const g of p.gente)if(g!==menos&&g.ws&&g.ws.readyState===1&&g.ws.bufferedAmount<5e5)g.ws.send(t);};
 const tudo=o=>{for(const p of PR.values())todos(p,o);};
 const coord=(v,mx)=>Math.max(0,Math.min(mx,+v||0));
-const gruposDe=cid=>[...S.values()].filter(s=>s.modo==='infinito'&&s.st==='espera'&&s.cid===cid&&s.jog.length<4&&s.jog.some(j=>j.ws)).slice(0,12).map(s=>({codigo:s.codigo,nomes:s.jog.map(j=>j.nome),horda:Math.max(1,Math.min(...s.jog.map(j=>j.viva||1))),nivel:Math.round(s.jog.reduce((a,j)=>a+j.ficha.nivel,0)/s.jog.length)}));
+const gruposDe=cid=>[...S.values()].filter(s=>s.modo==='infinito'&&!s.ev&&s.st==='espera'&&s.cid===cid&&s.jog.length<4&&s.jog.some(j=>j.ws)).slice(0,12).map(s=>({codigo:s.codigo,nomes:s.jog.map(j=>j.nome),horda:Math.max(1,Math.min(...s.jog.map(j=>j.viva||1))),nivel:Math.round(s.jog.reduce((a,j)=>a+j.ficha.nivel,0)/s.jog.length)}));
 const AV=new Set(),avisaGrupos=cid=>{/* muita sala abrindo e fechando vira um aviso só */if(AV.has(cid))return;AV.add(cid);setTimeout(()=>{AV.delete(cid);const o={t:'grupos',l:gruposDe(cid)};for(const p of PR.values())if(p.cid===cid)todos(p,o);},PR.size>20?1000:60).unref();};
 const estado=()=>({obra:obra,novos,top:topoH(),hora:agora()});
 // a cidade que ainda não abriu para ele vira a vila: era diz ao celular o que ele tinha pedido
@@ -141,7 +143,7 @@ const faro=j=>(1+(Mago.ramosDe(j.ficha?.ra,j.ficha?.at).faro||0))*(1+(j.bolsa.ve
 // saque: o que caiu dos inimigos para ela, tirado da folha da horda (infinito.js). o que é raro quem sorteia é daqui
 function paga(j,h,chefe,n,saque){const b=j.bolsa;if(!b)return;const o=Math.round(B.ouro(h,chefe,n,rnd())*faro(j)),r={ouro:o,h},nv=j.ficha?.nivel|0,s=B.sorte(j.ficha);b.ouro+=o;const m=Objetos.junta([...(saque?.cai||[]),...(saque?.mais||[])]);if(Object.keys(m).length){poeMat(b,m);r.saque=m;}
   const t=B.tesouro(h,nv,rnd,chefe?1:0,saque?.elites|0,s);if(t.caj){r.caj=t.caj.b;ganhaC(b,t.caj);if(B.CAJ[t.caj.b].r>2)noticia(j.nome+' achou '+B.CAJ[t.caj.b].n+' na horda '+h+'.',1);}if(t.cri){r.cri=t.cri;b.cri[t.cri]=(b.cri[t.cri]|0)+1;}if(t.cacos){r.cacos=t.cacos;b.cacos=(b.cacos|0)+t.cacos;}if(t.peca){const p=B.achaR(b,j.ficha.els,nv,rnd);if(p){entrega(b,p);r.peca=p;}}
-  if(chefe)chefeCla(j);salva(j,r);}
+  if(chefe)chefeCla(j);ctx.venceuK?.(j,chefe);salva(j,r);}
 const saqueDe=ini=>{try{return Infinitos.Infinito.saque(ini);}catch(e){log('saque com erro',e&&e.message);return[];}};
 const levou=(ini,i)=>{const g=ini.jog[i],e=g.est;return{poc:e?e.poc|0:g.ficha.poc|0,cha:e?e.cha|0:g.ficha.cha|0};};
 // uma horda de grupo que o servidor aceitou. sobra: poções e chamas de cada um no fim dela
@@ -164,10 +166,10 @@ function modoDe(m){if(m==='resgate'&&ev?.t==='pedra')return{modo:'resgate',kid:e
 function modoVale(ini){const e=[ev,passou].find(e=>e&&e.id===ini.evt&&(e.t==='pedra'?'resgate':'mundo')===ini.modo);if(!e||e.fim&&agora()-e.fim>5*60e3)return false;if(e.kid)ini.kid=e.kid;return true;}
 const daCidade=cid=>{const c=CI.CID[cid]||CI.CID.vila;return{cid:c.id,tema0:c.tema0,el:c.el};};
 // fim de um resgate ou de uma luta com o chefe do mundo
-function fimModo(gente,ini,r){const nomes=gente.map(j=>j.nome).join(' e ');if(ini.modo==='resgate'){if(!r.salvou){for(const j of gente)salva(j);return;}for(const j of gente){const g=140+Math.round(5*Math.min(60,j.horda|0));j.bolsa.ouro+=g;j.bolsa.cacos=(j.bolsa.cacos|0)+1;salva(j,{ouro:g,cacos:1,por:'resgate',kid:ini.kid.nome});}if(ev&&ev.id===ini.evt&&!ev.salvo){ev.salvo=1;novos.push({...ini.kid,por:nomes,quando:agora()});novos=novos.slice(-12);guarda('novos',novos);noticia(ini.kid.nome+', de '+ini.kid.ano+', caiu aqui hoje. '+nomes+(gente.length>1?' chegaram':' chegou')+' a tempo.',1);ev.ate=Math.min(ev.ate,agora()+4000);tudo({t:'novos',l:novos});}return;}
+function fimModo(gente,ini,r){const nomes=gente.map(j=>j.nome).join(' e ');if(ini.modo==='resgate'){if(!r.salvou){for(const j of gente)salva(j);return;}for(const j of gente){const g=140+Math.round(5*Math.min(60,j.horda|0));j.bolsa.ouro+=g;j.bolsa.cacos=(j.bolsa.cacos|0)+1;salva(j,{ouro:g,cacos:1,por:'resgate',kid:ini.kid.nome});ctx.achou?.(j,ini.kid);}if(ev&&ev.id===ini.evt&&!ev.salvo){ev.salvo=1;novos.push({...ini.kid,por:nomes,quando:agora()});novos=novos.slice(-12);guarda('novos',novos);noticia(ini.kid.nome+', de '+ini.kid.ano+', caiu aqui hoje. '+nomes+(gente.length>1?' chegaram':' chegou')+' a tempo.',1);ev.ate=Math.min(ev.ate,agora()+4000);tudo({t:'novos',l:novos});}return;}
   if(ini.modo==='mundo'){const d=Math.max(0,Math.min(4000,r.dano|0));for(const j of gente){const g=40+Math.round(Math.min(260,d*.18));j.bolsa.ouro+=g;salva(j,{ouro:g,por:'mundo',dano:d});}if(ev&&ev.id===ini.evt&&ev.vida>0){ev.vida=Math.max(0,ev.vida-d);for(const j of gente)ev.quem[j.id]=(ev.quem[j.id]||0)+d/gente.length;if(ev.vida<=0){const l=Object.keys(ev.quem);for(const id of l){const j=J.get(id),b=j?.bolsa||bolsaDe(id),r={por:'mundoFim',ouro:450};b.ouro+=450;const c=um(B.CRIS).id;b.cri[c]=(b.cri[c]|0)+1;r.cri=c;b.cacos=(b.cacos|0)+3;r.cacos=3;poeMat(b,{olho:2});r.saque={olho:2};if(rnd()<.16){const k=B.achaC(60,j?.ficha?.nivel||60,rnd);r.caj=k.b;ganhaC(b,k);}if(j?.bolsa)salva(j,r);else grava(id,b);}noticia('O gigante caiu. '+l.length+(l.length>1?' pessoas bateram':' pessoa bateu')+' nele até o fim.',1);fimEv();}else avisaEv();}}}
 const soEv=()=>ev?{...ev,quem:undefined}:null;
-return{limpaT,FAZ:{...FALA,...LOJA,...FEIRA,...CLA},cartao,salva,entra,sai,venceu,paga,saqueDe,desconta,levou,maisObra,avisaGrupos,modoDe,modoVale,daCidade,fimModo,soEv,
+return{limpaT,bolsaDe,grava,poeMat,tiraMat,ganhaC,nega,noticia:(x,a)=>noticia(x,a),FAZ:{...FALA,...LOJA,...FEIRA,...CLA},cartao,salva,entra,sai,venceu,paga,saqueDe,desconta,levou,maisObra,avisaGrupos,modoDe,modoVale,daCidade,fimModo,soEv,
   chegou(j){j.bolsa=bolsaDe(j.id);j.cla=claDe(j.id);if(j.ficha)Object.assign(j.ficha,Mago.mochila(j.bolsa));manda(j,{t:'bolsa',b:j.bolsa,r:null});if(j.cla)manda(j,{t:'claTem',sigla:j.cla.sigla});},
   // só para o teste
   _:{comecaPedra,comecaMundo,poeImp,PR,get ev(){return ev;}}};
