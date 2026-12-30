@@ -47,6 +47,7 @@ Tudo por variável de ambiente, e nada é obrigatório.
 
 - **Cidades** (`cidade.js`): quem está em cada praça (até 28 por praça; passou disso, abre outra igual), a conversa, a bolsa de cada um, o ferreiro, a costura, as roupas, os objetos, a feira, os clãs (com a conversa e a meta da semana), a obra de todo mundo e o que acontece por lá. Dinheiro, cajado, roupa e objeto só existem aqui: o celular pede, o servidor sorteia e guarda. O que cai dos inimigos sai da folha da horda (`objetos.js`), então o celular mostra caindo o mesmo que o servidor vai pagar.
 - **Horda viva**: a horda em que cada pessoa está sem ter caído. Caiu, volta a 1. É o que manda no ranking de Horda; o recorde fica do lado.
+- **Amigos** (`amigos.js`): quem é amigo de quem (os dois precisam aceitar), as mensagens dos últimos 90 dias, no máximo 80 por conversa, e os pedidos de ajuda. Quem aceita ajudar entra na horda de quem pediu, e ela recomeça com todos. Quem só ajuda não ganha nem perde horda.
 - **Cofre** (`cofre.js`): uma cópia de tudo que o celular tem salvo, da história e do Cooperativo. Com o código de recuperação a pessoa traz tudo de volta em outro celular.
 
 ## Consertar o jogo de alguém sem lançar versão

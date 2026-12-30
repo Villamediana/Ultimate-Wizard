@@ -14,7 +14,7 @@ const DE={};for(const o of OBJS)if(o.de&&o.t!=='l')DE[o.de]=o.id;
 const LIXO=OBJS.filter(o=>o.t==='l'&&!o.de).map(o=>o.id),TES=OBJS.filter(o=>o.t==='t'),CHEFES=['selo','olho','pagina'];
 // bicho forte larga mais vezes
 const CH={sombra:.16,brasa:.18,morcego:.14,lodo:.20,arqueira:.20,lobo:.22,armadura:.24,invocador:.28,cavaleiro:.28,xama:.28,golem:.34,assassino:.30,bruto:.36};
-const deChefe={guardiao:'selo',gigante:'olho',rival:'pagina'};
+const deChefe={guardiao:'selo',gigante:'olho',rival:'pagina',coveiro:'selo',sineiro:'selo',devorador:'olho',tecela:'olho',relojoeiro:'pagina',sollua:'pagina'};
 // fila: quem veio na horda [{tipo,elite,chefe}] · devolve uma lista do mesmo tamanho: o que cada um larga para esta pessoa. sorte 1 é o normal
 function larga(fila,h,sem,k,gente=1,sorte=1){const r=N.sorteio((sem^(h*50021)^((k+1)*7368787))|0),d=sorte/(1+.35*(gente-1));return fila.map(q=>{const a=r(),b=r(),c=r();if(q.chefe)return deChefe[q.chefe.t]||null;const e=q.elite?2.4:1;
   if(a<.008*d*(q.elite?5:1)){const l=TES.filter(o=>o.h<=h);return l[Math.min(l.length-1,(Math.sqrt(b)*l.length)|0)]?.id||null;}

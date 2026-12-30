@@ -12,5 +12,5 @@ const usou=(ip,k)=>{const o=ip&&conta.get(k+ip);return o&&agora()<o.ate?o.n:0;};
 setInterval(()=>{const t=agora();for(const [k,o] of conta)if(t>o.ate)conta.delete(k);},300e3).unref();
 return{de,pode,usou,entra(ip){if(!ip)return true;const n=(ligados.get(ip)||0)+1;if(n>PORIP)return false;ligados.set(ip,n);return true;},sai(ip){if(!ip)return;const n=(ligados.get(ip)||1)-1;if(n>0)ligados.set(ip,n);else ligados.delete(ip);},
   // quanto cada pedido pesa: 40 por segundo por pessoa
-  PESO:{ranking:5,clas:5,barracas:4,solo:4,prova:4,folha:2,cofre:8,ficha:2,jornal:2,claCria:4,poeB:3,compraB:3}};
+  PESO:{ranking:5,clas:5,barracas:4,solo:4,prova:4,folha:2,cofre:8,ficha:2,jornal:2,claCria:4,poeB:3,compraB:3,amigos:4,amigoAcha:5,cartas:3,socorro:4}};
 };

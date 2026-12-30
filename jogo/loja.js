@@ -8,8 +8,8 @@ Object.assign(A,{
   // ---------- entrar na cidade ----------
   // conta as hordas seguidas sem descanso. de cinco em cinco, o jogo lembra que dá para sair
   semCasa_(){this.semCasa=(this.semCasa|0)+1;return this.semCasa%5===0;},
-  praCidade(ponto='nasce',cid,luz){const s=this.s;s.pao=0;this.semCasa=0;/* antes de encontrar a Lia não existe cidade: volta para a tela inicial */if(!s.mundo){this.Jn=null;this.pausado=0;this.saiOnline();return;}s.onde='cidade';if(cid)s.cid=cid;this.Jn=null;this.pausado=0;this.Jn=new window.Cidade(this,s.cid||'vila',{ponto});this.iris={r:0,f:0};if(luz)this.Jn.chega_={t:0};this.saiu=0;this.acertaViva_();this.vai('jogo');},
-  daCidade(m,Q){if(m.t==='estado'&&!m.on&&Q?.cidade){Q.na=0;Q.outros.clear();}if(m.t==='bolsa'){this.s.bolsa=m.b;this.salva();if(Q?.cidade&&Q.eu){const k=MG.mochila(m.b);Q.eu.caj=k.arma;Q.eu.rou=k.rou;Q.eu.cab=k.cab;Q.eu.fixa=MG.manto({...this.s,rou:k.rou});}if(m.r)this.chegaR_(m.r,Q);return true;}
+  praCidade(ponto='nasce',cid,luz){const s=this.s;s.pao=0;this.semCasa=0;/* antes de encontrar a Lia não existe cidade: volta para a tela inicial */if(!s.mundo){this.Jn=null;this.pausado=0;this.saiOnline();return;}s.onde='cidade';if(cid)s.cid=cid;this.Jn=null;this.pausado=0;this.Jn=new window.Cidade(this,s.cid||'vila',{ponto});this.iris={r:0,f:0};if(luz)this.Jn.chega_={t:0};this.saiu=0;this.acertaViva_();this.rede?.manda({t:'onde',h:0});this.vai('jogo');},
+  daCidade(m,Q){if(this.daAmigos_(m))return true;if(m.t==='estado'&&!m.on&&Q?.cidade){Q.na=0;Q.outros.clear();}if(m.t==='bolsa'){this.s.bolsa=m.b;this.salva();if(Q?.cidade&&Q.eu){const k=MG.mochila(m.b);Q.eu.caj=k.arma;Q.eu.rou=k.rou;Q.eu.cab=k.cab;Q.eu.fixa=MG.manto({...this.s,rou:k.rou});}if(m.r)this.chegaR_(m.r,Q);return true;}
     if(m.t==='barracas'){this.feira_=m.l;return true;}if(m.t==='clas'){this.clas_=m;this.claTem_=m.meu?m.meu.sigla:'';return true;}if(m.t==='claTem'){this.claTem_=m.sigla;return true;}if(m.t==='claMsg'||m.t==='claMeta'){this.recadoCla_(m);return true;}if(m.t==='jornal'){this.jornal_=m.l;return true;}
     if(m.t==='convite'){this.convite={de:m.de,codigo:m.codigo,t:300};this.som?.toca('ponto');this.vibra(30);return true;}
     if(m.t==='fala'&&Q&&!Q.cidade){Q.fala_?.(m);return true;}if(/^(cid|grupos$|obra$|fala$|novos$)/.test(m.t)){if(m.t==='cid'||m.t==='cidEv')this.ev_=m.ev;if(Q?.recebe)Q.recebe(m);return true;}return false;},
@@ -24,13 +24,13 @@ Object.assign(A,{
   pede(o){if(this.rede?.manda(o))return true;this.nega_={x:this.rede?.falta||'Sem conexão',t:60};return false;},
   ouro_(){return this.s.bolsa?.ouro|0;},
   maisArma_(){return Math.max(0,...(this.s.bolsa?.armas||[]).map(a=>a.m));},
-  clicaCidade(a,b,c3){const Q=this.Jn?.cidade?this.Jn:null,r=this.rede;
+  clicaCidade(a,b,c3){const Q=this.Jn?.cidade?this.Jn:null,r=this.rede;if(this.clicaMapa_(a,b)||this.clicaAmigos_(a,b))return true;
     if(a==='bolsa'){this.vai('bolsa',{de:this.tela});return true;}if(a==='cofre'){this.vai('cofre',{de:this.tela});return true;}
     if(a==='convite'){const c=this.convite;this.convite=null;if(b==='sim'&&c){this.mandaFicha_();r.manda({t:'salaEntra',codigo:c.codigo});}return true;}
     if(a==='claAbre'){this.abaK=0;this.abreLoja('cla',null);return true;}if(this.clicaLoja_(a,b,c3))return true;
     if(Q){if(a==='falar'){Q.roda=0;this.escreve_(t=>{if(r?.manda({t:'fala',x:t}))return;Q.balao('eu',t);});return true;}
       if(a==='roda'){Q.roda=Q.roda?0:1;return true;}if(a==='gesto'){Q.gesto(Q.eu.gesto===b?'':b);return true;}if(a==='evVai'){this.vai('masmorra',{de:'jogo'});return true;}if(a==='mapaC'){this.vai('estrada',{de:'jogo'});return true;}
-      if(a==='pessoa'){Q.alvo=b;return true;}if(a==='alvo'){const o=Q.outros.get(Q.alvo);if(b==='convida'&&o)r.manda({t:'convida',id:o.id});if(b==='aceno')Q.gesto('aceno');if(b==='sombra'&&o){if(o.imp)r.manda({t:'pega'});r.manda({t:'fala',x:'Cadê sua sombra?'});}if(b==='muda'&&o)this.cala_(o.id);Q.alvo=null;return true;}}
+      if(a==='pessoa'){Q.alvo=b;return true;}if(a==='alvo'){const o=Q.outros.get(Q.alvo);if(b==='convida'&&o)r.manda({t:'convida',id:o.id});if(b==='amigo'&&o){if((this.amigos||[]).some(q=>q.id===o.id)){Q.alvo=null;this.vai('conversa',{de:'jogo',com:o.id});return true;}r.manda({t:'amigoPede',id:o.id});}if(b==='aceno')Q.gesto('aceno');if(b==='sombra'&&o){if(o.imp)r.manda({t:'pega'});r.manda({t:'fala',x:'Cadê sua sombra?'});}if(b==='muda'&&o)this.cala_(o.id);Q.alvo=null;return true;}}
     if(a==='vaiCid'){const c=CI.LISTA[+b];if(c&&(this.s.melhor||0)>=c.abre&&c.id!==(this.s.cid||'vila')){this.som?.toca('porta');this.praCidade('estrada',c.id);this.salva();}return true;}
     if(a==='entraG'){this.mandaFicha_();r.manda({t:'salaEntra',codigo:b});return true;}
     return false;},
@@ -80,7 +80,7 @@ Object.assign(A,{
   fechaC_(){this.sig_?.remove();this.sig_=null;this.tiraCampo_();this.cp_=0;},
   numero_(dica,ok){this.poeCampo_(20,this.topo+46,this.W-40,20,'',6,dica);const i=document.querySelector('input[type=text]:last-of-type');if(!i)return;i.inputMode='numeric';i.oninput=()=>{i.value=i.value.replace(/\D/g,'');};const fim=()=>{const v=+i.value;this.tiraCampo_();if(v>0)ok(v);};let foi=0;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){foi=1;fim();}};i.onblur=()=>setTimeout(()=>{if(!foi)fim();},100);i.focus();},
   // por cima de qualquer tela do Cooperativo: o que você ganhou e quem está chamando
-  sobre_(){this.des_ganhos();this.desRecado_();const c=this.convite;if(!c)return;/* no meio de uma horda não atende */if(--c.t<=0||this.Jn&&!this.Jn.cidade){this.convite=null;return;}const U=this.U,{W}=this,y=this.topo+22;U.painel(6,y,W-12,40,{b:T.ouro});U.txt(c.de+' chamou você',W/2,y+7,T.claro,{meio:1});U.botao('convite:sim',12,y+19,(W-28)/2,16,'Vou',{pri:1});U.botao('convite:nao',16+(W-28)/2,y+19,(W-28)/2,16,'Agora não');},
+  sobre_(){this.des_ganhos();this.desRecado_();this.desAvisosA_();const c=this.convite;if(!c)return;/* no meio de uma horda não atende */if(--c.t<=0||this.Jn&&!this.Jn.cidade){this.convite=null;return;}const U=this.U,{W}=this,y=this.topo+22;U.painel(6,y,W-12,40,{b:T.ouro});U.txt(c.de+' chamou você',W/2,y+7,T.claro,{meio:1});U.botao('convite:sim',12,y+19,(W-28)/2,16,'Vou',{pri:1});U.botao('convite:nao',16+(W-28)/2,y+19,(W-28)/2,16,'Agora não');},
   // ganhos que caem na tela, um por vez, em qualquer lugar do Cooperativo
   des_ganhos(){const l=this.ganhos;if(!l?.length)return;const U=this.U,{W}=this;l.forEach(g=>{g.t++;if(g.t<0)return;const y=this.topo+34-g.t*.12,a=Math.min(1,g.t/6,(74-g.t)/14),[t,k,id]=g.q,w=U.larg(t)+16,mx=W-w/2-8;if(a<=0)return;U.painel(mx-w/2-3,y-3,w+6,15,{a:.9*a,b:k==='c'?CT.CORR[B.CAJ[id].r]:k==='r'?CT.CORR[B.ROU[id.split(':')[1]].r]:T.borda});if(k==='o')this.moeda_(mx-w/2+1,y,null);else if(k==='k')window.Miudos.gema(U,id,mx-w/2+4,y+4);else if(k==='q')window.Miudos.poe(U,'caco',mx-w/2+4,y+4);else if(k==='m')window.Miudos.poe(U,id,mx-w/2+4,y+4);else if(k==='r'){const [t,q]=id.split(':');this.desP_({t,id:q},mx-w/2+4,y+4);}else CJ.cabeca(U,id,mx-w/2+5,y-2,0,0);U.txt(t,mx-w/2+13,y,k==='c'?CT.CORR[B.CAJ[id].r]:T.ouro,{a});});this.ganhos=l.filter(g=>g.t<74);},
 });
