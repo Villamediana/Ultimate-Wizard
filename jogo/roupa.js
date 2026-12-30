@@ -5,6 +5,15 @@ const B=window.Bolsa,R=Math.random;
 // k contorno · 1 claro · 2 meio · 3 escuro (tecido) · a barra · b barra clara · g brilha. o número é quantas linhas descem abaixo do alto da cabeça
 const H={
  // os de nível alto: passam da cabeça para os lados e para cima. meia linha (onze letras) é espelhada
+ solbarro:[2,['..........a','....a.....a','.....a...ka','..a...kkkab','...a.ka1aab','a...ka1aabb','.aaka1aabbb','....kaaabbb','...ka1aabbb','....kkkkkkk']],
+ bobo:[4,['.ka........','kaak.....kk','.kaakk.kkaa','..kaaakaab1','...kaaaa112','....kaa1122','....kk11222','.....kkkkkk']],
+ galhos:[2,['a.....a....','ka...ka....','.ka.ka.....','..kaka.a...','...kaaka...','....kaak...','.....kakkkk','....kk11111','...k1122222','....kkkkkkk']],
+ orelhas:[1,['....kkk....','...k11ak...','...k1aak...','...k1aak...','...k1aak...','....k1ak...','....k1ak...','.....k1kkkk','....k111111','.....kkkkkk']],
+ coracao:[1,['.....kk....','....kaakk..','...kabaaak.','...kaaaaak.','....kaaak..','.....kak...','......k....','.....kkkkkk','....k111111','.....kkkkkk']],
+ pingentes:[2,['....a......','....a...a..','...kak..a.a','...kak.kaka','..kabk.kaka','..kabkkabab','.kaabbabbab','.kabbbbabbb','..kkkkkkkkk']],
+ florada:[4,['...aa......','..abba.a...','..abbaaba11','...aaabbaab','..11aaaaabb','.1221.11aab','..11kkkkkkk','....k222222','.....kkkkkk']],
+ abobora_:[8,['.........kk','........k33','....kkkkk33','..kkaakaaka','.kaabaabaab','.kabaabaaba','.kabaabaaba','.kabaabaaba','..kaakaakaa','...kkkkkkkk']],
+ gorro:[4,['..........kk...','.......kkkaak..','.....kk111kaak.','....k11112kkk..','...k1111222k...','..k111112222k..','.kaaaaaaaaaaak.','.kaabaaabaaabk.','..kkkkkkkkkkk..']],
  dragao:[4,['a..........','ba.........','kba.......k','.kba......a','.kbak....kb','..kbakk.kab','...kabbkkab','....kkk1222','.....k12223','......kkkkk']],
  elmao:[7,['b..........','bk.........','kbk.......a','.kbk.....ka','.kbbk...kaa','..kbbkkk11a','....kk1112a','.....k112aa','.....kaaaaa','.....k1k...','.....k1k...','......k....']],
  coroao:[3,['..........g','....g....kg','...kak...ka','g..kak..kab','ak.kaakkaab','kakkaabaabg','.kaabaabgbb','.kabgabaabb','..kaaaaaaaa','...kkkkkkkk']],

@@ -88,5 +88,5 @@ function solELua(S,no,F,s){const L=S.L,c={t:0,vez:0};const um=(k,modelo,el,x)=>{
   S.nome='Sol e Lua';return A;}
 // põe o chefe na sala. no: a função que cria o corpo (infinito.js). F: a força dele
 function chega(S,c,no,F){const s=(S.r()*1e9)|0;if(c.t==='sollua')return solELua(S,no,F,s);const K=TIPO[c.t],e=S.elm(K.el),m=no({tipo:'mago',modelo:K.modelo,els:[e],hp:Math.round(620*K.hp*S.kvc),forca:F*.44});m.r=9;const op=K.monta(S,m,F);m.vel=op.vel||1.05;m.ia=cabeca(S,m,{...op,s,F});S.nome=K.nome;return m;}
-const NOVOS=[...Object.keys(TIPO),'sollua'],api={chega,NOVOS,TIPO};if(typeof module!=='undefined')module.exports=api;raiz.Chefes=api;
+const NOVOS=[...Object.keys(TIPO),'sollua'],api={chega,NOVOS,TIPO,leque,circ,onda,linha,coisa,lugar,cabeca,vivos};if(typeof module!=='undefined')module.exports=api;raiz.Chefes=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

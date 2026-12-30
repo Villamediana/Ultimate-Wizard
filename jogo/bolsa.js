@@ -54,7 +54,17 @@ const L=[
  ['olho','O olho do Avesso',.31,3,0,150,'Toda mistura acontece de novo, e bate 15% mais',(t,b)=>{b.eco=Math.max(b.eco,.38);b.fus+=.15;},'olho',[180,96,255]],
  ['estrela','Estrela cadente',.33,3,0,155,'14% de chance de bater em dobro, e o dano vira vida',(t,b)=>{b.crit+=.14;b.suga+=.016;},'estrela',[190,230,255]],
  ['primeiro','O primeiro cajado',.36,3,0,160,'Tudo bate 15% mais, misturas 12% e vida 12%',mais((t,b)=>{for(let i=0;i<4;i++)b.el[i]+=.15;b.fus+=.12;},t=>vid(t,.12)),'primeiro',[255,246,214]]];
-const CAJ={},CAJS=L.map(([id,n,p,r,o,nv,x,f,cab,c])=>CAJ[id]={id,n,p,r,o,nv,x,f,cab,c});
+// os do portal vermelho: um por chefe, na primeira vitória do mês. não se acham nem se compram
+const LE=[
+ ['juramento','Espada do juramento',.31,3,0,40,'Quanto menos vida, mais forte você bate',mais((t,b)=>{b.furia+=.02;},RA('troco',.22)),'juramento',[196,206,226]],
+ ['colmeia','Favo da rainha',.29,3,0,40,'Lança uma magia atrás da outra, muito mais rápido',mais(RA('pressa',.34),RA('embalo',.03)),'colmeia',[246,190,60]],
+ ['naufragio','Timão do afogado',.30,3,0,40,'Água 30%, e parte do dano vira vida',(t,b)=>{b.el[1]+=.30;b.suga+=.02;},'naufragio',[90,170,180]],
+ ['bigorna_','Bigorna do fundo',.33,3,0,40,'Fogo e pedra 24%, e você sofre 8% menos',(t,b)=>{b.el[0]+=.24;b.el[3]+=.24;t.res*=.92;},'bigorna_',[176,184,206]],
+ ['broto','Broto da árvore',.29,3,0,40,'Sem levar golpe a vida volta depressa, e vida 14%',mais(RA('volta',.016),t=>vid(t,.14)),'broto',[130,200,90]],
+ ['escama','Asa do dragão cego',.32,3,0,40,'Fogo 26%, e os disparos se partem em dois',(t,b,d)=>{b.el[0]+=.26;d.lasca=1;},'escama',[214,70,60]],
+ ['pupila','Pupila da coruja',.30,3,0,40,'18% de chance de bater em dobro',(t,b)=>{b.crit+=.18;},'pupila',[178,150,210]],
+ ['torreao','Torre do castelo',.29,3,0,40,'Sofre 16% menos, e às vezes o golpe não faz nada',mais(t=>{t.res*=.84;},RA('casco',.08)),'torreao',[176,168,180]]];
+const CAJ={},CAJS=L.map(([id,n,p,r,o,nv,x,f,cab,c])=>CAJ[id]={id,n,p,r,o,nv,x,f,cab,c}),CAJSE=LE.map(([id,n,p,r,o,nv,x,f,cab,c])=>CAJ[id]={id,n,p,r,o,nv,x,f,cab,c,ev:1});
 // ---------- cristais: encaixam no cajado e racham se forem tirados ----------
 // id, nome, o que faz, ouro (0 = só nas hordas), cor, raridade, efeito
 const K=[
@@ -120,6 +130,18 @@ const ROU={},ROUPAS=[
  ['vazio','Feito de vazio',-1,3,-1,'Poder 15%, e às vezes o golpe atravessa você',mais(PO(.15),RA('casco',.05)),'000004 04040c 0c0c1c 1c1c38 383860','282850 5858a0 9898e0 d0d0ff ffffff','estilhas',[180,180,255],'sombra',145,0],
  ['primeira','A roupa do primeiro',-1,3,-1,'Poder 18%, vida 10% e misturas 8%',mais(PO(.18),t=>vid(t,.10),(t,b)=>{b.fus+=.08;}),'504838 98907c d8d0b8 f8f4e4 ffffff','5c4408 b89020 f4d458 fff4b0 ffffff','halao',[255,246,190],'ouro',160,0]].map(([id,n,el,r,k,x,f,tec,bar,chap,c,solta,nv,o])=>ROU[id]={id,n,el,r,nv:k<0?nv:TR_[k][0],o:k<0?o:TR_[k][1],x,f,tec,bar,chap,c,solta});
 ROUPAS.forEach((r,i)=>{r.manto=9+i;});
+// os trajes de temporada: de quem ajudou a vencer o chefe daquele tempo. servem para qualquer um
+const ROUPASE=[
+ ['solbarro','Traje de sol',(t,b)=>{b.el[0]+=.12;t.dano*=1.04;},'Fogo 12% e poder 4%','4c2010 843818 c06028 e89048 ffcc80','5c3804 a87010 f0b830 ffe080 fffce0','solbarro',[255,206,90],'ouro'],
+ ['bobo','Traje de bobo da corte',mais(PO(.06),RA('vulto',8)),'Poder 6%, e nada acerta depois da esquiva','2c1048 542080 8c40b8 c078e0 ecc0ff','104830 1c8058 40c088 90ecc0 e0fff0','bobo',[255,206,70],'papel'],
+ ['galhos','Manto de folhas',mais(PO(.06),t=>vid(t,.08)),'Poder 6% e vida 8%','481808 803010 c05420 e88838 ffc878','3c2410 6c4420 a07038 d0a060 f4d8a0','galhos',[226,120,40],'pluma'],
+ ['orelhas','Pelo de lebre',mais(PO(.05),t=>{t.vel*=1.08;}),'Poder 5% e anda 8% mais rápido','503828 806048 b89070 dcbc98 fce8d0','383c68 6070a8 98a8d8 c8d4f4 ffffff','orelhas',[255,170,190],'papel'],
+ ['coracao','Traje de espinhos',mais(PO(.06),(t,b)=>{b.suga+=.012;}),'Poder 6%, e parte do dano vira vida','40040c 7c1024 b82848 e86080 ffb0c4','102810 285028 508850 88c080 d0f0c0','coracao',[255,110,150],'pluma'],
+ ['palha_','Traje de quadrilha',mais(PO(.06),(t,b)=>{b.fus+=.05;}),'Poder 6% e misturas 5%','581c14 983428 d86040 f49c68 ffd8a8','183860 2c64a0 50a0d8 98d0f4 e8f8ff','palha',[250,196,90],'brasa'],
+ ['pingentes','Vestes de geleira',mais(PO(.05),RA('fria',45)),'Poder 5%, e quem bate de perto fica lento','183858 3068a0 60a0d8 a0d4f4 ecfcff','304058 607898 98b4d0 ccdff0 ffffff','pingentes',[200,240,255],'neve'],
+ ['florada','Vestido de flores',mais(PO(.05),RA('volta',.006)),'Poder 5%, e sem levar golpe a vida volta','143818 2c6830 509c50 88cc78 d0f4b0','68183c a83468 e06498 f8a0c4 ffe0f0','florada',[255,140,190],'pluma'],
+ ['abobora_','Traje de abóbora',mais(PO(.07),(t,b)=>{b.crit+=.03;}),'Poder 7%, e às vezes bate em dobro','140c18 281c30 443050 6c5080 a888c0','5c2004 a84408 f07c18 ffb050 ffe0a0','abobora_',[250,140,40],'brasa'],
+ ['gorro','Casaco do velho',mais(PO(.06),t=>{t.res*=.94;}),'Poder 6% e sofre 6% menos','48080c 880c18 c82830 f06060 ffb0a8','a09890 c8c0b8 e8e4dc f8f8f4 ffffff','gorro',[250,250,255],'neve']].map(([id,n,f,x,tec,bar,chap,c,solta],i)=>ROU[id]={id,n,el:-1,r:3,nv:1,o:0,x,f,tec,bar,chap,c,solta,ev:1,manto:9+ROUPAS.length+i});
 // a mesma roupa tem duas peças, compradas e vestidas à parte: o manto e o que vai na cabeça. o nível e o elemento são os mesmos. o preço é repartido
 const divide=o=>{const b=Math.round(o*.3/10)*10;return[o-b,b];},PRECOR={60:[40,20],120:[80,40],500:[350,150],900:[630,270],2400:[1700,700],3600:[2500,1100],6500:[4500,2000],10000:[7000,3000],16000:[11000,5000],24000:[17000,7000],40000:[28000,12000]};
 const CAB={},CABS=[
@@ -185,10 +207,12 @@ function veste(a,T,bn,don,el,ra){const b=a&&CAJ[a.b];if(!b)return;const k=1+pode
 const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,boa=a=>!!a&&typeof a==='object'&&Object.hasOwn(CAJ,a.b)&&int(a.m,0,MAXM)&&(a.s==null||int(a.s,0,4))&&Array.isArray(a.c)&&a.c.length<=lugares(a)&&a.c.every(c=>Object.hasOwn(CRI,c));
 // ---------- o que a masmorra dá ----------
 // ouro de uma horda vencida. grupo grande divide um pouco, mas cada um ainda leva mais do que sozinho no mesmo tempo
-const ouro=(h,chefe,n,r)=>Math.round((6+2*Math.min(h,60))*(chefe?4.2:1)*(1+.10*(n-1))*(.85+.30*r));
+const ouro=(h,chefe,n,r)=>Math.round((6+2*Math.min(h,60))*(chefe?4.2:1)*(1+.85*(n-1))/n*(.85+.30*r));/* o grupo mata mais, e divide em partes iguais */
 // quem acha mais objetos: o quartzo do cajado e a cartola
 const sorte=f=>1+.15*((f?.arma?.c||[]).filter(c=>c==='quartzo').length)+(f?.cab==='circo'?.10:0);
 const pesa=(l,w,r)=>{let v=r()*l.reduce((a,x)=>a+w(x),0);for(const x of l)if((v-=w(x))<=0)return x;return l[l.length-1];};
+// os chapéus de temporada
+const CABSE=ROUPASE.map((r,i)=>CAB[r.id]={...r,n:['Coroa de barro','Chapéu de guizos','Galhada','Orelhas de lebre','Antenas de coração','Chapéu de palha da festa','Coroa de pingentes','Coroa de flores','Cabeça de abóbora','Gorro do velho'][i],x:'Vida 6% e poder 3%',f:mais(PO(.03),t=>vid(t,.06))});
 // cajado que combina com o nível de quem achou, quase sempre um pouco abaixo ou acima. raro é raro
 const achaC=(h,nv,r)=>{const l=CAJS.filter(c=>c.nv<=nv+8&&c.id!=='galho'),c=l.length?pesa(l,c=>[1,.6,.26,.05+Math.min(.07,h*.002)][c.r]*Math.exp(-Math.abs(nv-c.nv)/16),r):CAJ.galho;return{b:c.id,m:r()<.12?1+(r()*2|0):0,c:[],s:nasceC(c.id,r)};};
 const achaK=(h,r)=>pesa(CRIS,c=>[1,.55,h>9?.22:0,h>19?.07:0][c.r],r).id;
@@ -200,9 +224,9 @@ const LIMITE={poc:9,chama:3,ambar:9,armas:30,mat:999},LEVA=3; // quantas poçõe
 const TAXA=.08; // o que a Firmina fica de cada venda
 // o que cada cidade tem na loja de cajados e de cristais
 const VENDE={vila:['galho','estaca','pastor','colher','remo','vassoura','muleta','guarda','tocha','concha','pipa','picareta','bengala'],porto:['remo','muleta','guarda','concha','pipa','farol','taco','chave','espelho','ancora'],forja:['pastor','guarda','tocha','picareta','bengala','chave','antena','foice','ancora'],livros:['colher','farol','batuta','flauta','antena','espelho','microfone','fuso']},VENDEC={vila:['rubi','granada','safira','citrino','quartzo'],porto:['safira','jade','topazio','marinha','celestita','coral','turquesa'],forja:['rubi','topazio','granada','cornalina','malaquita','hematita','ametista'],livros:['jade','citrino','quartzo','ametista','turquesa','celestita','cornalina']};
-const nova=()=>({ouro:0,armas:[],usa:0,cri:{},cacos:0,poc:0,chama:0,ambar:0,u:1,cla:0,rou:[],ves:'',cab:[],vca:'',mat:{},rf:{},cf:{}});
+const nova=()=>({ouro:0,armas:[],usa:0,cri:{},cacos:0,poc:0,chama:0,ambar:0,u:1,cla:0,rou:[],ves:'',cab:[],vca:'',mat:{},rf:{},cf:{},pod:[],podU:''});
 // quem comprou a roupa quando ela vinha inteira fica com as duas peças. cajado de antes fica com os encaixes que já tinha
 const parte=b=>{if(b&&!Array.isArray(b.cab)){b.cab=(b.rou||[]).slice();b.vca=b.ves||'';}if(b)for(const a of b.armas||[])if(a.s==null)a.s=Math.max((a.c||[]).length,lugares(a));return b;};
-const api={ROU,ROUPAS,CAB,CABS,parte,podeR,vesteR,CAJ,CAJS,CRI,CRIS,lugares,cabemC,nasceC,encaixe,fura,receita,custo,faixa,temMat,MAXM,CHANCE,CUSTO,MAXC,QUEBRA,chance,falha,sobra,poderDe,vende,valor,veste,boa,ouro,sorte,tesouro,achaC,achaR,PRECO,LIMITE,LEVA,TAXA,VENDE,VENDEC,nova};
+const api={CAJSE,ROUPASE,CABSE,ROU,ROUPAS,CAB,CABS,parte,podeR,vesteR,CAJ,CAJS,CRI,CRIS,lugares,cabemC,nasceC,encaixe,fura,receita,custo,faixa,temMat,MAXM,CHANCE,CUSTO,MAXC,QUEBRA,chance,falha,sobra,poderDe,vende,valor,veste,boa,ouro,sorte,tesouro,achaC,achaR,PRECO,LIMITE,LEVA,TAXA,VENDE,VENDEC,nova};
 if(no)module.exports=api;raiz.Bolsa=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
