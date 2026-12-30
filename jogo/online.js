@@ -3,7 +3,7 @@
 'use strict';
 const N=window.Nucleo,G=window.Progresso,MG=window.Mago,I=window.Infinitos,D=window.Duelos,CT=window.Conta,{T,COR8}=window.Tema,A=window.App.prototype,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,um=()=>(Math.random()*2147483647)|0;
 const Vv=window.Viva,CH='uw_mago',CI='uw_infinito',ICO=['fogo','agua','ar','terra'],EL=['Fogo','Água','Vento','Pedra'];
-const b64=l=>{let t='';const u=new Uint8Array(l);for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t);},CR='uw_recorde';
+const b64=l=>{let t='';const u=new Uint8Array(l);for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t);},CR='uw_recorde',CP='uw_prova';
 const guarda=(k,v)=>{try{if(v==null)delete localStorage[k];else localStorage[k]=typeof v==='string'?v:JSON.stringify(v);}catch{}},le=k=>{try{return JSON.parse(localStorage[k]||'null');}catch{return null;}};
 // campo de texto de verdade por cima do desenho: é o teclado do celular que escreve
 let campo=null;const CAMPOS=new Set(),tiraCampo=()=>{if(campo){CAMPOS.delete(campo);campo.remove();campo=null;}};
@@ -17,14 +17,14 @@ const vai0=A.vai,TELAS=['infinito','grupo','duelo','ranking','fim','quadro','arv
 Object.assign(A,{
   vai(tela,d){if(campo&&tela!=='grupo')tiraCampo();if(this.sig_)this.fechaC_();return vai0.call(this,tela,d);},
   // ---------- quem está em uso: a história guarda o Nico num lugar, o online guarda o mago em outro ----------
-  entraOnline(){this.nuvem={...(le('uw_mundo')||{}),...this.nuvem};if(!this.s.on){this.sH=this.s;const g=le(CH);this.mago=g&&g.on?{...MG.novo(),...g}:null;if(this.mago){if(!N.TRES&&this.mago.qua)this.mago.qua=this.mago.qua.map(r=>r&&r.length>2?r.slice(0,2):r);this.mago.cfg=this.sH.cfg;this.s=this.mago;MG.migra(this.s);MG.acerta(this.s);this.salva();}this.JnH=this.Jn;this.Jn=null;}if(!this.rede){this.rede=new window.Rede(m=>this.daRede(m));this.rede.mais=()=>({viva:this.viva_(),bon:this.bencaos_(),...((this.disseC_=!!le('uw_caiu'))?{caiu:1}:{})});}if(this.s.on)this.rede.liga(()=>MG.ficha(this.s));this.redeS?.desliga();if(!this.s.on)return this.vai('chegada');/* entra onde parou: no meio de uma horda, com dez segundos antes de ela começar, ou na cidade */if(!this.s.mundo||this.s.onde==='horda'&&le(CI)?.ini)this.desce_(1);else this.praCidade('nasce');},
+  entraOnline(){{/* o recorde que ficou devendo numa versão antiga */const v=le(CR);if(v?.m?.ini){guarda(CP,[...(le(CP)||[]),{ini:v.m.ini,fita:v.m.fita}]);guarda(CR,null);}}this.nuvem={...(le('uw_mundo')||{}),...this.nuvem};if(!this.s.on){this.sH=this.s;const g=le(CH);this.mago=g&&g.on?{...MG.novo(),...g}:null;if(this.mago){if(!N.TRES&&this.mago.qua)this.mago.qua=this.mago.qua.map(r=>r&&r.length>2?r.slice(0,2):r);this.mago.cfg=this.sH.cfg;this.s=this.mago;MG.migra(this.s);MG.acerta(this.s);this.salva();}this.JnH=this.Jn;this.Jn=null;}if(!this.rede){this.rede=new window.Rede(m=>this.daRede(m));this.rede.mais=()=>({viva:this.viva_(),bon:this.bencaos_(),...((this.disseC_=!!le('uw_caiu'))?{caiu:1}:{})});}if(this.s.on)this.rede.liga(()=>MG.ficha(this.s));this.redeS?.desliga();if(!this.s.on)return this.vai('chegada');/* entra onde parou: no meio de uma horda, com dez segundos antes de ela começar, ou na cidade */if(!this.s.mundo||this.s.onde==='horda'&&le(CI)?.ini)this.desce_(1);else this.praCidade('nasce');},
   saiOnline(){this.rede?.desliga();this.grupo=this.convite=this.nega_=null;this.ganhos=[];if(this.sH){this.sH.cfg=this.s.cfg;this.s=this.sH;this.sH=null;}this.Jn=this.JnH||null;this.JnH=null;this.saiu=1;this.salva();this.vai('titulo');},
   noOnline(){return!!this.s.on;},
   // manda e traz tudo de uma vez, sem precisar entrar no Cooperativo: sobe a cópia do jogo, conta ao servidor a horda e o nível de agora, entrega o recorde
   // que ficou devendo, e traz a bolsa e o ranking. roda ao abrir o jogo e no toque em Versão, nos Ajustes
   sincroniza_(){if(this.sinc?.st==='indo')return;const g=le(CH),fim=ok=>{clearTimeout(this.sincT);this.sinc={st:ok?'ok':'falhou'};this.redeS?.desliga();},sobe=Promise.resolve(this.cofre?.sobe());if(this.s.on&&this.rede?.on){this.rede.manda({t:'ranking'});this.sinc={st:'ok'};return;}this.sinc={st:'indo'};clearTimeout(this.sincT);this.sincT=setTimeout(()=>fim(0),16000);
     if(!g?.on||this.s.on){sobe.then(()=>fim(!this.cofre?.falhas),()=>fim(0));return;}const s=this.sincS={...MG.novo(),...g};MG.migra(s);MG.acerta(s);this.sincE=0;
-    const R=this.redeS=this.redeS||new window.Rede(m=>{const s=this.sincS;if(this.sinc?.st!=='indo'||this.s.on)return;if(m.t==='negou')return fim(1);if(m.t==='oi'){guarda('uw_caiu',null);s.melhor=Math.max(s.melhor||0,m.horda|0);const c=le(CR);if(c&&(c.h>(m.horda|0)))this.sincE=R.manda(c.m)?1:0;else guarda(CR,null);R.manda({t:'ranking'});}if(m.t==='bolsa')s.bolsa=m.b;if(m.t==='solo'){guarda(CR,null);this.sincE=0;R.manda({t:'ranking'});}
+    const R=this.redeS=this.redeS||new window.Rede(m=>{const s=this.sincS;if(this.sinc?.st!=='indo'||this.s.on)return;if(m.t==='negou')return fim(1);if(m.t==='oi'){guarda('uw_caiu',null);s.melhor=Math.max(s.melhor||0,m.horda|0);this.indoP_=0;this.sincE=this.mostra_(R)?1:0;R.manda({t:'ranking'});}if(m.t==='bolsa')s.bolsa=m.b;if(m.t==='prova'){clearTimeout(this.sincT);this.sincT=setTimeout(()=>fim(0),16000);if(this.riscou_()&&this.mostra_(R))return;this.sincE=0;R.manda({t:'ranking'});}
       if(m.t==='ranking'){guarda('uw_rk',{horda:m.horda,nivel:m.nivel});if(this.sincE)return;const at=le(CH);if(at&&!this.s.on)guarda(CH,{...at,melhor:Math.max(at.melhor||0,s.melhor||0),...(s.bolsa?{bolsa:s.bolsa}:{})});fim(1);}});R.mais=()=>({sinc:1,viva:this.viva_(),bon:this.bencaos_(),...(le('uw_caiu')?{caiu:1}:{})});R.liga(()=>MG.ficha(this.sincS));},
   // a horda em que a pessoa está viva, e as bênçãos que juntou até ali
   viva_(){return Vv.onde(le(CI));},
@@ -42,7 +42,7 @@ Object.assign(A,{
   mandaFicha_(){this.rede?.manda({t:'ficha',ficha:MG.ficha(this.s),bon:this.bencaos_(),viva:this.viva_()});},
   // caiu: a partida acaba e a próxima sai da primeira horda. sem rede, o servidor fica sabendo depois
   // o recorde que ainda não subiu vale, mas ela não está mais viva ali
-  caiu_(Q){this.perdeViva_();const g=le(CR),j=Q?.ini.jog[Q.k],de=j?{poc:(j.est||j.ficha).poc|0,cha:(j.est||j.ficha).cha|0}:{poc:0,cha:0};if(g){g.m.caiu=1;guarda(CR,g);}this.rede?.manda({t:'soloFim',de,poc:Q?.eu.poc|0,cha:Q?.eu.cha|0});},
+  caiu_(Q){this.perdeViva_();const j=Q?.ini.jog[Q.k],de=j?{poc:(j.est||j.ficha).poc|0,cha:(j.est||j.ficha).cha|0}:{poc:0,cha:0};this.rede?.manda({t:'soloFim',de,poc:Q?.eu.poc|0,cha:Q?.eu.cha|0});if(Q&&!Q.rede&&!Q.ini.modo&&Q.fitaS?.length)this.anota_(Q.ini,Q.fitaS);},
   poeCampo_(x,y,w,h,val,max,dica,muda){poeCampo(this,x,y,w,h,val,max,{dica,muda});},
   tiraCampo_(){tiraCampo();},
   campos_v(){desenhaCampos(this);},
@@ -106,11 +106,13 @@ Object.assign(A,{
   // até a pessoa escolher, vale a primeira bênção
   vencida_(Q){if(Q.ini.modo)return;const S=Q.S,ficha=MG.ficha(this.s),{leva,...f}=S.proxima({[Q.ini.jog[Q.k].id]:ficha}),e=f.jog[Q.k],b=S.fase==='escolha'?S.ofertas[Q.k][0]:null;if(b)e.bon={...e.bon,[b]:(e.bon[b]||0)+1};this.minha_(Q,{...f,jog:[{...e,id:'eu',ficha}]});
     if(!Q.rede&&Q.fitaS&&Q.paga_!==S.h){Q.paga_=S.h;/* o servidor refaz a horda até o fim do descanso: a fita ganha o comando que pula ele */const fim=S.fase==='escolha'?[I.DES_ESC,I.DES_PULA]:[I.DES_PULA];this.pagaSolo_(Q,[...Q.fitaS,...fim.flatMap(des=>N.grava({...N.nada(),des}))]);}},
-  // horda vencida sozinho que passa do recorde no servidor: guarda a fita e manda quando der
-  recorde_(Q,fita){const h=Q.S.h,g=le(CR);if(h<=(this.nuvem?.horda||0)||g&&g.h>=h)return;guarda(CR,{h,m:{t:'solo',ini:Q.ini,fita:b64(fita)}});this.mandaRecorde();},
-  // com rede, toda horda vencida vai para o servidor conferir e pagar. sem rede, só o recorde fica guardado para depois
-  pagaSolo_(Q,fita=Q.fitaS){if(this.rede?.on&&this.rede.manda({t:'solo',ini:Q.ini,fita:b64(fita)}))return;if(!Q.ini.modo)this.recorde_(Q,fita);},
-  mandaRecorde(){const g=le(CR);if(!g)return;if(g.h<=(this.nuvem?.horda||0))guarda(CR,null);else this.rede?.on&&this.rede.manda(g.m);},
+  // o caderno: as hordas jogadas sem rede e a última de cada descida, para o servidor refazer e contar a experiência e o recorde. manda uma, espera a resposta e manda a próxima
+  anota_(ini,fita){const l=le(CP)||[];l.push({ini,fita:b64(fita)});let t=l.reduce((a,q)=>a+q.fita.length+1200,0);while(l.length>150||t>900000)t-=l.shift().fita.length+1200;guarda(CP,l);if(this.rede?.on)this.mostra_();},
+  mostra_(r=this.rede){const q=(le(CP)||[])[0];if(!q||this.indoP_>Date.now()-20000)return false;if(!r?.manda({t:'prova',ini:q.ini,fita:q.fita}))return false;this.indoP_=Date.now();return true;},
+  // o servidor respondeu: risca a primeira. devolve se ainda tem
+  riscou_(){this.indoP_=0;const l=le(CP)||[];l.shift();guarda(CP,l.length?l:null);return l.length>0;},
+  // com rede, toda horda vencida vai para o servidor conferir e pagar. sem rede, vai para o caderno
+  pagaSolo_(Q,fita=Q.fitaS){if(this.rede?.on&&this.rede.manda({t:'solo',ini:Q.ini,fita:b64(fita),poc:Q.eu.poc|0,cha:Q.eu.cha|0}))return;if(!Q.ini.modo)this.anota_(Q.ini,fita);},
   fimInfinito(Q){const s=this.s,h=Q.S.h,ajudou=this.ajuda_(Q);this.fim_={modo:'infinito',h,alma:Q.ganho,novo:h-1>Q.antes_,grupo:!!Q.rede,ajudou,jun:this.jun_};this.jun_=null;const S=Q.S,mo=Q.ini.modo;if(mo)Object.assign(this.fim_,{mo,novo:0,salvou:S.salvou|0,dano:S.dano|0,kid:Q.ini.kid?.nome});if(!Q.rede){if(mo)this.pagaSolo_(Q);else this.caiu_(Q);}else{if(!mo&&!ajudou)this.perdeViva_();this.rede.manda({t:'folha',trecho:Q.trecho,soma:Q.S.soma(),fim:1,poc:S.jog.map(m=>m.poc|0),cha:S.jog.map(m=>m.cha|0),dano:S.dano|0,salvou:S.salvou|0});}this.s.pao=0;this.salva();Q.acabou=1;setTimeout(()=>{if(this.Jn===Q){this.Jn=null;this.vai('fim');}},900);this.som?.toca('apaga');},
   proximaRodada(Q){const f=Q.S.proxima();if(!Q.rede){Q.fitas.push(Q.fita_);Q.fita_=[];Q.abre(f);return;}this.rede.manda({t:'rodada',trecho:Q.trecho,soma:Q.S.soma(),ini:{placar:f.placar}});},
   fimDuelo(Q){Q.acabou=1;this.fim_={modo:'duelo',r:null};if(!Q.rede){Q.fitas.push(Q.fita_);this.devo={t:'roboFim',fitas:Q.fitas.map(b64)};if(this.rede.manda(this.devo))this.devo=null;}else this.rede.manda({t:'rodada',trecho:Q.trecho,soma:Q.S.soma(),fim:1,venc:Q.S.vencedor,ini:{placar:Q.S.placar}});setTimeout(()=>{if(this.Jn===Q){this.Jn=null;this.vai('fim');}},700);},
@@ -118,14 +120,14 @@ Object.assign(A,{
   daRede(m){const Q=this.Jn&&this.Jn.online?this.Jn:null;if(this.daCidade(m,Q))return;
     if(m.t==='estado'){if(!m.on){if(this.tela==='grupo')this.grupo=null;this.busca=0;}else if(this.devo&&this.rede.manda(this.devo))this.devo=null;return;}
     if(m.t==='viva'){this.nuvem={...this.nuvem,viva:m.viva|0};if(m.caiu)guarda('uw_caiu',null);this.acertaViva_();return;}
-    if(m.t==='oi'){if(this.disseC_)guarda('uw_caiu',null);this.nuvem={...this.nuvem,pontos:m.pontos,pos:m.pos,horda:m.horda|0,viva:m.viva|0};this.acertaViva_();this.mandaRecorde();if(m.horda>(this.s.melhor||0))this.s.melhor=m.horda;if(Q&&Q.rede&&!Q.cidade&&!m.naSala){this.praCidade('volta');}return;}
+    if(m.t==='oi'){if(this.disseC_)guarda('uw_caiu',null);this.nuvem={...this.nuvem,pontos:m.pontos,pos:m.pos,horda:m.horda|0,viva:m.viva|0};this.acertaViva_();this.indoP_=0;this.mostra_();if(m.horda>(this.s.melhor||0))this.s.melhor=m.horda;if(Q&&Q.rede&&!Q.cidade&&!m.naSala){this.praCidade('volta');}return;}
     if(m.t==='erro'){this.aviso_=m.m;setTimeout(()=>{if(this.aviso_===m.m)this.aviso_='';},2600);return;}
     if(m.t==='sala'){this.grupo=m;this.aviso_='';if(['infinito','grupo','masmorra','jogo'].includes(this.tela)&&(!Q||Q.cidade)){tiraCampo();if(this.tela!=='grupo')this.vai('grupo');}return;}
     if(m.t==='partida'){tiraCampo();this.busca=0;this.pausado=0;/* pediu para descansar: a horda já foi paga, sai do grupo e vai para a cidade */if(Q&&Q.rede&&Q.descansa&&!m.volta){this.rede.manda({t:'salaSai'});this.grupo=null;this.praCidade('volta',null,1);return;}if(Q&&Q.rede&&Q.modo===m.modo&&Q.ini.semente===m.ini.semente&&!m.volta){/* alguém saiu do grupo: o lugar de cada um muda */Q.k=m.eu;Q.trecho=m.trecho;Q.abre(m.ini);}else{this.abrePartida(m.modo,m.ini,m.eu,this.rede);this.Jn.trecho=m.trecho;if(m.volta)this.Jn.versus=0;}this.rede.manda({t:'pronto',trecho:m.trecho});return;}
     if(m.t==='robo'){this.busca=0;this.abrePartida('duelo',m.ini,0,null);const K=this.Jn;K.fitas=[];K.fita_=[];return;}
     if(m.t==='pausa'){this.pausado=m.on;if(Q)Q.faixa=m.on?{t:1e9,n:'Pausa',c:[230,214,240]}:null;return;}
     if((m.t==='caiu'||m.t==='voltou'||m.t==='saiu')&&Q){Q.faixa={t:50,n:m.nome+(m.t==='voltou'?' voltou':m.t==='caiu'?' caiu':' saiu'),c:T.claro};return;}
-    if(m.t==='solo'){const g=le(CR);this.nuvem={...this.nuvem,horda:m.horda|0};if(g&&g.h<=Math.max(m.h|0,m.horda|0))guarda(CR,null);return;}
+    if(m.t==='solo'){this.nuvem={...this.nuvem,horda:m.horda|0};return;}if(m.t==='prova'){if(m.horda!=null)this.nuvem={...this.nuvem,horda:m.horda|0};/* a última entregue: o servidor já sabe até onde ela foi */if(!this.riscou_())this.mandaFicha_();else this.mostra_();return;}
     if(m.t==='fechou'){this.grupo=null;this.pausado=0;if(Q&&Q.rede&&!Q.cidade)this.praCidade('volta',null,Q.descansa);else if(this.tela==='grupo')this.vai('masmorra');return;}
     if(m.t==='dueloFim'){this.nuvem={...this.nuvem,pontos:m.pontos,pos:m.pos};this.som?.toca(m.ganhou?'nivel':'apaga');if(Q&&Q.modo==='duelo'){Q.acabou=1;this.Jn=null;this.fim_={modo:'duelo',r:m};this.vai('fim');}else if(this.fim_&&this.fim_.modo==='duelo')this.fim_.r=m;return;}
     if(m.t==='ranking'){this.rk=m;this.rkv=0;guarda('uw_rk',{horda:m.horda,nivel:m.nivel});this.nuvem={...this.nuvem,pontos:m.pontos,pos:m.pos};return;}

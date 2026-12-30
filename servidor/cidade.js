@@ -3,13 +3,13 @@
    os clãs, a obra de todo mundo e o que acontece por lá. Dinheiro e arma só existem aqui: o celular mostra, quem sorteia e guarda é o servidor. */
 const crypto=require('crypto');
 module.exports=ctx=>{
-const {db,J,S,manda,erro,agora,log,Mago,B,CI,Infinitos,Objetos,topoH}=ctx,OBJ=Objetos.OBJ,rnd=()=>crypto.randomInt(0,1e9)/1e9,dado=(a,b)=>a+Math.floor(rnd()*(b-a+1)),um=l=>l[Math.floor(rnd()*l.length)];
+const {db,J,S,manda,erro,agora,log,Mago,B,CI,Infinitos,Objetos,topoH,barra}=ctx,OBJ=Objetos.OBJ,rnd=()=>crypto.randomInt(0,1e9)/1e9,dado=(a,b)=>a+Math.floor(rnd()*(b-a+1)),um=l=>l[Math.floor(rnd()*l.length)];
 db.exec(`CREATE TABLE IF NOT EXISTS bolsas(id TEXT PRIMARY KEY, dados TEXT NOT NULL, visto INTEGER);
 CREATE TABLE IF NOT EXISTS mundo(k TEXT PRIMARY KEY, v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS barracas(id INTEGER PRIMARY KEY AUTOINCREMENT, dono TEXT NOT NULL, nome TEXT NOT NULL, item TEXT NOT NULL, preco INTEGER NOT NULL, quando INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS clas(id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL UNIQUE, sigla TEXT NOT NULL UNIQUE, dono TEXT NOT NULL, criado INTEGER);
 CREATE TABLE IF NOT EXISTS membros(id TEXT PRIMARY KEY, cla INTEGER NOT NULL, quando INTEGER);
-CREATE INDEX IF NOT EXISTS porcla ON membros(cla);
+CREATE INDEX IF NOT EXISTS porcla ON membros(cla);CREATE INDEX IF NOT EXISTS barradono ON barracas(dono);
 CREATE TABLE IF NOT EXISTS clafala(n INTEGER PRIMARY KEY AUTOINCREMENT, cla INTEGER NOT NULL, nome TEXT NOT NULL, x TEXT NOT NULL, quando INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS falapor ON clafala(cla,n);
 CREATE TABLE IF NOT EXISTS clameta(cla INTEGER NOT NULL, semana TEXT NOT NULL, meta INTEGER NOT NULL, pago INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(cla,semana));
@@ -77,7 +77,7 @@ const itemOk=x=>x&&(x.caj?B.boa(x.caj):x.cri?Object.hasOwn(B.CRI,x.cri):x.mat?Ob
 const naoCabe=(b,it)=>it.caj&&b.armas.length>=B.LIMITE.armas?'Bolsa cheia':it.rou&&b.rou.includes(it.rou)||it.cab&&b.cab.includes(it.cab)?'Você já tem':it.mat&&(b.mat?.[it.mat]|0)+(it.n||1)>B.LIMITE.mat?'Não cabe mais':'';
 const listaB=j=>manda(j,{t:'barracas',l:q.bl.all(j.id,j.id).map(r=>({id:r.id,n:r.nome,meu:r.dono===j.id?1:0,i:JSON.parse(r.item),p:r.preco}))});
 const FEIRA={barracas:listaB,
- poeB(j,m){const p=Math.floor(+m.preco);if(!(p>=1&&p<=999999))return nega(j,'Preço?');if(q.bn.get(j.id).n>=8)return nega(j,'Só oito por vez');const z=separa(j,m);if(!z)return;if(z.nao)return nega(j,z.nao);q.bi.run(j.id,j.nome,JSON.stringify(z.it),p,agora());salva(j,{pos:1});listaB(j);},
+ poeB(j,m){if(barra(j))return;const p=Math.floor(+m.preco);if(!(p>=1&&p<=999999))return nega(j,'Preço?');if(q.bn.get(j.id).n>=8)return nega(j,'Só oito por vez');const z=separa(j,m);if(!z)return;if(z.nao)return nega(j,z.nao);q.bi.run(j.id,j.nome,JSON.stringify(z.it),p,agora());salva(j,{pos:1});listaB(j);},
  compraB(j,m){const r=q.bg.get(m.id|0);if(!r){nega(j,'Já levaram');return listaB(j);}if(r.dono===j.id)return;const it=JSON.parse(r.item);if(!itemOk(it))return;const nc=naoCabe(j.bolsa,it);if(nc)return nega(j,nc);if(!gasta(j,r.preco))return nega(j,'Falta ouro');q.bd.run(r.id);entrega(j.bolsa,it);salva(j,{comprou:1});const v=Math.max(1,Math.round(r.preco*(1-B.TAXA))),d=J.get(r.dono);if(d&&d.bolsa){d.bolsa.ouro+=v;salva(d,{venda:v,quem:j.nome});}else{const b=bolsaDe(r.dono);b.ouro+=v;grava(r.dono,b);}listaB(j);},
  tiraB(j,m){const r=q.bg.get(m.id|0);if(!r||r.dono!==j.id)return listaB(j);const it=JSON.parse(r.item),nc=naoCabe(j.bolsa,it);if(nc)return nega(j,nc);q.bd.run(r.id);entrega(j.bolsa,it);salva(j,{voltou:1});listaB(j);}};
 const entrega=(b,it)=>{if(it.caj)ganhaC(b,{...it.caj,s:B.lugares(it.caj)});else if(it.cri)b.cri[it.cri]=(b.cri[it.cri]|0)+(it.n||1);else if(it.mat)poeMat(b,{[it.mat]:it.n||1});else for(const [k,ref] of [['rou','rf'],['cab','cf']])if(it[k]){if(!b[k].includes(it[k]))b[k].push(it[k]);if(it.m)(b[ref]=b[ref]||{})[it[k]]=it.m;}};
@@ -91,22 +91,23 @@ const doCla=(id,o)=>{for(const g of J.values())if(g.cla&&g.cla.id===id)manda(g,o
 function falaCla(id,nome,x){q.fi.run(id,nome,x,agora());q.fd.run(id,id);doCla(id,{t:'claMsg',nome,x,q:agora()});}
 // mais um chefe para a conta do clã. bateu a meta: todo mundo que ajudou recebe, mesmo quem não está jogando agora
 function chefeCla(j){const c=j.cla;if(!c)return;const s=semana();metaC(c);q.tc.run(c.id,s,j.id);const m=metaC(c);doCla(c.id,{t:'claMeta',n:m.n,meta:m.meta});if(m.pago||m.n<m.meta||!q.tp.run(c.id,s).changes)return;for(const x of q.tq.all(c.id,s)){const o=J.get(x.id),b=o?.bolsa||bolsaDe(x.id),p=premio(m.meta),k=B.CRIS[Math.floor(rnd()*B.CRIS.length)].id;b.ouro+=p.ouro;b.cacos=(b.cacos|0)+p.cacos;poeMat(b,p.mat);b.cri[k]=(b.cri[k]|0)+1;if(o?.bolsa)salva(o,{ouro:p.ouro,cacos:p.cacos,cri:k,saque:p.mat,por:'cla'});else grava(x.id,b);}falaCla(c.id,'','A meta da semana foi batida! Quem ajudou já recebeu.');noticia('O clã '+c.nome+' bateu a meta da semana.');}
-const listaC=j=>{const c=j.cla;manda(j,{t:'clas',meu:c?{sem:metaC(c),falas:q.fl.all(c.id).reverse().map(f=>({nome:f.nome,x:f.x,q:f.quando})),id:c.id,nome:c.nome,sigla:c.sigla,dono:c.dono===j.id?1:0,m:q.ml.all(c.id).map(x=>({n:x.nome,h:x.horda,d:x.id===c.dono?1:0,on:J.get(x.id)?.ws?1:0}))}:null,l:q.cl.all().map(c=>({id:c.id,nome:c.nome,sigla:c.sigla,n:c.n,h:c.h}))});};
+let CL=null,clT=0;const listaCl=()=>{if(!CL||agora()-clT>5000){clT=agora();CL=q.cl.all().map(c=>({id:c.id,nome:c.nome,sigla:c.sigla,n:c.n,h:c.h}));}return CL;};
+const listaC=j=>{const c=j.cla;manda(j,{t:'clas',meu:c?{sem:metaC(c),falas:q.fl.all(c.id).reverse().map(f=>({nome:f.nome,x:f.x,q:f.quando})),id:c.id,nome:c.nome,sigla:c.sigla,dono:c.dono===j.id?1:0,m:q.ml.all(c.id).map(x=>({n:x.nome,h:x.horda,d:x.id===c.dono?1:0,on:J.get(x.id)?.ws?1:0}))}:null,l:listaCl()});};
 const CLA={clas:listaC,
  // a conversa do clã chega em quem estiver em qualquer cidade, ou no meio de uma horda
  falaC(j,m){if(!j.cla)return;const x=limpaT(m.x);if(!x)return;const t=agora();j.falasC=(j.falasC||[]).filter(q=>t-q<12000);if(j.falasC.length>=6)return erro(j,'Calma, espera um pouco');j.falasC.push(t);falaCla(j.cla.id,j.nome,x);},
- claCria(j,m){if(j.cla)return nega(j,'Você já tem clã');const nome=Mago.limpa(m.nome).slice(0,12),sigla=String(m.sigla||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(nome.length<3||sigla.length<2)return nega(j,'Nome muito curto');if(j.bolsa.ouro<B.PRECO.cla)return nega(j,'Falta ouro');let id;try{id=Number(q.ci.run(nome,sigla,j.id,agora()).lastInsertRowid);}catch{return nega(j,'Já existe um assim');}gasta(j,B.PRECO.cla);q.mi.run(j.id,id,agora());j.cla=q.cg.get(id);noticia('Nasceu um clã: '+nome+'.');salva(j,{cla:1});mudou(j);listaC(j);},
+ claCria(j,m){if(j.cla)return nega(j,'Você já tem clã');const nome=Mago.limpa(m.nome).slice(0,12),sigla=String(m.sigla||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(nome.length<3||sigla.length<2)return nega(j,'Nome muito curto');if(j.bolsa.ouro<B.PRECO.cla)return nega(j,'Falta ouro');let id;try{id=Number(q.ci.run(nome,sigla,j.id,agora()).lastInsertRowid);}catch{return nega(j,'Já existe um assim');}gasta(j,B.PRECO.cla);q.mi.run(j.id,id,agora());j.cla=q.cg.get(id);CL=null;noticia('Nasceu um clã: '+nome+'.');salva(j,{cla:1});mudou(j);listaC(j);},
  claEntra(j,m){if(j.cla)return;const c=q.cg.get(m.id|0);if(!c)return listaC(j);if(q.ml.all(c.id).length>=30)return nega(j,'Clã cheio');q.mi.run(j.id,c.id,agora());j.cla=c;mudou(j);listaC(j);},
  claSai(j){const c=j.cla;if(!c)return;q.md.run(j.id);j.cla=null;if(c.dono===j.id){const n=q.mv.get(c.id);if(n)q.cu.run(n.id,c.id);else{q.cd.run(c.id);q.fz.run(c.id);}}for(const o of J.values())if(o.cla&&o.cla.id===c.id)o.cla=claDe(o.id);mudou(j);listaC(j);}};
 
 // ---------- praças ----------
 const MAXG=28,PR=new Map();let nv=0;
 const cartao=j=>({id:j.id,num:j.num,nome:j.nome,nivel:j.ficha.nivel,casa:j.ficha.casa,cara:j.ficha.cara,cor:j.ficha.cor|0,arma:j.ficha.arma?{b:j.ficha.arma.b,m:j.ficha.arma.m,c:j.ficha.arma.c}:null,rou:j.ficha.rou||'',cab:j.ficha.cab||'',cla:j.cla?.sigla||'',...(j.praca?{x:j.px,y:j.py,m:j.pm,g:j.pg}:{})});
-const todos=(p,o,menos)=>{const t=JSON.stringify(o);for(const g of p.gente)if(g!==menos&&g.ws&&g.ws.readyState===1)g.ws.send(t);};
+const todos=(p,o,menos)=>{const t=JSON.stringify(o);for(const g of p.gente)if(g!==menos&&g.ws&&g.ws.readyState===1&&g.ws.bufferedAmount<5e5)g.ws.send(t);};
 const tudo=o=>{for(const p of PR.values())todos(p,o);};
 const coord=(v,mx)=>Math.max(0,Math.min(mx,+v||0));
 const gruposDe=cid=>[...S.values()].filter(s=>s.modo==='infinito'&&s.st==='espera'&&s.cid===cid&&s.jog.length<4&&s.jog.some(j=>j.ws)).slice(0,12).map(s=>({codigo:s.codigo,nomes:s.jog.map(j=>j.nome),horda:Math.max(1,Math.min(...s.jog.map(j=>j.viva||1))),nivel:Math.round(s.jog.reduce((a,j)=>a+j.ficha.nivel,0)/s.jog.length)}));
-const avisaGrupos=cid=>{const l=gruposDe(cid),o={t:'grupos',l};for(const p of PR.values())if(p.cid===cid)todos(p,o);};
+const AV=new Set(),avisaGrupos=cid=>{/* muita sala abrindo e fechando vira um aviso só */if(AV.has(cid))return;AV.add(cid);setTimeout(()=>{AV.delete(cid);const o={t:'grupos',l:gruposDe(cid)};for(const p of PR.values())if(p.cid===cid)todos(p,o);},PR.size>20?1000:60).unref();};
 const estado=()=>({obra:obra,novos,top:topoH(),hora:agora()});
 // a cidade que ainda não abriu para ele vira a vila: era diz ao celular o que ele tinha pedido
 function entra(j,m){if(j.sala&&j.sala.st==='joga')return;let cid=Object.hasOwn(CI.CID,m.cid)?m.cid:'vila';const era=cid;if((j.horda|0)<CI.CID[cid].abre){erro(j,'O Tonho ainda não te leva até lá');cid='vila';}sai(j);let p=null;for(const o of PR.values())if(o.cid===cid&&o.gente.size<MAXG&&(!p||o.gente.size>p.gente.size))p=o;if(!p){p={cid,k:++nv,gente:new Set(),num:0,imp:null,prox:agora()+dado(8,18)*60e3};PR.set(p.k,p);}

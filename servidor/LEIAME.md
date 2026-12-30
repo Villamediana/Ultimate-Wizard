@@ -35,7 +35,11 @@ Tudo por variável de ambiente, e nada é obrigatório.
 | `DB` | `servidor/data/wizard.db` | onde guarda jogadores e ranking |
 | `ESPERA_ROBO` | `12` | segundos na fila do duelo antes de vir um robô |
 | `VOLTA` | `90` | segundos para quem caiu voltar à sala |
-| `MAXC` | `400` | máximo de aparelhos ligados ao mesmo tempo |
+| `MAXC` | `6000` | máximo de aparelhos ligados ao mesmo tempo |
+| `MAXS` | `3000` | máximo de grupos ao mesmo tempo |
+| `PORIP` | `120` | máximo de aparelhos no mesmo endereço de internet |
+| `CONFERE` | núcleos menos 1 | quantos processos refazem lutas ao mesmo tempo |
+| `CONFIA` | `25` | até que nível uma conta nova entra sem precisar provar |
 | `AUSENTE` | `20000` | milésimos sem notícia de um celular até o servidor escolher a bênção por ele, para não segurar o grupo |
 | `MUNDO` | `12:30,20:00,22:00` | horas de Brasília em que o gigante acorda para todo mundo |
 
@@ -60,6 +64,16 @@ node ajuste.js volta 12 340              # volta o cofre para a versão 340 (o v
 node ajuste.js conf lia 15               # muda um número do jogo para todos: em que horda a Lia aparece
 ```
 
+## Contra trapaça
+
+O celular mostra a luta, mas quem decide é o servidor.
+
+- **Toda horda é refeita** pela fita dos toques antes de pagar, sozinho ou em grupo (`confere.js`, em um processo por núcleo: `fila.js`). Mexer na vida, no dano ou na memória do celular não muda nada aqui. Com a máquina cheia, as hordas comuns de quem tem ficha limpa passam por sorteio; recorde, chefe, conta nova e quem já falhou são sempre refeitos.
+- **O fiador** (`fiador.js`): o nível só vale até onde a experiência das lutas refeitas alcança, cada horda paga uma vez só e ninguém pula para uma horda alta. Quem passa disso sai dos rankings, não abre grupo nem barraca, e volta sozinho quando a conta fecha. Cinco resultados falsos também tiram do ranking. No registro aparece como `fora do ranking`, `falta` e `horda recusada`.
+- **O porteiro** (`porteiro.js`): limites por pessoa e por endereço, contra enxurrada de pedidos, de contas e de tentativas de código. Só funciona por endereço se o proxy disser quem é quem (`X-Real-IP`, `X-Forwarded-For` ou `CF-Connecting-IP`).
+
+Devolver alguém que foi tirado por engano, com o servidor parado: `sqlite3 wizard.db "UPDATE fiador SET faltas=0, xp=1e9 WHERE id='ID'"`.
+
 ## Deixar ligado (systemd)
 
 `/etc/systemd/system/ultimate-wizard.service`
@@ -77,6 +91,7 @@ Environment=DB=/CAMINHO/dados-wizard/wizard.db
 ExecStart=/usr/bin/node server.js
 Restart=always
 RestartSec=2
+LimitNOFILE=65536
 
 [Install]
 WantedBy=multi-user.target
@@ -108,9 +123,12 @@ location / {
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
+    proxy_set_header X-Real-IP $remote_addr;
     proxy_read_timeout 1h;
 }
 ```
+
+Para milhares de aparelhos, no topo do `nginx.conf`: `worker_rlimit_nofile 65536;` e, em `events`, `worker_connections 20000;`.
 
 Cloudflare Tunnel: aponte o nome para `http://127.0.0.1:4970`. Não coloque o Access na frente, senão o jogo não entra.
 
@@ -146,4 +164,4 @@ USUARIO ALL=(root) NOPASSWD: /usr/bin/systemctl restart ultimate-wizard
 
 ## O que ele guarda
 
-Apelido, aparência, nível e pontos do personagem, e o resultado dos duelos. Não pede e-mail, senha nem telefone. O banco é um arquivo só, `wizard.db`; para copiar com ele ligado: `sqlite3 wizard.db ".backup copia.db"`.
+Apelido, aparência, nível e pontos do personagem, e o resultado dos duelos. Não pede e-mail, senha nem telefone. O banco é um arquivo só, `wizard.db`, que só o usuário do servidor lê. Toda madrugada ele guarda uma cópia na pasta `copias`, ao lado do banco, e mantém as sete últimas (`copia.js`).
