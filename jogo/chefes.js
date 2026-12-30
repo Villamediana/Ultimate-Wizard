@@ -27,8 +27,8 @@ function cabeca(S,m,op){const r=sorteio(op.s),b={fila:[],esp:62,fase:0,mov:0,t:0
     if(m.salto)return e;if(m.tonto>0||m.gelo>0||m.inv){if(!m.inv)b.fila=[];return e;}
     for(const q of b.fila)q.t--;const ja=b.fila.filter(q=>q.t<=0);b.fila=b.fila.filter(q=>q.t>0);for(const q of ja)q.f();if(b.fila.length){m.conj=Math.max(m.conj,4);return e;}
     if(m.cansa>0)return e;
-    if(--b.esp<=0){let l=Object.keys(op.golpes).filter(g=>{const G=op.golpes[g];return!G.quando||G.quando(d,ve,b.fase);});if(l.length>1)l=l.filter(g=>g!==b.ult);if(!l.length){b.esp=10;return e;}const g=l[(r()*l.length)|0];b.ult=g;b.esp=Math.max(14,(op.pausa||40)-b.fase*8+r()*16|0);m.girou=12;op.golpes[g].f({L,o,d,ux:dx/d,uy:dy/d,ve,fase:b.fase,b,depois,fim:(t,q)=>depois(t,()=>L.cansa_(m,q))});return e;}
-    if(op.parado)return e;if(--b.t<=0){b.t=10+r()*14|0;if(r()<.3)b.lado*=-1;let [vx,vy]=L.rumo(m,o.x,o.y);const l=Math.sqrt(vx*vx+vy*vy)+.1,q=d>(op.longe||46)||!ve?1:d<(op.perto||24)?-.6:.15;vx=vx/l*q-dy/d*b.lado*.6;vy=vy/l*q+dx/d*b.lado*.6;b.mov=ag(vx,vy);}e.mov=b.mov;return e;};}
+    if(--b.esp<=0){let l=Object.keys(op.golpes).filter(g=>{const G=op.golpes[g];return!G.quando||G.quando(d,ve,b.fase);});if(l.length>1)l=l.filter(g=>g!==b.ult);if(!l.length){b.esp=10;return e;}const g=op.escolhe?op.escolhe(l):l[(r()*l.length)|0];b.ult=g;b.esp=Math.max(14,(op.pausa||40)-b.fase*8+r()*16|0);m.girou=12;op.golpes[g].f({L,o,d,ux:dx/d,uy:dy/d,ve,fase:b.fase,b,depois,fim:(t,q)=>depois(t,()=>L.cansa_(m,q))});return e;}
+    if(op.anda){op.anda(L,o,b);return e;}if(op.parado)return e;if(--b.t<=0){b.t=10+r()*14|0;if(r()<.3)b.lado*=-1;let [vx,vy]=L.rumo(m,o.x,o.y);const l=Math.sqrt(vx*vx+vy*vy)+.1,q=d>(op.longe||46)||!ve?1:d<(op.perto||24)?-.6:.15;vx=vx/l*q-dy/d*b.lado*.6;vy=vy/l*q+dx/d*b.lado*.6;b.mov=ag(vx,vy);}e.mov=b.mov;return e;};}
 const vivos=S=>S.jog.filter(q=>q.hp>0&&!q.fora);
 // ---------- os seis ----------
 const TIPO={

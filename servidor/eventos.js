@@ -10,9 +10,10 @@ CREATE INDEX IF NOT EXISTS ajudapor ON ajudou(ev,dano DESC);`);
 const q={g:db.prepare('SELECT * FROM eventos WHERE id=?'),n:db.prepare('INSERT OR IGNORE INTO eventos(id,vida,max) VALUES(?,?,?)'),v:db.prepare('UPDATE eventos SET vida=? WHERE id=?'),mx:db.prepare('UPDATE eventos SET vida=?, max=? WHERE id=? AND morto IS NULL'),m:db.prepare('UPDATE eventos SET vida=0,morto=?,golpe=?,nome=? WHERE id=? AND morto IS NULL'),p:db.prepare('UPDATE eventos SET pago=1 WHERE id=? AND pago=0'),
  a:db.prepare('INSERT INTO ajudou(ev,id,dano,vezes,venceu) VALUES(?,?,?,1,?) ON CONFLICT(ev,id) DO UPDATE SET dano=dano+excluded.dano,vezes=vezes+1,venceu=venceu+excluded.venceu'),eu:db.prepare('SELECT dano,vezes,venceu FROM ajudou WHERE ev=? AND id=?'),top:db.prepare('SELECT a.id,a.dano,j.nome,j.ficha FROM ajudou a JOIN jogadores j ON j.id=a.id WHERE a.ev=? ORDER BY a.dano DESC LIMIT 10'),
  l:db.prepare('SELECT a.id,a.dano,j.nome,j.nivel FROM ajudou a JOIN jogadores j ON j.id=a.id WHERE a.ev=? AND a.dano>=?'),c:db.prepare('SELECT COUNT(*) n FROM ajudou WHERE ev=? AND dano>=?'),ativos:db.prepare('SELECT COUNT(*) n FROM jogadores WHERE visto>? AND (horda>0 OR nivel>1)')};
+const ONDE={vila:'na Vila da Fogueira',porto:'no Porto Raso',forja:'em Brasa Alta',livros:'na Cidade dos Livros'};
 let cache=[],ct=0;const ativos=()=>{const t=agora();if(t-ct>3000){ct=t;cache=[...Eventos.agora(t),...FORCA.map(id=>Eventos.pega(id)).filter(Boolean).map(e=>({...e,de:t-1000,ate:t+36e5}))].filter((e,i,l)=>l.findIndex(z=>z.id===e.id)===i);for(const e of cache)if(e.tipo==='saz')abre(e);}return cache;};
 // a vida cresce com quem joga: umas vinte lutas para cada um. só cresce, e em proporção ao que já tiraram
-function abre(e){const n=Math.max(2,q.ativos.get(agora()-7*864e5).n),mx=PORPESSOA*n,r=q.g.get(e.id);if(!r){q.n.run(e.id,mx,mx);log('evento aberto',e.id,'vida',mx);aviso(e.nome+' chegou. A cidade inteira sentiu.');return;}if(!r.morto&&mx>r.max*1.15)q.mx.run(r.vida+mx-r.max,mx,e.id);}
+function abre(e){const n=Math.max(2,q.ativos.get(agora()-7*864e5).n),mx=PORPESSOA*n,r=q.g.get(e.id);if(!r){q.n.run(e.id,mx,mx);log('evento aberto',e.id,'vida',mx);aviso(e.nome+' chegou '+ONDE[e.cid]+'.');return;}if(!r.morto&&mx>r.max*1.15)q.mx.run(r.vida+mx-r.max,mx,e.id);}
 const aviso=x=>{ctx.noticia(x,1);};
 const cara=f=>{try{const g=JSON.parse(f||'null')||{};return{casa:g.casa|0,cara:g.cara|0};}catch{return{casa:0,cara:0};}};
 const TOPO=new Map();function topo(id){const t=agora(),o=TOPO.get(id);if(o&&t-o.t<4000)return o;const n={t,l:q.top.all(id).map(r=>({n:r.nome,d:Math.round(r.dano),...cara(r.ficha)})),n:q.c.get(id,MINIMO).n};TOPO.set(id,n);return n;}
@@ -32,10 +33,12 @@ function fimSaz(e,gente,r){const a=q.g.get(e.id);if(!a)return;let resta=a.vida;c
   /* o golpe que zerou a conta: quem bateu naquele instante da luta refeita */const k=r.golpe??0,dono=gente[(r.quem||gente.map((_,i)=>i)).indexOf(k)]||gente[0];if(!q.m.run(agora(),dono.id,dono.nome,e.id).changes)return;log('evento vencido',e.id,'por',dono.nome);TOPO.delete(e.id);
   const l=q.l.all(e.id,MINIMO);if(!l.some(x=>x.id===dono.id))l.push({id:dono.id,nome:dono.nome,nivel:dono.ficha.nivel});if(q.p.run(e.id).changes){const parte=Math.max(6000,Math.round(60000/Math.sqrt(l.length))+Math.round(20000/l.length));for(const x of l)da(x.id,{ouro:parte,xp:nivelXp(x.nivel|0,10),cacos:20,mat:{olho:5,selo:5,pagina:5,mascara:2},cri:raro(),traje:e.chapeu,ev:e.id,...(x.id===dono.id?{poder:e.poder}:{})},x.id===dono.id?'golpe':'sazFim');}
   aviso(dono.nome+' deu o golpe final em '+e.nome+' e levou o poder dele. '+l.length+(l.length>1?' pessoas dividiram':' pessoa levou')+' o resto.');todosVeem();}
+// evento tem lugar: só entra quem foi até a cidade dele. e só chega lá quem já tem a estrada aberta
+const longe=(j,e)=>e&&j.praca?.cid!==e.cid?'Isso fica '+ONDE[e.cid]+'. É preciso ir até lá':'';
 // a folha de um evento, na sala. so: começa na hora, sem esperar ninguém
-function sala(j,m){if(barra(j))return;const e=ativos().find(x=>x.id===m.ev);if(!e)return erro(j,'Esse evento já acabou');if(e.tipo==='saz'&&q.g.get(e.id)?.morto)return erro(j,'Ele já foi vencido');ctx.salaCria(j,{},{id:e.id,max:Infinitos.MAXR});if(j.sala?.ev===e.id&&m.so)ctx.comeca(j,{});}
+function sala(j,m){if(barra(j))return;const e=ativos().find(x=>x.id===m.ev);if(!e)return erro(j,'Esse evento já acabou');{const n=longe(j,e);if(n)return erro(j,n);}if(e.tipo==='saz'&&q.g.get(e.id)?.morto)return erro(j,'Ele já foi vencido');ctx.salaCria(j,{},{id:e.id,max:Infinitos.MAXR});if(j.sala?.ev===e.id&&m.so)ctx.comeca(j,{});}
 const folha=s=>{const e=ativos().find(x=>x.id===s.ev);if(!e)return null;const v=e.tipo==='saz'?q.g.get(e.id):null;return{modo:e.tipo,ev:e.id,...(v&&!v.morto?{resta:Math.max(1,Math.ceil(v.vida))}:{})};};
 setInterval(ativos,20000).unref();
-return{FAZ:{evs:j=>manda(j,estado(j)),evSala:sala,premOk(j){const b=j.bolsa;if(b?.prem?.length){b.prem.shift();CD.salva(j);}}},folha,ativos,resta:id=>q.g.get(id)?.vida,
+return{FAZ:{evs:j=>manda(j,estado(j)),evSala:sala,premOk(j){const b=j.bolsa;if(b?.prem?.length){b.prem.shift();CD.salva(j);}}},folha,ativos,longe:(j,id)=>longe(j,ativos().find(x=>x.id===id)),resta:id=>q.g.get(id)?.vida,
   fim(gente,ini,r){const e=Eventos.pega(ini.ev);if(!e)return;(ini.modo==='raide'?fimRaide:fimSaz)(e,gente,r);},chegou:j=>manda(j,estado(j)),da,nivelXp};
 };
